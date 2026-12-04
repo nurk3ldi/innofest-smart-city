@@ -723,6 +723,7 @@ export default function ModeratorQueue({
             category={category}
             onCategory={setCategory}
           />
+          <div className={styles.listBody}>
           {listError ? (
             <div className={shared.empty}>
               <p>Кезекті жүктеу мүмкін болмады</p>
@@ -753,6 +754,7 @@ export default function ModeratorQueue({
               ))}
             </ul>
           )}
+          </div>
         </section>
       )}
 

@@ -326,24 +326,29 @@
 }
 
 .listCard {
-  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.listBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
 }
 
 .listHead {
-  position: sticky;
-  top: -12px;
-  z-index: 2;
+  flex: none;
   display: grid;
   gap: 12px;
-  margin: -12px -12px 0;
   padding: 18px 16px 14px 20px;
-  border-radius: 28px 28px 0 0;
-  background: rgb(70 66 68 / 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
 }
 
 .headRow {
@@ -499,6 +504,14 @@
   .full {
     height: auto;
     min-height: calc(100svh - 114px);
+  }
+
+  .listCard {
+    overflow: visible;
+  }
+
+  .listBody {
+    overflow: visible;
   }
 
   .listHead {
