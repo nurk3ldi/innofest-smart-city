@@ -20,9 +20,8 @@
   justify-self: start;
   color: #141315;
   text-decoration: none;
-  font-family: Unbounded, sans-serif;
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -40,7 +39,6 @@
   border-radius: 14px;
   color: #6b686a;
   text-decoration: none;
-  font-family: Onest, sans-serif;
   font-size: 15px;
   font-weight: 500;
   transition: color 0.2s, background 0.2s;
