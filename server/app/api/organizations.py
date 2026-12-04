@@ -9,6 +9,7 @@ from app.schemas import (
     IssueOut,
     NoteIn,
     OrganizationProfileOut,
+    PrepareReportOut,
     RepairReportOut,
     ReportUpdateIn,
     RequisitesIn,
@@ -88,6 +89,41 @@ async def update_report(slug: str, issue_id: int, body: ReportUpdateIn, session:
 @router.post("/issues/{issue_id}/report/refresh-requisites", response_model=RepairReportOut)
 async def refresh_requisites(slug: str, issue_id: int, session: Session) -> RepairReportOut:
     return await reports.refresh_customer(session, slug, issue_id)
+
+
+@router.post("/issues/{issue_id}/report/prepare", response_model=PrepareReportOut)
+async def prepare_report(
+    slug: str,
+    issue_id: int,
+    session: Session,
+    after_photo: Annotated[UploadFile, File()],
+    note: Annotated[str, Form(max_length=1000)] = "",
+    contractor: Annotated[str, Form(max_length=200)] = "",
+    warranty_months: Annotated[int, Form(ge=0, le=120)] = 36,
+    contractor_bin: Annotated[str, Form(pattern=r"^(\d{12})?$")] = "",
+    contract_number: Annotated[str, Form(max_length=100)] = "",
+    contract_date: Annotated[str, Form(pattern=r"^(\d{4}-\d{2}-\d{2})?$")] = "",
+) -> PrepareReportOut:
+    accepted, verification, report = await reports.prepare_report(
+        session, slug, issue_id, after_photo, note, contractor, warranty_months, contractor_bin, contract_number, contract_date
+    )
+    return PrepareReportOut(
+        accepted=accepted,
+        verification=FixVerificationOut(**verification.model_dump(include={"is_fixed", "confidence", "comment"}))
+        if verification
+        else None,
+        report=report,
+    )
+
+
+@router.get("/issues/{issue_id}/report", response_model=RepairReportOut)
+async def owned_report(slug: str, issue_id: int, session: Session) -> RepairReportOut:
+    return await reports.get_owned_report(session, slug, issue_id)
+
+
+@router.post("/issues/{issue_id}/report/submit", response_model=RepairReportOut)
+async def submit_report(slug: str, issue_id: int, session: Session) -> RepairReportOut:
+    return await reports.submit_report(session, slug, issue_id)
 
 
 @router.post("/issues/{issue_id}/report/sign", response_model=RepairReportOut)

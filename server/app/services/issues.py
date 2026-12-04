@@ -527,6 +527,32 @@ async def media_bytes(session: AsyncSession, media_id: str | None) -> bytes | No
     return await session.scalar(select(Media.data).where(Media.id == media_id))
 
 
+def apply_resolution(
+    session: AsyncSession,
+    issue: Issue,
+    after_photo_id: str,
+    note: str,
+    contractor: str,
+    warranty_months: int | None,
+    fix_verified: bool | None,
+    fix_comment: str | None,
+) -> None:
+    issue.status = "resolved"
+    issue.after_photo_id = after_photo_id
+    issue.resolution_note = note or None
+    issue.resolved_at = datetime.now(timezone.utc)
+    previous_contractor = issue.warranty_of.contractor if issue.warranty_of else None
+    issue.contractor = contractor.strip() or previous_contractor or None
+    months = warranty_months if warranty_months is not None else settings.warranty_months_default
+    issue.warranty_until = issue.resolved_at + timedelta(days=round(months * 30.44)) if months > 0 else None
+    issue.fix_verified = fix_verified
+    issue.fix_comment = fix_comment
+    issue.citizen_feedback = None
+    add_event(session, issue, "resolved", "organization", note or "Мәселе шешілді")
+    if fix_verified:
+        add_event(session, issue, "resolved", "ai", f"ЖИ тексерісі: расталды — {fix_comment}")
+
+
 async def resolve(
     session: AsyncSession,
     issue_id: int,
@@ -550,20 +576,16 @@ async def resolve(
         await session.commit()
         return await get_issue(session, issue_id), False, verification
 
-    issue.status = "resolved"
-    issue.after_photo_id = after.id
-    issue.resolution_note = note or None
-    issue.resolved_at = datetime.now(timezone.utc)
-    previous_contractor = issue.warranty_of.contractor if issue.warranty_of else None
-    issue.contractor = contractor.strip() or previous_contractor or None
-    months = warranty_months if warranty_months is not None else settings.warranty_months_default
-    issue.warranty_until = issue.resolved_at + timedelta(days=round(months * 30.44)) if months > 0 else None
-    issue.fix_verified = verification.is_fixed if verification else None
-    issue.fix_comment = verification.comment if verification else None
-    issue.citizen_feedback = None
-    add_event(session, issue, "resolved", "organization", note or "Мәселе шешілді")
-    if verification:
-        add_event(session, issue, "resolved", "ai", f"ЖИ тексерісі: расталды — {verification.comment}")
+    apply_resolution(
+        session,
+        issue,
+        after.id,
+        note,
+        contractor,
+        warranty_months,
+        verification.is_fixed if verification else None,
+        verification.comment if verification else None,
+    )
     await notify(session, issue, f"«{issue.title}» мәселесі шешілді! Расымен шешілгенін растаңыз.")
     await session.commit()
     return await get_issue(session, issue_id), True, verification

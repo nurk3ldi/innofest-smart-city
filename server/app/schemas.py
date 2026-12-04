@@ -277,8 +277,16 @@ class RepairReportOut(BaseModel):
     reported_at: datetime
     resolved_at: datetime | None
     warranty_until: datetime | None
+    warranty_months: int
+    note: str
     created_at: datetime
     signed_at: datetime | None
+
+
+class PrepareReportOut(BaseModel):
+    accepted: bool
+    verification: FixVerificationOut | None
+    report: RepairReportOut | None
 
 
 class ModerationSummaryOut(BaseModel):

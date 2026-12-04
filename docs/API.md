@@ -125,18 +125,23 @@ For the logged-in moderator / organization user (cookie session). Moderators (an
 - `GET /organizations/{slug}/reports` → `[RepairReport]`, newest first.
 - `PUT /organizations/{slug}/issues/{id}/report` — partial: `{contractor_name?, contractor_bin?, contract_number?, contract_date?, period_from?, period_to?, vat_rate?, ai_text?, items?: [{name, unit, quantity, price}]}` → `RepairReport`. 409 once signed.
 - `POST /organizations/{slug}/issues/{id}/report/refresh-requisites` → `RepairReport` — re-copy the current profile into a draft.
+- **Report wizard (web flow):**
+  - `POST /organizations/{slug}/issues/{id}/report/prepare` — multipart, same fields as `resolve` (`after_photo` required, `note`, `contractor`, `warranty_months` default 36, `contractor_bin`, `contract_number`, `contract_date`) → `{accepted, verification, report: RepairReport|null}`. Runs the AI fix check (one call, also drafts work lines and text). Issue status does not change. 422 if requisites are incomplete. If the AI says not fixed: `accepted=false`, `report=null`. Otherwise a `pending` report is stored (replaces an unsigned one).
+  - `GET /organizations/{slug}/issues/{id}/report` → `RepairReport` (any status, owner only). The public `GET /issues/{id}/report` hides `pending`.
+  - `POST /organizations/{slug}/issues/{id}/report/submit` → `RepairReport` — resolves the issue from the pending report (no AI call), report becomes `draft`; citizens are notified.
+  - `PUT …/report` works for `pending` and `draft`; `sign` only for `draft`.
 - `POST /organizations/{slug}/issues/{id}/report/sign` → `RepairReport` — locks it. 422 if requisites are incomplete, no contractor or no work lines.
 
 **RepairReport**
 ```
-id, number ("SN-000035"), status ("draft"|"signed"), issue_id, issue_title, category_label, address, lat, lng,
+id, number ("SN-000035"), status ("pending"|"draft"|"signed"), issue_id, issue_title, category_label, address, lat, lng,
 customer: {legal_name, bin, address, head_position, head_name, phone}, customer_name,
 contractor_name, contractor_bin, contract_number, contract_date,
 period_from, period_to,
 items: [{number, name, unit, quantity, price, cost}],     // table: № · name · unit · qty · price ₸ · cost ₸
 subtotal, vat_rate (default 16), vat, total,
 ai_text, before_photo_url, after_photo_url, fix_verified, fix_comment, citizen_feedback,
-reports_count, reported_at, resolved_at, warranty_until, created_at, signed_at
+reports_count, reported_at, resolved_at, warranty_until, warranty_months, note, created_at, signed_at
 ```
 Printable layout (web): header (number, date, period, customer «Қабылдады», contractor «Тапсырды», contract), works table with «Барлығы», ҚҚС, «Жиыны», before/after photos, AI verification, citizen confirmation, warranty, signature lines (customer head_position + head_name / contractor). Labelled «Орындалған жұмыстар актісіне қосымша фото-есеп».
 

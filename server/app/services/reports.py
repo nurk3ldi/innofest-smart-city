@@ -1,6 +1,6 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
-from fastapi import HTTPException
+from fastapi import HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,7 +14,17 @@ from app.schemas import (
     RequisitesIn,
 )
 from app.services import ai
-from app.services.issues import get_issue, get_organization, media_url
+from app.services.issues import (
+    add_event,
+    apply_resolution,
+    ensure_owner,
+    get_issue,
+    get_organization,
+    media_bytes,
+    media_url,
+    notify,
+)
+from app.services.media import save_photo
 
 REQUISITE_FIELDS = ("legal_name", "bin", "address", "head_position", "head_name", "phone")
 REQUIRED_FIELDS = ("legal_name", "bin", "address", "head_position", "head_name")
@@ -49,6 +59,12 @@ def report_number(report: RepairReport) -> str:
 
 def round2(value: float) -> float:
     return round(value + 1e-9, 2)
+
+
+def warranty_end(report: RepairReport) -> datetime | None:
+    if report.warranty_months <= 0:
+        return None
+    return datetime.now(timezone.utc) + timedelta(days=round(report.warranty_months * 30.44))
 
 
 def report_out(report: RepairReport, issue: Issue) -> RepairReportOut:
@@ -91,14 +107,16 @@ def report_out(report: RepairReport, issue: Issue) -> RepairReportOut:
         total=round2(subtotal + vat),
         ai_text=report.ai_text,
         before_photo_url=media_url(issue.photo_id),
-        after_photo_url=media_url(issue.after_photo_id),
-        fix_verified=issue.fix_verified,
-        fix_comment=issue.fix_comment,
+        after_photo_url=media_url(issue.after_photo_id if report.status != "pending" else report.after_photo_id),
+        fix_verified=issue.fix_verified if report.status != "pending" else report.fix_verified,
+        fix_comment=issue.fix_comment if report.status != "pending" else report.fix_comment,
         citizen_feedback=issue.citizen_feedback,
         reports_count=issue.reports_count + issue.confirmations_count,
         reported_at=issue.created_at,
         resolved_at=issue.resolved_at,
-        warranty_until=issue.warranty_until,
+        warranty_until=issue.warranty_until if report.status != "pending" else warranty_end(report),
+        warranty_months=report.warranty_months,
+        note=report.note,
         created_at=report.created_at,
         signed_at=report.signed_at,
     )
@@ -145,7 +163,14 @@ async def find_report(session: AsyncSession, issue_id: int) -> RepairReport:
 
 async def get_report(session: AsyncSession, issue_id: int) -> RepairReportOut:
     report = await find_report(session, issue_id)
+    if report.status == "pending":
+        raise HTTPException(status_code=404, detail="Есеп табылмады")
     return report_out(report, await get_issue(session, issue_id))
+
+
+async def get_owned_report(session: AsyncSession, slug: str, issue_id: int) -> RepairReportOut:
+    report, issue = await owned_report(session, slug, issue_id)
+    return report_out(report, issue)
 
 
 async def owned_report(session: AsyncSession, slug: str, issue_id: int) -> tuple[RepairReport, Issue]:
@@ -164,7 +189,7 @@ async def update_report(session: AsyncSession, slug: str, issue_id: int, body: R
         report.items = [{**item, "name": item["name"].strip(), "unit": item["unit"].strip()} for item in data.pop("items")]
     for field, value in data.items():
         setattr(report, field, value.strip() if isinstance(value, str) else value)
-    if report.contractor_name and report.contractor_name != issue.contractor:
+    if report.status == "draft" and report.contractor_name and report.contractor_name != issue.contractor:
         issue.contractor = report.contractor_name
     await session.commit()
     return report_out(report, await get_issue(session, issue_id))
@@ -184,6 +209,8 @@ async def sign_report(session: AsyncSession, slug: str, issue_id: int) -> Repair
     report, issue = await owned_report(session, slug, issue_id)
     if report.status == "signed":
         raise HTTPException(status_code=409, detail="Есепке қол қойылған")
+    if report.status == "pending":
+        raise HTTPException(status_code=409, detail="Алдымен есепті жіберіңіз")
     customer = report.customer or {}
     missing = [field for field in REQUIRED_FIELDS if not customer.get(field)]
     if missing:
@@ -224,7 +251,80 @@ async def list_reports(session: AsyncSession, slug: str) -> list[RepairReportOut
     rows = await session.scalars(
         select(RepairReport)
         .join(Issue, Issue.id == RepairReport.issue_id)
-        .where(Issue.organization_id == organization.id)
+        .where(Issue.organization_id == organization.id, RepairReport.status != "pending")
         .order_by(RepairReport.created_at.desc())
     )
     return [report_out(report, await get_issue(session, report.issue_id)) for report in rows]
+
+
+async def prepare_report(
+    session: AsyncSession,
+    slug: str,
+    issue_id: int,
+    after_photo: UploadFile,
+    note: str,
+    contractor: str,
+    warranty_months: int,
+    contractor_bin: str,
+    contract_number: str,
+    contract_date: str,
+) -> tuple[bool, ai.FixVerification | None, RepairReportOut | None]:
+    issue = await get_issue(session, issue_id)
+    ensure_owner(issue, slug)
+    if issue.status not in ("assigned", "in_progress"):
+        raise HTTPException(status_code=409, detail="Бұл мәселе бойынша есеп жасауға болмайды")
+    organization = await get_organization(session, slug)
+    if not all(requisites(organization)[field] for field in REQUIRED_FIELDS):
+        raise HTTPException(status_code=422, detail="Мекеме деректемелері толық емес")
+
+    after = await save_photo(session, after_photo)
+    before = await media_bytes(session, issue.photo_id)
+    verification = await ai.verify_fix(before, after.data, issue.title, note)
+    if verification is not None and not verification.is_fixed:
+        add_event(session, issue, issue.status, "ai", f"ЖИ тексерісі: мәселе әлі шешілмеген — {verification.comment}")
+        await session.commit()
+        return False, verification, None
+
+    existing = await session.scalar(select(RepairReport).where(RepairReport.issue_id == issue_id))
+    if existing is not None:
+        if existing.status == "signed":
+            raise HTTPException(status_code=409, detail="Есепке қол қойылған")
+        await session.delete(existing)
+        await session.flush()
+
+    report = build_report(issue, organization, verification, contractor_bin, contract_number, contract_date)
+    previous_contractor = issue.warranty_of.contractor if issue.warranty_of else None
+    report.status = "pending"
+    report.contractor_name = previous_contractor or contractor.strip()
+    report.period_to = datetime.now(timezone.utc)
+    report.after_photo_id = after.id
+    report.note = note.strip()
+    report.warranty_months = warranty_months
+    report.fix_verified = verification.is_fixed if verification else None
+    report.fix_comment = verification.comment if verification else None
+    session.add(report)
+    await session.commit()
+    return True, verification, report_out(report, await get_issue(session, issue_id))
+
+
+async def submit_report(session: AsyncSession, slug: str, issue_id: int) -> RepairReportOut:
+    report, issue = await owned_report(session, slug, issue_id)
+    if report.status != "pending":
+        raise HTTPException(status_code=409, detail="Есеп жіберіліп қойған")
+    if issue.status not in ("assigned", "in_progress") or report.after_photo_id is None:
+        raise HTTPException(status_code=409, detail="Бұл мәселені қазір жабуға болмайды")
+    apply_resolution(
+        session,
+        issue,
+        report.after_photo_id,
+        report.note,
+        report.contractor_name,
+        report.warranty_months,
+        report.fix_verified,
+        report.fix_comment,
+    )
+    report.status = "draft"
+    report.period_to = issue.resolved_at
+    await notify(session, issue, f"«{issue.title}» мәселесі шешілді! Расымен шешілгенін растаңыз.")
+    await session.commit()
+    return report_out(report, await get_issue(session, issue_id))
