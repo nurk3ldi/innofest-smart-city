@@ -30,12 +30,6 @@ const SEVERITY_COLOR = {
   low: '#F5D547',
 } as const
 
-const AI_STEPS = [
-  'Мәселенің түрін анықтайды',
-  'Қауіптілігін бағалайды',
-  'Жауапты мекемеге ресми өтініш жазады',
-]
-
 export default function ReportPage() {
   useDarkRoot()
   const reporterId = useReporterId()
@@ -228,13 +222,9 @@ export default function ReportPage() {
             </div>
           ) : (
             <form className={styles.form} onSubmit={onSubmit} noValidate>
-              <div>
-                <h1 className={styles.title}>Шағым жіберу</h1>
-                <p className={styles.sub}>Суретке түсіріңіз — түрін, қауіптілігін және мекемені ЖИ өзі анықтайды.</p>
-              </div>
+              <h1 className={styles.title}>Шағым жіберу</h1>
 
               <div className={styles.field}>
-                <span className={styles.label}>Орны</span>
                 {editingAddress ? (
                   <input
                     className={styles.input}
@@ -271,12 +261,10 @@ export default function ReportPage() {
                 )}
               </div>
 
-              <div className={styles.field}>
-                <label className={styles.label} htmlFor="report-text">
-                  Сипаттама
-                </label>
+              <div className={`${styles.field} ${styles.grow}`}>
                 <textarea
                   id="report-text"
+                  aria-label="Сипаттама"
                   className={`${styles.input} ${styles.textarea}`}
                   rows={4}
                   maxLength={2000}
@@ -284,18 +272,6 @@ export default function ReportPage() {
                   value={text}
                   onChange={(event) => setText(event.target.value)}
                 />
-              </div>
-
-              <div className={styles.aiBox}>
-                <span className={styles.badge}>ЖИ не істейді</span>
-                <ul className={styles.aiList}>
-                  {AI_STEPS.map((step) => (
-                    <li key={step}>
-                      <HugeiconsIcon icon={CheckmarkCircle02Icon} size={18} strokeWidth={1.8} />
-                      {step}
-                    </li>
-                  ))}
-                </ul>
               </div>
 
               {error && (
@@ -306,7 +282,7 @@ export default function ReportPage() {
               )}
 
               <button className={styles.submit} type="submit" disabled={!picked || busy}>
-                {busy ? 'ЖИ талдап жатыр…' : picked ? 'Жіберу' : 'Алдымен фото қосыңыз'}
+                {busy ? 'ЖИ талдап жатыр…' : 'Жіберу'}
               </button>
             </form>
           )}
