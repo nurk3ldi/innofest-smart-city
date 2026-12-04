@@ -44,7 +44,7 @@ export default function StaffSidebar({ groups, active, onSelect, userName, onLog
               >
                 <HugeiconsIcon icon={item.icon} size={22} strokeWidth={1.8} />
                 {Boolean(item.count) && (
-                  <span className={styles.count} style={item.accent ? { background: item.accent } : undefined}>
+                  <span className={styles.count} style={item.accent ? { background: item.accent, color: '#141315' } : undefined}>
                     {item.count! > 99 ? '99+' : item.count}
                   </span>
                 )}
