@@ -14,6 +14,7 @@ import type { Issue, IssueDetail, IssueEvent, Meta, ModerationQuery } from '../a
 import shared from '../pages/MyIssuesPage.module.css'
 import LocationMap from './LocationMap'
 import MediaViewer, { type MediaItem } from './MediaViewer'
+import StaffHeader, { headerStyles } from './StaffHeader'
 import WarrantyCard from './WarrantyCard'
 import { CATEGORY_ICON, CATEGORY_TINT, SEVERITY_COLOR, STATUS_COLOR } from './issueVisuals'
 import styles from './ModeratorQueue.module.css'
@@ -546,6 +547,7 @@ function ListHead({
   onSeverity,
   category,
   onCategory,
+  end,
 }: {
   title: string
   total: number | undefined
@@ -556,22 +558,17 @@ function ListHead({
   onSeverity: (value: string) => void
   category: string
   onCategory: (value: string) => void
+  end: ReactNode
 }) {
   const [searching, setSearching] = useState(false)
   const [filtering, setFiltering] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+  const popover = useRef<HTMLDivElement>(null)
   const filtered = Boolean(severity || category)
 
   useEffect(() => {
     if (searching) input.current?.focus()
   }, [searching])
-
-  const popover = useRef<HTMLDivElement>(null)
-
-  const close = () => {
-    onQuery('')
-    setSearching(false)
-  }
 
   useEffect(() => {
     if (!filtering) return
@@ -589,95 +586,94 @@ function ListHead({
     }
   }, [filtering])
 
+  const close = () => {
+    onQuery('')
+    setSearching(false)
+  }
+
+  const chips = (items: { code: string; name: string }[], value: string, onChange: (code: string) => void, dots: boolean) =>
+    [{ code: '', name: 'Барлығы' }, ...items].map((item) => (
+      <button
+        key={item.code || 'all'}
+        type="button"
+        className={`${styles.reason} ${value === item.code ? styles.reasonActive : ''}`}
+        onClick={() => onChange(item.code)}
+      >
+        {dots && item.code && <i className={styles.chipDot} style={{ background: SEVERITY_COLOR[item.code] }} />}
+        {item.name}
+      </button>
+    ))
+
   return (
-    <div className={styles.listHead}>
-      {searching ? (
-        <div className={styles.headRow}>
-          <div className={styles.search}>
-            <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.8} />
-            <input
-              ref={input}
-              type="search"
-              placeholder="Атауы, мәтіні немесе №"
-              aria-label="Іздеу"
-              value={query}
-              onChange={(event) => onQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') close()
-              }}
-            />
-          </div>
-          <button type="button" className={styles.tool} aria-label="Іздеуді жабу" onClick={close}>
-            <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={1.8} />
-          </button>
-        </div>
-      ) : (
-        <div className={styles.headRow}>
-          <h1 className={styles.title}>{title}</h1>
-          {total !== undefined && !filtered && !query.trim() && <span className={styles.total}><span className="num">{total}</span></span>}
-          <div className={styles.tools}>
-            <div className={styles.filterAnchor} ref={popover}>
-              <button
-                type="button"
-                className={`${styles.tool} ${filtering || filtered ? styles.toolActive : ''}`}
-                aria-label="Сүзгі"
-                aria-expanded={filtering}
-                onClick={() => setFiltering((value) => !value)}
-              >
-                <HugeiconsIcon icon={FilterHorizontalIcon} size={20} strokeWidth={1.8} />
-                {filtered && <i className={styles.toolDot} />}
-              </button>
-              {filtering && (
-                <div className={styles.filters} role="dialog" aria-label="Сүзгі">
-                  <div className={styles.filterGroup}>
-                    <span className={styles.filterLabel}>Қауіптілігі</span>
-                    <div className={styles.filterChips}>
-                      {[{ code: '', name: 'Барлығы' }, ...[...(meta?.severities ?? [])].reverse()].map((item) => (
-                        <button
-                          key={item.code || 'all'}
-                          type="button"
-                          className={`${styles.reason} ${severity === item.code ? styles.reasonActive : ''}`}
-                          onClick={() => onSeverity(item.code)}
-                        >
-                          {item.code && <i className={styles.chipDot} style={{ background: SEVERITY_COLOR[item.code] }} />}
-                          {item.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className={styles.filterGroup}>
-                    <span className={styles.filterLabel}>Санаты</span>
-                    <div className={styles.filterChips}>
-                      {[{ code: '', name: 'Барлығы' }, ...(meta?.categories ?? [])].map((item) => (
-                        <button
-                          key={item.code || 'all'}
-                          type="button"
-                          className={`${styles.reason} ${category === item.code ? styles.reasonActive : ''}`}
-                          onClick={() => onCategory(item.code)}
-                        >
-                          {item.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
+    <StaffHeader
+      title={title}
+      total={filtered || query.trim() ? undefined : total}
+      end={end}
+      replace={
+        searching ? (
+          <>
+            <div className={headerStyles.search}>
+              <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.8} />
+              <input
+                ref={input}
+                type="search"
+                placeholder="Атауы, мәтіні немесе №"
+                aria-label="Іздеу"
+                value={query}
+                onChange={(event) => onQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') close()
+                }}
+              />
             </div>
+            <button type="button" className={headerStyles.icon} aria-label="Іздеуді жабу" onClick={close}>
+              <HugeiconsIcon icon={Cancel01Icon} size={22} strokeWidth={1.8} />
+            </button>
+          </>
+        ) : undefined
+      }
+      tools={
+        <>
+          <div className={styles.filterAnchor} ref={popover}>
             <button
               type="button"
-              className={styles.tool}
-              aria-label="Іздеу"
-              onClick={() => {
-                setFiltering(false)
-                setSearching(true)
-              }}
+              className={`${headerStyles.icon} ${filtering ? headerStyles.iconActive : ''}`}
+              aria-label="Сүзгі"
+              aria-expanded={filtering}
+              onClick={() => setFiltering((value) => !value)}
             >
-              <HugeiconsIcon icon={Search01Icon} size={20} strokeWidth={1.8} />
+              <HugeiconsIcon icon={FilterHorizontalIcon} size={22} strokeWidth={1.8} />
+              {filtered && <i className={headerStyles.dot} />}
             </button>
+            {filtering && (
+              <div className={styles.filters} role="dialog" aria-label="Сүзгі">
+                <div className={styles.filterGroup}>
+                  <span className={styles.filterLabel}>Қауіптілігі</span>
+                  <div className={styles.filterChips}>
+                    {chips([...(meta?.severities ?? [])].reverse(), severity, onSeverity, true)}
+                  </div>
+                </div>
+                <div className={styles.filterGroup}>
+                  <span className={styles.filterLabel}>Санаты</span>
+                  <div className={styles.filterChips}>{chips(meta?.categories ?? [], category, onCategory, false)}</div>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      )}
-    </div>
+          <button
+            type="button"
+            className={headerStyles.icon}
+            aria-label="Іздеу"
+            onClick={() => {
+              setFiltering(false)
+              setSearching(true)
+            }}
+          >
+            <HugeiconsIcon icon={Search01Icon} size={22} strokeWidth={1.8} />
+          </button>
+        </>
+      }
+    />
   )
 }
 
@@ -689,6 +685,7 @@ export default function ModeratorQueue({
   load,
   empty,
   action,
+  end,
   disputeNote = 'Тұрғын мәселе шешілмеген деп қайта ашты. Мекемеге қайта жіберіңіз немесе басқа мекемені таңдаңыз.',
 }: {
   section: string
@@ -699,6 +696,7 @@ export default function ModeratorQueue({
   empty?: string
   action?: QueueAction
   disputeNote?: string
+  end: ReactNode
 }) {
   const desktop = useDesktop()
   const [params, setParams] = useSearchParams()
@@ -815,20 +813,22 @@ export default function ModeratorQueue({
   const current = detail && detail.id === selectedId ? detail : null
 
   return (
+    <>
+    <ListHead
+      title={title}
+      total={total}
+      meta={meta}
+      query={query}
+      onQuery={setQuery}
+      severity={severity}
+      onSeverity={setSeverity}
+      category={category}
+      onCategory={setCategory}
+      end={end}
+    />
     <div className={`${styles.layout} ${selectedId !== null ? shared.detailOpen : ''}`}>
       {showList && (
         <section className={`${shared.card} ${styles.full} ${styles.listCard}`} aria-label="Шағымдар кезегі">
-          <ListHead
-            title={title}
-            total={total}
-            meta={meta}
-            query={query}
-            onQuery={setQuery}
-            severity={severity}
-            onSeverity={setSeverity}
-            category={category}
-            onCategory={setCategory}
-          />
           <div className={styles.listBody}>
           {listError ? (
             <div className={shared.empty}>
@@ -897,5 +897,6 @@ export default function ModeratorQueue({
         </div>
       )}
     </div>
+    </>
   )
 }

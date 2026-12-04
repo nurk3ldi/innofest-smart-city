@@ -1,4 +1,3 @@
-import { Logout01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { ComponentProps } from 'react'
 import { Link } from 'react-router'
@@ -19,12 +18,9 @@ interface StaffSidebarProps {
   groups: SidebarItem[][]
   active: string
   onSelect: (key: string) => void
-  userName: string
-  onLogout: () => void
-  onProfile: () => void
 }
 
-export default function StaffSidebar({ groups, active, onSelect, userName, onLogout, onProfile }: StaffSidebarProps) {
+export default function StaffSidebar({ groups, active, onSelect }: StaffSidebarProps) {
   return (
     <aside className={styles.rail} aria-label="Бөлімдер">
       <Link to="/" className={styles.brand} aria-label="Snappo">
@@ -57,27 +53,6 @@ export default function StaffSidebar({ groups, active, onSelect, userName, onLog
           </div>
         ))}
       </nav>
-
-      <div className={styles.bottom}>
-        <button
-          type="button"
-          className={`${styles.avatar} ${active === 'profile' ? styles.avatarActive : ''}`}
-          aria-label="Профиль"
-          aria-current={active === 'profile' ? 'page' : undefined}
-          onClick={onProfile}
-        >
-          {userName.trim().charAt(0).toUpperCase() || '?'}
-          <span className={styles.tip} role="presentation">
-            Профиль
-          </span>
-        </button>
-        <button type="button" className={styles.item} aria-label="Шығу" onClick={onLogout}>
-          <HugeiconsIcon icon={Logout01Icon} size={22} strokeWidth={1.8} />
-          <span className={styles.tip} role="presentation">
-            Шығу
-          </span>
-        </button>
-      </div>
     </aside>
   )
 }

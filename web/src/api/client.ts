@@ -12,6 +12,7 @@ import type {
   ModerationSummary,
   ResolveInput,
   ResolveResult,
+  StaffNotifications,
   SubmitResult,
 } from './types'
 
@@ -110,6 +111,8 @@ export const api = {
     return request<ResolveResult>(`/api/v1/organizations/${slug}/issues/${id}/resolve`, { method: 'POST', body: form })
   },
   organizationIssues: (slug: string) => request<Issue[]>(`/api/v1/organizations/${slug}/issues`),
+  staffNotifications: () => request<StaffNotifications>('/api/v1/auth/notifications'),
+  readStaffNotifications: () => request<void>('/api/v1/auth/notifications/read', { method: 'POST' }),
   moderationSummary: () => request<ModerationSummary>('/api/v1/moderation/summary'),
   logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
   health: () => request<{ status: string }>('/api/health'),

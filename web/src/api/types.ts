@@ -209,3 +209,16 @@ export interface ResolveResult {
   verification: { is_fixed: boolean; confidence: number; comment: string } | null
   report_available: boolean
 }
+
+export interface StaffNotification {
+  id: number
+  issue_id: number
+  message: string
+  created_at: string
+  is_read: boolean
+}
+
+export interface StaffNotifications {
+  unread: number
+  items: StaffNotification[]
+}

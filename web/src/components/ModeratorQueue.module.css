@@ -321,7 +321,7 @@
 }
 
 .full {
-  height: calc(100svh - 40px);
+  height: calc(100svh - 116px);
   min-height: 520px;
 }
 
@@ -525,7 +525,7 @@
 @media (max-width: 899px) {
   .full {
     height: auto;
-    min-height: calc(100svh - 114px);
+    min-height: calc(100svh - 174px);
   }
 
   .listCard {

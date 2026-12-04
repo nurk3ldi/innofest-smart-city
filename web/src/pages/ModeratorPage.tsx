@@ -15,6 +15,7 @@ import type { ModerationSummary } from '../api/types'
 import ModeratorQueue from '../components/ModeratorQueue'
 import OverviewView from '../components/OverviewView'
 import ProfileView from '../components/ProfileView'
+import StaffHeader, { HeaderEnd } from '../components/StaffHeader'
 import StaffSidebar, { type SidebarItem } from '../components/StaffSidebar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
 import { useStaff } from '../hooks/useStaff'
@@ -72,22 +73,28 @@ export default function ModeratorPage() {
     [{ key: 'overview', label: 'Шолу', icon: DashboardSquare01Icon }],
   ]
 
+  const end = (
+    <HeaderEnd
+      me={me}
+      onLogout={logout}
+      onProfile={() => setParams({ q: 'profile' })}
+      onOpenIssue={(id) =>
+        setParams(section !== 'profile' && section !== 'overview' && section !== 'new' ? { q: section, id: String(id) } : { id: String(id) })
+      }
+    />
+  )
+
   return (
     <div className={styles.page}>
       <StaffSidebar
         groups={groups}
         active={section}
         onSelect={(key) => setParams(key === 'new' ? {} : { q: key })}
-        userName={me.full_name || me.email}
-        onLogout={logout}
-        onProfile={() => setParams({ q: 'profile' })}
       />
       <main className={styles.main}>
         {section === 'profile' || section === 'overview' ? (
           <>
-            <header className={styles.head}>
-              <h1 className={styles.title}>{LABELS[section]}</h1>
-            </header>
+            <StaffHeader title={LABELS[section]} end={end} />
             {section === 'profile' ? <ProfileView me={me} onLogout={logout} /> : <OverviewView />}
           </>
         ) : (
@@ -97,6 +104,7 @@ export default function ModeratorPage() {
             title={LABELS[section]}
             total={summary?.[section]}
             onChanged={() => setTick((value) => value + 1)}
+            end={end}
           />
         )}
       </main>

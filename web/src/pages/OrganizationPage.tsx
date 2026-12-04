@@ -12,6 +12,7 @@ import type { Issue } from '../api/types'
 import ModeratorQueue from '../components/ModeratorQueue'
 import OrganizationAction from '../components/OrganizationAction'
 import ProfileView from '../components/ProfileView'
+import StaffHeader, { HeaderEnd } from '../components/StaffHeader'
 import StaffSidebar, { type SidebarItem } from '../components/StaffSidebar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
 import { useStaff } from '../hooks/useStaff'
@@ -76,15 +77,23 @@ export default function OrganizationPage() {
 
   const total = section === 'assigned' || section === 'in_progress' || section === 'resolved' ? count(section) : undefined
 
+  const end = (
+    <HeaderEnd
+      me={me}
+      onLogout={logout}
+      onProfile={() => setParams({ q: 'profile' })}
+      onOpenIssue={(id) =>
+        setParams(section === 'in_progress' || section === 'resolved' ? { q: section, id: String(id) } : { id: String(id) })
+      }
+    />
+  )
+
   return (
     <div className={styles.page}>
       <StaffSidebar
         groups={groups}
         active={section}
         onSelect={(key) => setParams(key === 'assigned' ? {} : { q: key })}
-        userName={me.full_name || me.email}
-        onLogout={logout}
-        onProfile={() => setParams({ q: 'profile' })}
       />
       <main className={styles.main}>
         {section === 'assigned' || section === 'in_progress' || section === 'resolved' ? (
@@ -99,13 +108,12 @@ export default function OrganizationPage() {
               load={() => api.organizationIssues(slug).then((items) => items.filter((item) => item.status === section))}
               action={(issue, onDone) => <OrganizationAction key={issue.id} slug={slug} issue={issue} onDone={onDone} />}
               onChanged={() => setTick((value) => value + 1)}
+              end={end}
             />
           ) : null
         ) : (
           <>
-            <header className={styles.head}>
-              <h1 className={styles.title}>{LABELS[section]}</h1>
-            </header>
+            <StaffHeader title={LABELS[section]} end={end} />
             {section === 'profile' && <ProfileView me={me} onLogout={logout} />}
           </>
         )}
