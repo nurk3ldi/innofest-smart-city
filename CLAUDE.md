@@ -21,7 +21,7 @@
 - INNOFEST QYZYLORDA 2026, section 1 "AI Software — Digital services for a smart city", direction **"Ақылды қала" (Smart City)**. Examples: categorizing 109 hotline appeals, showing recurring problems on a map, a digital directory for districts and villages.
 - Rules: `Секция тақырыптары.pdf` (pages 2–4).
 - Concrete competition task (posted in the section's WhatsApp chat): _not added yet_
-- Defense: Dec 5, 10:00–14:00. 3 minutes for pitch and demo, 2 minutes for Q&A. If the venue internet fails, a backup video is shown.
+- Defense: Dec 5, 10:00–14:00. 3 minutes for pitch and demo, 2 minutes for Q&A. If the venue internet fails, a backup video is shown.Енд
 - Scoring (5 × 10 = 50 points): innovation; level of AI usage; technical implementation (works, stable); practical value; presentation.
 
 ## 2. Fixed decisions (2026-12-04)
@@ -57,7 +57,7 @@
 - **Citizen** (азамат): submits problems, sees the map, tracks the status of their reports, confirms or disputes a fix, "I saw it too" on existing problems.
 - **Moderator** (бақылаушы, akimat dispatcher): reviews new reports, accepts or corrects the AI suggestion, routes to an organization, rejects spam with a reason.
 - **Organization** (мекеме): sees reports routed to it, sets "in progress", marks "resolved" with an "after" photo.
-- No real auth: a **demo role switcher** ("Азамат / Бақылаушы / Мекеме") so judges can walk the whole cycle. Citizen identity = a random device UUID in localStorage (no registration, no personal data).
+- **Auth (fixed 2026-12-05, replaces the old "no real auth" rule):** staff roles log in. **Moderator** and **organization** users have accounts (email + password, `users` table, role `moderator` / `organization` / `admin`, organization link), session in an HttpOnly cookie; `/moderation/*` needs a moderator, `/organizations/{slug}/*` needs a user of that organization (admin passes everywhere). The login page has **«Демо ретінде кіру»** buttons (demo moderator, demo organization) so judges get in without a password. **Citizens stay anonymous** (random device UUID in localStorage, no registration, no personal data). Registration, profile, password change, email change come after the hackathon; the schema is ready for them; don't show unfinished parts.
 
 **Status lifecycle:** `new` → `assigned` → `in_progress` → `resolved` | `rejected` (with reason, from `new`/`assigned`). A citizen who disputes a fix → back to `assigned`. AI-flagged `new` issues are hidden from the public map until a moderator acts. The citizen sees the status as a timeline.
 
@@ -141,7 +141,7 @@ project_2/
 - Error format: FastAPI default, `{"detail": "..."}`.
 - Swagger at `/docs`. Health check: `GET /api/health` → `{"status": "ok"}`.
 - CORS: the web domain and localhost.
-- Avoid authentication if possible. If it is needed, add a "Log in as demo" button: judges must be able to get in without registering.
+- Auth only for staff (see §3); always keep the «Демо ретінде кіру» buttons: judges must be able to get in without registering. Passwords are hashed with stdlib `scrypt`; never log or echo them.
 
 **Env variables** (`.env` is never committed; each area has a `.env.example`)
 - server: `DATABASE_URL`, `CORS_ORIGINS`, `ANTHROPIC_API_KEY`, `WEB_DIST` (path to built web app, optional)
