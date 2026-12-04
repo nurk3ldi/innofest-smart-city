@@ -36,7 +36,7 @@
 | Bot (optional) | Python, aiogram 3 |
 
 - Do not add Tailwind or a UI kit (MUI, Ant, etc.) without the user's permission.
-- AI: **Claude API** (Anthropic Python SDK `anthropic`), model `claude-opus-5-5`, `output_config.effort="low"` (fast enough for a live demo), structured output via `client.messages.parse(..., output_format=PydanticModel)`, server-side refusal fallbacks (`betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"`). Async client with a ~45 s timeout. Key: `ANTHROPIC_API_KEY`, backend env only, never exposed to clients.
+- AI: **Claude API** (Anthropic Python SDK `anthropic`), model `claude-opus-5-5`, `output_config.effort="low"` (fast enough for a live demo), structured output via `client.messages.parse(..., output_format=PydanticModel)`, server-side refusal fallbacks (`betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"`). Async client with a ~45 s timeout. Key: `ANTHROPIC_API_KEY`, server env only, never exposed to clients.
 - Hosting: **Railway**, one service: a Docker image where FastAPI serves both `/api/*` and the built web app (one URL, no CORS issues) + Railway Postgres. Free-tier sleep is not an issue there.
 - UI language: Kazakh. Code, identifiers and commit messages: English.
 
@@ -86,7 +86,7 @@ project_2/
 ├── CLAUDE.md
 ├── docs/
 │   └── API.md            # API contract: web, mobile and bot rely on it
-├── backend/              # FastAPI
+├── server/               # FastAPI (shared backend for web, mobile, bot)
 │   ├── app/
 │   │   ├── main.py
 │   │   ├── db.py
@@ -105,20 +105,27 @@ project_2/
 
 ## 5. Parallel session rules
 
-- Each session works in one area only: `backend/`, `web/`, `mobile/` or `bot/`. Do not edit files in another area; if a change is needed there, tell the user.
+- Each session works in one area only: `server/`, `web/`, `mobile/` or `bot/`. Do not edit files in another area; if a change is needed there, tell the user.
 - Shared files:
   - `CLAUDE.md`: changed only with the user's permission. Exception: any session may append lines to §9 and §10.
-  - `docs/API.md`: written only by the backend session; the others read it.
-  - `docker-compose.yml`: changed only by the backend session.
+  - `docs/API.md`: written only by the server session; the others read it.
+  - `docker-compose.yml`: changed only by the server session.
 - When the API changes, update `docs/API.md` first, then the code. For a breaking change (removing or renaming a field), warn the user: web and mobile will need updating too.
 - At the start of a session, read `docs/API.md` and §9 "Current status".
-- Only the backend session changes the database schema.
-- Add dependencies only in your own area (`backend/requirements.txt`, `web/package.json`, `mobile/package.json`).
-- Git: branch `main`. Each session commits only its own folder (`git add backend/`; never `git add -A`). Commit small and often so parallel sessions don't collide. Never commit `.env` files.
+- Only the server session changes the database schema.
+- Add dependencies only in your own area (`server/requirements.txt`, `web/package.json`, `mobile/package.json`).
+- Git: branch `main`. Each session commits only its own folder (`git add server/`; never `git add -A`). Commit small and often so parallel sessions don't collide. Never commit `.env` files.
 
 ## 6. Conventions
 
-**Local ports:** backend 8000, web 5173, Postgres 5432, Expo 8081.
+**Local ports:** server 8000, web 5173, Postgres 5432, Expo 8081.
+
+**Run locally**
+- server: `cd server && .venv/bin/fastapi dev app/main.py` (first time: `uv venv .venv && uv pip install -p .venv -r requirements.txt`)
+- web: `cd web && npm run dev` — Vite proxies `/api` to `localhost:8000`
+- prod-like: `cd web && npm run build`, then `cd server && WEB_DIST=../web/dist .venv/bin/uvicorn app.main:app` serves web + API on one port
+
+**No code comments** — the user asked for none.
 
 **API**
 - Prefix `/api/v1`, JSON, field names in `snake_case`.
@@ -128,11 +135,11 @@ project_2/
 - Avoid authentication if possible. If it is needed, add a "Log in as demo" button: judges must be able to get in without registering.
 
 **Env variables** (`.env` is never committed; each area has a `.env.example`)
-- backend: `DATABASE_URL`, `CORS_ORIGINS`, `ANTHROPIC_API_KEY`, `WEB_DIST` (path to built web app, optional)
+- server: `DATABASE_URL`, `CORS_ORIGINS`, `ANTHROPIC_API_KEY`, `WEB_DIST` (path to built web app, optional)
 - web: `VITE_API_URL`
 - mobile: `EXPO_PUBLIC_API_URL`
 
-**Backend**
+**Server (backend)**
 - Use `.venv` and `requirements.txt`.
 - No Alembic: tables are created with `create_all` and filled by `seed.py`. The data is synthetic, so the database can be rebuilt at any time.
 - All AI calls live in `app/services/ai.py` only. Always add a timeout and a fallback: if the AI API fails, the demo must not crash.
@@ -165,7 +172,7 @@ project_2/
 
 | Time | Task |
 |---|---|
-| 15:30–17:30 | Skeleton (backend + web PWA), first deploy (health check reachable online) |
+| 15:30–17:30 | Skeleton (server + web PWA), first deploy (health check reachable online) |
 | 17:30–23:00 | Citizen flow: photo + GPS + text → AI analysis → map |
 | 23:00–02:00 | Moderator and organization panels, statuses, notifications |
 | 02:00–04:00 | "Should" features: duplicates, fix verification, stats |
@@ -182,7 +189,8 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 
 - 2026-12-04 15:00 — planning — Stack and rules fixed. Waiting for the idea and the WhatsApp task. No code yet.
 - 2026-12-04 15:20 — planning — Idea fixed (§3). Web first (desktop + PWA).
-- 2026-12-04 15:30 — planning — AI = Claude, hosting = Railway (single service). Starting skeleton.
+- 2026-12-04 15:30 — planning — AI = Claude, hosting = Railway (single service).
+- 2026-12-04 16:00 — server + web — Skeleton: FastAPI `/api/health`, React (Vite + TS) blank white page, dev proxy, prod SPA serving. No DB yet.
 
 ## 10. Contribution log (for the "About the project" page)
 

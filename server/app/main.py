@@ -1,0 +1,38 @@
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.api.v1 import router as v1_router
+from app.config import settings
+
+app = FastAPI(title="Smart City API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+app.include_router(v1_router)
+
+web_dist = Path(settings.web_dist) if settings.web_dist else None
+if web_dist and web_dist.is_dir():
+    app.mount("/assets", StaticFiles(directory=web_dist / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> FileResponse:
+        file = (web_dist / path).resolve()
+        if path and file.is_relative_to(web_dist.resolve()) and file.is_file():
+            return FileResponse(file)
+        return FileResponse(web_dist / "index.html")
