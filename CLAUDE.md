@@ -203,6 +203,7 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 - 2026-12-04 17:30 — server — Server complete: DB models, full API (citizen/moderator/organization/stats/media, see docs/API.md), Claude AI service, duplicate merging, seed, Dockerfile + railway.json. AI not yet tested with a real key.
 - 2026-12-04 18:30 — web — Report page `/report` built per design/report (tokens.css palette «Сигнал», Geologica). Server: optional `address` field for typed location (GPS fallback → city center).
 - 2026-12-04 21:15 — server + web — Home side panel: «Қала бүгін» (AI city brief, `GET /stats/city`, model `claude-haiku-5-5` for this feature only, one shared text regenerated at most every 2 h) and «Жақын маңда» (3 nearest open issues). Seed: resolved pothole demo issue with real before/after photos.
+- 2026-12-05 00:37 — bot — Telegram citizen bot (submit: album 1–5 photos + required location + optional text; my issues; status notifications every 60 s), aiogram 3 polling, `bot/Dockerfile` for a separate Railway service (root `bot/`). Needs BOT_TOKEN + production API_URL.
 
 ## 10. Contribution log (for the "About the project" page)
 
@@ -222,3 +223,4 @@ _When you add a ready-made library, model or template, note it here._
 - 2026-12-04 18:00 — design — **Radius rule (all UI, like the reference):** strongly rounded, soft corners everywhere. Outer frames 36px · big panels, drawer, sheets 28px · header 20px · cards 24px · inputs, buttons, icon buttons, nav pills 14px · chips 9px · avatar round. No sharp or small-radius corners. Header: floating white bar at the top, full width with 20px side gaps (phone: 10px), brand left, text nav center, bell + avatar right.
 - 2026-12-04 18:20 — design — **Font: Montserrat only** (Google Fonts, weights 400–700) for the whole site, headings and body. Unbounded/Onest dropped: Unbounded lacks Kazakh letters (checked glyph by glyph; comparison in `design/font/`). Any new font must pass the Kazakh check: ӘәҒғҚқҢңӨөҰұҮүҺһІі.
 - **Photos:** login background `web/public/images/login-bg.jpg` — «Night at Esil District, Astana (P1190721).jpg», Wikimedia Commons (Matti Blume, CC BY-SA 4.0), 1600 px copy.
+- **Ready-made (bot):** aiogram 3 (Telegram Bot API framework), httpx, python-dotenv, SQLite.
