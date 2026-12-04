@@ -522,6 +522,10 @@
 
 .add {
   justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
   height: 40px;
   padding: 0 14px;
   border: 1px dashed rgb(255 255 255 / 0.3);
