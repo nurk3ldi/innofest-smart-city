@@ -24,7 +24,11 @@ function FitToContainer() {
   useEffect(() => {
     const observer = new ResizeObserver(() => map.invalidateSize())
     observer.observe(map.getContainer())
-    return () => observer.disconnect()
+    const timer = window.setTimeout(() => map.invalidateSize(), 300)
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(timer)
+    }
   }, [map])
   return null
 }
@@ -78,6 +82,7 @@ export default function HomePage() {
               <FitToContainer />
               <AttributionControl position="topright" prefix={false} />
               <TileLayer
+                className={styles.tiles}
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                 attribution='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OSM</a>'
                 maxZoom={19}
@@ -145,8 +150,6 @@ export default function HomePage() {
             ))}
           </div>
         </section>
-
-        <aside className={styles.side} />
       </main>
     </div>
   )

@@ -11,7 +11,7 @@
 
 .layout {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 16px;
   padding: 16px max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom))
@@ -38,7 +38,7 @@
   font-family: var(--font);
 }
 
-.map :global(.leaflet-tile-pane) {
+.tiles {
   filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(0.82) contrast(0.88);
 }
 
@@ -81,9 +81,9 @@
   bottom: 20px;
   z-index: 600;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px 16px;
-  padding: 16px 18px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  padding: 20px 28px;
   border-radius: 24px;
   background: rgb(90 86 88 / 0.45);
   border: 1px solid rgb(255 255 255 / 0.12);
@@ -98,7 +98,7 @@
 }
 
 .stat b {
-  font-size: 28px;
+  font-size: 40px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -235,24 +235,6 @@
   border-radius: 50%;
 }
 
-.side {
-  min-height: 0;
-}
-
-@media (max-width: 1099px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-
-  .mapCard {
-    width: 300px;
-  }
-
-  .side {
-    display: none;
-  }
-}
-
 @media (max-width: 699px) {
   .layout {
     gap: 10px;
@@ -271,9 +253,15 @@
     height: 320px;
   }
 
+  .stat b {
+    font-size: 28px;
+  }
+
   .stats {
     position: static;
     grid-template-columns: repeat(2, 1fr);
+    gap: 14px 16px;
+    padding: 16px 18px;
     gap: 14px 16px;
     padding: 16px 18px;
   }
