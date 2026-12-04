@@ -92,6 +92,7 @@
   top: 0;
   right: 54px;
   display: grid;
+  width: max-content;
   padding: 6px;
   border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: 20px;
@@ -136,7 +137,8 @@
 }
 
 .box {
-  position: relative;
+  display: grid;
+  place-items: center;
   width: 20px;
   height: 20px;
   flex: none;
@@ -152,9 +154,7 @@
 
 .option input:checked + .box::after {
   content: '';
-  position: absolute;
-  left: 6px;
-  top: 2px;
+  margin-top: -2px;
   width: 5px;
   height: 10px;
   border: solid #141315;
