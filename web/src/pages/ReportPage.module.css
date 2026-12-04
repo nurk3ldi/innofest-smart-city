@@ -273,6 +273,17 @@
 }
 
 @media (max-width: 699px) {
+  .page {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .card {
+    border-radius: 0;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+
   .withFixedSubmit {
     padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
