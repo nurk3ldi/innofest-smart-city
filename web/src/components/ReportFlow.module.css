@@ -5,8 +5,15 @@
 }
 
 .wizardHead {
-  display: grid;
-  gap: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+
+.wizardHead .stepper {
+  margin-left: auto;
 }
 
 .issueTitle {
@@ -573,6 +580,10 @@
 
   .actions > * {
     flex: 1;
+  }
+
+  .wizardHead .stepper {
+    margin-left: 0;
   }
 
   .step {
