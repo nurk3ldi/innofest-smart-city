@@ -90,6 +90,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reason }),
     }),
+  organizationIssues: (slug: string) => request<Issue[]>(`/api/v1/organizations/${slug}/issues`),
   moderationSummary: () => request<ModerationSummary>('/api/v1/moderation/summary'),
   logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
   health: () => request<{ status: string }>('/api/health'),
