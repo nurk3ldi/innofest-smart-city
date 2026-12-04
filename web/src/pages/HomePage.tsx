@@ -403,7 +403,7 @@ export default function HomePage() {
           <section className={styles.card}>
             <CityBrief version={version} />
           </section>
-          <section className={`${styles.card} ${styles.nearby}`}>
+          <section className={styles.card}>
             <NearbyIssues
               issues={issues}
               origin={me ?? [CITY_CENTER.lat, CITY_CENTER.lng]}

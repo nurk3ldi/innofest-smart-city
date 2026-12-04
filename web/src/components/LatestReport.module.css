@@ -82,7 +82,7 @@
 .frame {
   position: relative;
   display: block;
-  height: 150px;
+  height: 128px;
   border-radius: 20px;
   overflow: hidden;
 }

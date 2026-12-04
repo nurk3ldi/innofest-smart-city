@@ -12,7 +12,7 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
-  align-items: start;
+  align-items: stretch;
   gap: 16px;
   padding: 0 max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom))
     max(20px, env(safe-area-inset-left));
@@ -20,14 +20,13 @@
 
 .mapCard {
   position: relative;
-  height: max(460px, calc(100svh - 300px));
+  min-height: max(460px, calc(100svh - 300px));
 }
 
 .side {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
   gap: 16px;
-  height: max(460px, calc(100svh - 300px));
 }
 
 .card {
@@ -36,11 +35,6 @@
   border: 1px solid rgb(255 255 255 / 0.1);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-}
-
-.nearby {
-  min-height: 0;
-  overflow: hidden;
 }
 
 .wide {
@@ -343,7 +337,6 @@
   }
 
   .side {
-    height: auto;
     grid-template-rows: none;
     grid-template-columns: 1fr 1fr;
   }
@@ -371,7 +364,7 @@
 
   .mapCard {
     width: 100%;
-    height: auto;
+    min-height: 0;
     display: grid;
     gap: 10px;
   }
