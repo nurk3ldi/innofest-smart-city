@@ -15,12 +15,12 @@ from app.services import issues as service
 
 router = APIRouter(prefix="/stats", tags=["stats"])
 
-AI_MIN_INTERVAL_SECONDS = 15 * 60
 AI_RETRY_SECONDS = 120
 
 
 class AiCache[T]:
-    def __init__(self) -> None:
+    def __init__(self, interval: float) -> None:
+        self.interval = interval
         self.value: T | None = None
         self.key: str | None = None
         self.at = 0.0
@@ -30,7 +30,7 @@ class AiCache[T]:
     def fresh(self, key: str) -> bool:
         if self.value is None:
             return False
-        return self.key == key or time.monotonic() - self.at < AI_MIN_INTERVAL_SECONDS
+        return self.key == key or time.monotonic() - self.at < self.interval
 
     async def get(self, key: str, produce: Callable[[], Awaitable[T | None]]) -> T | None:
         if self.fresh(key):
@@ -48,8 +48,8 @@ class AiCache[T]:
             return result
 
 
-_digest_cache: AiCache[DigestOut] = AiCache()
-_brief_cache: AiCache[CityBriefOut] = AiCache()
+_digest_cache: AiCache[DigestOut] = AiCache(15 * 60)
+_brief_cache: AiCache[CityBriefOut] = AiCache(2 * 60 * 60)
 
 
 async def collect_stats(session: Session) -> StatsOut:
