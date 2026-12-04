@@ -105,7 +105,10 @@ function TableFilter({
     const page = ref.current.closest('main')?.getBoundingClientRect()
     const limit = page ? page.bottom : window.innerHeight
     const height = dropdownRef.current.offsetHeight
-    setUp(trigger.bottom + 8 + height > limit && trigger.top - 8 - height > 80)
+    const flip = trigger.bottom + 8 + height > limit - 8
+    setUp(flip)
+    const top = flip ? trigger.top - 8 - height : trigger.top
+    if (top < 100) window.scrollBy({ top: top - 100, behavior: 'smooth' })
   }, [open])
 
   const active = Object.values(value).filter((item) => item !== 'all').length
