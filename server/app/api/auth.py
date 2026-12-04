@@ -109,6 +109,8 @@ def staff_feed(user: User):
             StaffNotification.audience == "organization",
             StaffNotification.organization_id == user.organization_id,
         )
+    if user.role == "akimat":
+        return (StaffNotification.audience == "akimat",)
     return (StaffNotification.audience == "moderator",)
 
 

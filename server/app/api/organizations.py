@@ -10,13 +10,15 @@ from app.schemas import (
     NoteIn,
     OrganizationProfileOut,
     PrepareReportOut,
+    RemarkAnswerIn,
+    RemarkOut,
     RepairReportOut,
     ReportUpdateIn,
     RequisitesIn,
     ResolveResult,
 )
 from app.services import issues as service
-from app.services import reports
+from app.services import remarks, reports
 from app.services.auth import require_organization
 
 router = APIRouter(prefix="/organizations/{slug}", tags=["organization"], dependencies=[Depends(require_organization)])
@@ -129,3 +131,17 @@ async def submit_report(slug: str, issue_id: int, session: Session) -> RepairRep
 @router.post("/issues/{issue_id}/report/sign", response_model=RepairReportOut)
 async def sign_report(slug: str, issue_id: int, session: Session) -> RepairReportOut:
     return await reports.sign_report(session, slug, issue_id)
+
+
+@router.get("/remarks", response_model=list[RemarkOut])
+async def list_remarks(
+    slug: str, session: Session, status: Annotated[str | None, Query(pattern=r"^(open|answered|closed)$")] = None
+) -> list[RemarkOut]:
+    organization = await service.get_organization(session, slug)
+    return await remarks.list_remarks(session, target="organization", organization_id=organization.id, status=status)
+
+
+@router.post("/remarks/{remark_id}/answer", response_model=RemarkOut)
+async def answer_remark(slug: str, remark_id: int, body: RemarkAnswerIn, session: Session) -> RemarkOut:
+    organization = await service.get_organization(session, slug)
+    return await remarks.answer_remark(session, remark_id, body.text, "organization", organization.id)

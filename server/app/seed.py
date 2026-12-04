@@ -14,6 +14,7 @@ from app.models import (
     Media,
     Notification,
     Organization,
+    Remark,
     RepairReport,
     Report,
     ReportMedia,
@@ -944,7 +945,10 @@ async def seed(with_demo_issues: bool = True) -> None:
 async def seed_users(organizations: dict[str, Organization]) -> None:
     from app.services.auth import hash_password, verify_password
 
-    accounts = [("moderator@snappo.test", "Демо бақылаушы", "moderator", None)] + [
+    accounts = [
+        ("moderator@snappo.test", "Демо бақылаушы", "moderator", None),
+        ("akimat@snappo.test", "Қала әкімдігі (демо)", "akimat", None),
+    ] + [
         (f"{slug}@snappo.test", f"{org.name} (демо)", "organization", org.id) for slug, org in organizations.items()
     ]
     async with SessionLocal() as session:
@@ -994,6 +998,45 @@ async def seed_staff_notifications() -> None:
         await session.commit()
 
 
+async def seed_remarks() -> None:
+    async with SessionLocal() as session:
+        if await session.scalar(select(Remark.id).limit(1)):
+            return
+        akimat = await session.scalar(select(User).where(User.role == "akimat", User.is_demo.is_(True)).limit(1))
+        if akimat is None:
+            return
+        now = datetime.now(timezone.utc)
+        working = await session.scalar(
+            select(Issue).where(Issue.status == "in_progress", Issue.organization_id.is_not(None)).order_by(Issue.created_at).limit(1)
+        )
+        if working is not None:
+            session.add(
+                Remark(
+                    issue_id=working.id,
+                    target="organization",
+                    organization_id=working.organization_id,
+                    text="Жұмыс ұзаққа созылып жатыр. Аяқталу мерзімін және кешігу себебін көрсетіңіз.",
+                    author_id=akimat.id,
+                    created_at=now - timedelta(hours=5),
+                )
+            )
+        rejected = await session.scalar(select(Issue).where(Issue.status == "rejected").order_by(Issue.created_at).limit(1))
+        if rejected is not None:
+            session.add(
+                Remark(
+                    issue_id=rejected.id,
+                    target="moderator",
+                    text="Шағым неге қабылданбағанын нақтылаңыз: фотода мәселе анық көрінеді.",
+                    status="answered",
+                    response="Қайта қарадым: бұл қайталанған шағым, негізгі шағым мекемеге жіберілген.",
+                    author_id=akimat.id,
+                    created_at=now - timedelta(days=1, hours=3),
+                    answered_at=now - timedelta(hours=20),
+                )
+            )
+        await session.commit()
+
+
 async def seed_all(with_demo_issues: bool) -> None:
     organizations = await seed_organizations()
     await seed_users(organizations)
@@ -1007,6 +1050,7 @@ async def seed_all(with_demo_issues: bool) -> None:
         await seed_citizen_notifications()
         await seed_moderation_demo(organizations)
         await seed_staff_notifications()
+        await seed_remarks()
 
 
 async def reset_and_seed() -> None:

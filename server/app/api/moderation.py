@@ -5,8 +5,9 @@ from sqlalchemy import func, select
 
 from app.api.deps import Session
 from app.models import Issue
-from app.schemas import AssignIn, IssueDetail, IssueOut, ModerationSummaryOut, RejectIn
+from app.schemas import AssignIn, IssueDetail, IssueOut, ModerationSummaryOut, RejectIn, RemarkAnswerIn, RemarkOut
 from app.services import issues as service
+from app.services import remarks
 from app.services.auth import require_moderator
 
 router = APIRouter(prefix="/moderation", tags=["moderator"], dependencies=[Depends(require_moderator)])
@@ -61,5 +62,24 @@ async def summary(session: Session) -> ModerationSummaryOut:
         )
     ).one()
     return ModerationSummaryOut(
-        new=row[0], flagged=row[1], warranty=row[2], ai_failed=row[3], disputed=row[4], assigned=row[5], in_progress=row[6]
+        new=row[0],
+        flagged=row[1],
+        warranty=row[2],
+        ai_failed=row[3],
+        disputed=row[4],
+        assigned=row[5],
+        in_progress=row[6],
+        remarks=await remarks.count_remarks(session, "moderator"),
     )
+
+
+@router.get("/remarks", response_model=list[RemarkOut])
+async def list_remarks(
+    session: Session, status: Annotated[str | None, Query(pattern=r"^(open|answered|closed)$")] = None
+) -> list[RemarkOut]:
+    return await remarks.list_remarks(session, target="moderator", status=status)
+
+
+@router.post("/remarks/{remark_id}/answer", response_model=RemarkOut)
+async def answer_remark(remark_id: int, body: RemarkAnswerIn, session: Session) -> RemarkOut:
+    return await remarks.answer_remark(session, remark_id, body.text, "moderator")

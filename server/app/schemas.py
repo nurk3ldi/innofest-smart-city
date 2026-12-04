@@ -297,6 +297,83 @@ class ModerationSummaryOut(BaseModel):
     disputed: int
     assigned: int
     in_progress: int
+    remarks: int = 0
+
+
+class RemarkIn(BaseModel):
+    target: str = Field(pattern=r"^(moderator|organization)$")
+    text: str = Field(min_length=3, max_length=1000)
+
+
+class RemarkAnswerIn(BaseModel):
+    text: str = Field(min_length=2, max_length=1000)
+
+
+class RemarkOut(BaseModel):
+    id: int
+    issue_id: int
+    issue_title: str
+    issue_status: str
+    issue_status_label: str
+    target: str
+    organization: OrganizationOut | None
+    text: str
+    status: str
+    response: str
+    author_name: str
+    created_at: datetime
+    answered_at: datetime | None
+    closed_at: datetime | None
+
+
+class AkimatTotalsOut(BaseModel):
+    total: int
+    open: int
+    resolved: int
+    rejected: int
+    overdue: int
+    disputed: int
+    warranty_cases: int
+    avg_resolution_hours: float | None
+    open_remarks: int
+
+
+class AkimatOrganizationOut(BaseModel):
+    slug: str
+    name: str
+    color: str
+    assigned: int
+    in_progress: int
+    resolved: int
+    overdue: int
+    disputed: int
+    not_verified: int
+    avg_resolution_hours: float | None
+    open_remarks: int
+
+
+class AkimatModerationOut(BaseModel):
+    waiting: int
+    waiting_overdue: int
+    flagged: int
+    assigned_total: int
+    rejected: int
+    avg_assign_hours: float | None
+    open_remarks: int
+
+
+class AkimatOverviewOut(BaseModel):
+    totals: AkimatTotalsOut
+    organizations: list[AkimatOrganizationOut]
+    moderation: AkimatModerationOut
+    by_category: list[CountOut]
+
+
+class AkimatSummaryOut(BaseModel):
+    overdue: int
+    disputed: int
+    open_remarks: int
+    answered_remarks: int
 
 
 class LoginIn(BaseModel):
@@ -305,7 +382,7 @@ class LoginIn(BaseModel):
 
 
 class DemoLoginIn(BaseModel):
-    role: str = Field(pattern=r"^(moderator|organization)$")
+    role: str = Field(pattern=r"^(moderator|organization|akimat)$")
     organization_slug: str | None = None
 
 

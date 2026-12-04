@@ -14,7 +14,7 @@ from app.config import settings
 from app.models import User, UserSession
 
 COOKIE = "snappo_session"
-ROLES = ("moderator", "organization", "admin")
+ROLES = ("moderator", "organization", "akimat", "admin")
 SCRYPT = {"n": 2**14, "r": 8, "p": 1, "dklen": 32}
 MAX_FAILS = 5
 FAIL_WINDOW = 300.0
@@ -117,6 +117,12 @@ CurrentUser = Annotated[User, Depends(current_user)]
 async def require_moderator(user: CurrentUser) -> User:
     if user.role not in ("moderator", "admin"):
         raise HTTPException(status_code=403, detail="Бұл бет тек бақылаушыға арналған")
+    return user
+
+
+async def require_akimat(user: CurrentUser) -> User:
+    if user.role not in ("akimat", "admin"):
+        raise HTTPException(status_code=403, detail="Бұл бет тек әкімдікке арналған")
     return user
 
 
