@@ -23,6 +23,21 @@
   height: max(460px, calc(100svh - 300px));
 }
 
+.side {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 16px;
+  height: max(460px, calc(100svh - 300px));
+}
+
+.card {
+  border-radius: 28px;
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
 .mapFrame {
   position: relative;
   height: 100%;
@@ -170,9 +185,24 @@
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .side {
+    height: auto;
+    grid-template-rows: none;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .card {
+    min-height: 220px;
+  }
 }
 
 @media (max-width: 699px) {
+  .side {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
   .layout {
     gap: 10px;
     padding: 10px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
