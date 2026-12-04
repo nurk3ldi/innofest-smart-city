@@ -1,7 +1,7 @@
 import { Alert02Icon, Cancel01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import 'leaflet/dist/leaflet.css'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Map as LeafletMap } from 'leaflet'
 import { AttributionControl, CircleMarker, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import { api } from '../api/client'
@@ -134,6 +134,40 @@ export default function HomePage() {
   const [map, setMap] = useState<LeafletMap | null>(null)
   const [me, setMe] = useState<[number, number] | null>(null)
   const [locating, setLocating] = useState(false)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const [fullscreen, setFullscreen] = useState(false)
+
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement) setFullscreen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.fullscreenElement) setFullscreen(false)
+    }
+    document.addEventListener('fullscreenchange', onChange)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [])
+
+  useEffect(() => {
+    document.body.style.overflow = fullscreen ? 'hidden' : ''
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [fullscreen])
+
+  const toggleFullscreen = async () => {
+    if (fullscreen) {
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined)
+      setFullscreen(false)
+      return
+    }
+    setFullscreen(true)
+    await frameRef.current?.requestFullscreen?.().catch(() => undefined)
+  }
   const [geoError, setGeoError] = useState(false)
 
   useEffect(() => {
@@ -211,7 +245,7 @@ export default function HomePage() {
       <TopBar />
       <main className={styles.layout}>
         <section className={styles.mapCard}>
-          <div className={styles.mapFrame}>
+          <div ref={frameRef} className={`${styles.mapFrame} ${fullscreen ? styles.fullscreen : ''}`}>
             <MapContainer
               className={styles.map}
               style={{ position: 'absolute', inset: 0, height: '100%', width: '100%' }}
@@ -271,6 +305,8 @@ export default function HomePage() {
               }}
               onLocate={locate}
               locating={locating}
+              fullscreen={fullscreen}
+              onFullscreen={toggleFullscreen}
             />
             {geoError && <div className={`${styles.status} ${styles.error}`}>Орныңызды анықтау мүмкін болмады</div>}
 

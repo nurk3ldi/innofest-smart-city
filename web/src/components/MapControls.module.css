@@ -24,6 +24,8 @@
 
 .bottom {
   bottom: 14px;
+  display: grid;
+  gap: 8px;
 }
 
 .button {

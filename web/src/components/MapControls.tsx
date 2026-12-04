@@ -1,4 +1,11 @@
-import { FilterHorizontalIcon, Gps01Icon, MinusSignIcon, PlusSignIcon } from '@hugeicons/core-free-icons'
+import {
+  FilterHorizontalIcon,
+  FullScreenIcon,
+  Gps01Icon,
+  MinimizeScreenIcon,
+  MinusSignIcon,
+  PlusSignIcon,
+} from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { Map as LeafletMap } from 'leaflet'
 import { useEffect, useRef, useState } from 'react'
@@ -26,9 +33,11 @@ interface MapControlsProps {
   onToggle: (key: keyof MapFilters) => void
   onLocate: () => void
   locating: boolean
+  fullscreen: boolean
+  onFullscreen: () => void
 }
 
-export default function MapControls({ map, filters, onToggle, onLocate, locating }: MapControlsProps) {
+export default function MapControls({ map, filters, onToggle, onLocate, locating, fullscreen, onFullscreen }: MapControlsProps) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -83,6 +92,14 @@ export default function MapControls({ map, filters, onToggle, onLocate, locating
       </div>
 
       <div className={styles.bottom}>
+        <button
+          className={styles.button}
+          type="button"
+          aria-label={fullscreen ? 'Толық экраннан шығу' : 'Толық экран'}
+          onClick={onFullscreen}
+        >
+          <HugeiconsIcon icon={fullscreen ? MinimizeScreenIcon : FullScreenIcon} size={20} strokeWidth={1.8} />
+        </button>
         <button
           className={`${styles.button} ${locating ? styles.pulse : ''}`}
           type="button"
