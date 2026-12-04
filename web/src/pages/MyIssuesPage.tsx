@@ -1,4 +1,4 @@
-import { ArrowLeft01Icon, PlayIcon } from '@hugeicons/core-free-icons'
+import { ArrowLeft01Icon, ArrowRight01Icon, FullScreenIcon, PlayIcon, Search01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -17,6 +17,17 @@ const STAGES = [
   { status: 'in_progress', label: 'Жұмыста' },
   { status: 'resolved', label: 'Шешілді' },
 ] as const
+
+const FILTERS = [
+  { value: 'all', label: 'Барлығы' },
+  { value: 'new', label: 'Жаңа' },
+  { value: 'assigned', label: 'Мекемеге жіберілді' },
+  { value: 'in_progress', label: 'Жұмыста' },
+  { value: 'resolved', label: 'Шешілді' },
+  { value: 'rejected', label: 'Қабылданбады' },
+] as const
+
+const PAGE_SIZE = 5
 
 const ACTOR: Record<IssueEvent['actor'], string> = {
   citizen: 'Сіз',
@@ -136,7 +147,8 @@ function Detail({
     ]
   }, [issue])
 
-  const cover = media[0]
+  const [activeIndex, setActiveIndex] = useState(0)
+  const active = media[Math.min(activeIndex, media.length - 1)]
   const organization = issue.organization ?? issue.suggested_organization
   const askFeedback = issue.status === 'resolved' && issue.citizen_feedback === null
 
@@ -159,20 +171,41 @@ function Detail({
         Барлық шағымдар
       </button>
 
-      {cover && (
-        <button className={styles.hero} type="button" aria-label="Фотоларды ашу" onClick={() => setViewerAt(0)}>
-          {cover.kind === 'video' ? (
-            <video src={cover.url} muted playsInline preload="metadata" />
-          ) : (
-            <img src={cover.url} alt="" />
+      {active && (
+        <div className={styles.gallery}>
+          <div className={styles.stage}>
+            {active.kind === 'video' ? (
+              <video key={active.url} src={active.url} controls playsInline preload="metadata" />
+            ) : (
+              <img src={active.url} alt="" />
+            )}
+            {active.label && <span className={styles.stageLabel}>{active.label}</span>}
+            <button className={styles.expand} type="button" aria-label="Толық экранда ашу" onClick={() => setViewerAt(activeIndex)}>
+              <HugeiconsIcon icon={FullScreenIcon} size={18} strokeWidth={1.8} />
+            </button>
+          </div>
+          {media.length > 1 && (
+            <div className={styles.strip}>
+              {media.map((item, index) => (
+                <button
+                  key={item.url}
+                  className={`${styles.stripItem} ${index === activeIndex ? styles.stripActive : ''}`}
+                  type="button"
+                  aria-label={`${index + 1}-файл`}
+                  onClick={() => setActiveIndex(index)}
+                >
+                  {item.kind === 'video' ? <video src={item.url} muted playsInline preload="metadata" /> : <img src={item.url} alt="" />}
+                  {item.kind === 'video' && (
+                    <span className={styles.stripPlay}>
+                      <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2} />
+                    </span>
+                  )}
+                  {item.label && <span className={styles.stripLabel}>{item.label}</span>}
+                </button>
+              ))}
+            </div>
           )}
-          {cover.kind === 'video' && (
-            <span className={styles.play}>
-              <HugeiconsIcon icon={PlayIcon} size={20} strokeWidth={2} />
-            </span>
-          )}
-          {media.length > 1 && <span className={styles.count}>1/{media.length}</span>}
-        </button>
+        </div>
       )}
 
       <header className={styles.head}>
@@ -246,6 +279,32 @@ export default function MyIssuesPage() {
   const [detail, setDetail] = useState<IssueDetail | null>(null)
   const [detailError, setDetailError] = useState('')
   const [version, setVersion] = useState(0)
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]['value']>('all')
+  const [page, setPage] = useState(0)
+
+  const counts = useMemo(() => {
+    const result: Record<string, number> = { all: issues?.length ?? 0 }
+    for (const issue of issues ?? []) result[issue.status] = (result[issue.status] ?? 0) + 1
+    return result
+  }, [issues])
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase('kk')
+    return (issues ?? []).filter(
+      (issue) =>
+        (filter === 'all' || issue.status === filter) &&
+        (!needle ||
+          [issue.title, issue.summary, issue.category_label, issue.address, issue.organization?.name ?? '']
+            .join(' ')
+            .toLocaleLowerCase('kk')
+            .includes(needle)),
+    )
+  }, [issues, query, filter])
+
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const currentPage = Math.min(page, pages - 1)
+  const visible = filtered.slice(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE)
 
   useEffect(() => {
     let active = true
@@ -263,7 +322,7 @@ export default function MyIssuesPage() {
   }, [reporterId, version])
 
   const paramId = params.id ? Number(params.id) : null
-  const selectedId = paramId ?? (desktop && issues?.length ? issues[0].id : null)
+  const selectedId = paramId ?? (desktop && visible.length ? visible[0].id : null)
 
   useEffect(() => {
     if (selectedId === null) return
@@ -329,27 +388,113 @@ export default function MyIssuesPage() {
           )}
 
           {issues && issues.length > 0 && (
-            <ul className={styles.list}>
-              {issues.map((issue) => (
-                <li key={issue.id}>
+            <>
+              <div className={styles.tools}>
+                <label className={styles.search}>
+                  <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.8} />
+                  <input
+                    type="search"
+                    placeholder="Іздеу"
+                    aria-label="Шағымдарды іздеу"
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value)
+                      setPage(0)
+                    }}
+                  />
+                </label>
+                <div className={styles.chips} role="group" aria-label="Күйі бойынша сүзгі">
+                  {FILTERS.filter((item) => item.value === 'all' || counts[item.value]).map((item) => (
+                    <button
+                      key={item.value}
+                      className={`${styles.chip} ${filter === item.value ? styles.chipActive : ''}`}
+                      type="button"
+                      aria-pressed={filter === item.value}
+                      onClick={() => {
+                        setFilter(item.value)
+                        setPage(0)
+                      }}
+                    >
+                      {item.value !== 'all' && <i style={{ background: STATUS_COLOR[item.value] }} />}
+                      {item.label}
+                      <span>{counts[item.value] ?? 0}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {visible.length === 0 ? (
+                <div className={styles.empty}>
+                  <p>Ештеңе табылмады</p>
                   <button
-                    className={`${styles.row} ${issue.id === selectedId ? styles.rowActive : ''}`}
+                    className={styles.secondary}
                     type="button"
-                    aria-current={issue.id === selectedId}
-                    onClick={() => navigate(`/my/${issue.id}`, { replace: desktop && paramId !== null })}
+                    onClick={() => {
+                      setQuery('')
+                      setFilter('all')
+                    }}
                   >
-                    <Thumb issue={issue} />
-                    <span className={styles.rowText}>
-                      <span className={styles.rowTitle}>{issue.title || 'Шағым'}</span>
-                      <span className={styles.rowMeta}>
-                        <Status issue={issue} />
-                        <span className={styles.ago}>{ago(issue.updated_at)}</span>
-                      </span>
-                    </span>
+                    Сүзгіні тазалау
                   </button>
-                </li>
-              ))}
-            </ul>
+                </div>
+              ) : (
+                <ul className={styles.list}>
+                  {visible.map((issue) => (
+                    <li key={issue.id}>
+                      <button
+                        className={`${styles.row} ${issue.id === selectedId ? styles.rowActive : ''}`}
+                        type="button"
+                        aria-current={issue.id === selectedId}
+                        onClick={() => navigate(`/my/${issue.id}`, { replace: desktop && paramId !== null })}
+                      >
+                        <Thumb issue={issue} />
+                        <span className={styles.rowText}>
+                          <span className={styles.rowTitle}>{issue.title || 'Шағым'}</span>
+                          <span className={styles.rowMeta}>
+                            <Status issue={issue} />
+                            <span className={styles.ago}>{ago(issue.updated_at)}</span>
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {pages > 1 && (
+                <nav className={styles.pager} aria-label="Беттер">
+                  <button
+                    className={styles.pageArrow}
+                    type="button"
+                    aria-label="Алдыңғы бет"
+                    disabled={currentPage === 0}
+                    onClick={() => setPage(currentPage - 1)}
+                  >
+                    <HugeiconsIcon icon={ArrowLeft01Icon} size={18} strokeWidth={2} />
+                  </button>
+                  {Array.from({ length: pages }, (_, index) => (
+                    <button
+                      key={index}
+                      className={`${styles.pageNumber} ${index === currentPage ? styles.pageActive : ''}`}
+                      type="button"
+                      aria-current={index === currentPage ? 'page' : undefined}
+                      onClick={() => setPage(index)}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+                  <button
+                    className={styles.pageArrow}
+                    type="button"
+                    aria-label="Келесі бет"
+                    disabled={currentPage === pages - 1}
+                    onClick={() => setPage(currentPage + 1)}
+                  >
+                    <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} />
+                  </button>
+                </nav>
+              )}
+            </>
           )}
         </section>
 
