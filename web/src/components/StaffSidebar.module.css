@@ -168,3 +168,45 @@
     border-left: 1px solid rgb(20 19 21 / 0.1);
   }
 }
+
+:global(:root[data-theme='black']) .rail {
+  background: #151416;
+  color: #fff;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+:global(:root[data-theme='black']) .brand,
+:global(:root[data-theme='black']) .item {
+  color: #fff;
+}
+
+:global(:root[data-theme='black']) .item:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+:global(:root[data-theme='black']) .active,
+:global(:root[data-theme='black']) .active:hover {
+  background: #fff;
+  color: #141315;
+}
+
+:global(:root[data-theme='black']) .group + .group {
+  border-color: rgb(255 255 255 / 0.1);
+}
+
+:global(:root[data-theme='black']) .count {
+  background: #fff;
+  color: #141315;
+  box-shadow: 0 0 0 2px #151416;
+}
+
+:global(:root[data-theme='black']) .item:focus-visible,
+:global(:root[data-theme='black']) .brand:focus-visible {
+  outline-color: #fff;
+}
+
+:global(:root[data-theme='black']) .active .count {
+  background: #141315;
+  color: #fff;
+  box-shadow: 0 0 0 2px #fff;
+}

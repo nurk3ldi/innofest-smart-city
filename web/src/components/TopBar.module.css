@@ -268,3 +268,52 @@
     transition-duration: 1ms;
   }
 }
+
+:global(:root[data-theme='black']) .bar,
+:global(:root[data-theme='black']) .drawer {
+  background: #151416;
+  color: #fff;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+:global(:root[data-theme='black']) .brand,
+:global(:root[data-theme='black']) .link:hover,
+:global(:root[data-theme='black']) .active {
+  color: #fff;
+}
+
+:global(:root[data-theme='black']) .link {
+  color: rgb(255 255 255 / 0.6);
+}
+
+:global(:root[data-theme='black']) .round {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+:global(:root[data-theme='black']) .round:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+:global(:root[data-theme='black']) .plain,
+:global(:root[data-theme='black']) .plain:hover {
+  background: none;
+}
+
+:global(:root[data-theme='black']) .avatar,
+:global(:root[data-theme='black']) .drawerTop .round:first-child {
+  background: #fff;
+  color: #141315;
+}
+
+:global(:root[data-theme='black']) .avatar:hover {
+  background: #ececea;
+}
+
+:global(:root[data-theme='black']) .drawerTheme {
+  background: rgb(255 255 255 / 0.06);
+}
+
+:global(:root[data-theme='black']) .round:focus-visible {
+  outline-color: #fff;
+}
