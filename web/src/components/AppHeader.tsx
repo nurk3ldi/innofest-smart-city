@@ -40,7 +40,7 @@ export default function AppHeader() {
   return (
     <>
       <header className={styles.header}>
-        <Link to="/home" className={styles.brand}>
+        <Link to="/" className={styles.brand} aria-label="Snappo, басты бет">
           Snappo
         </Link>
 

@@ -69,7 +69,7 @@ export default function TopBar() {
     <>
       <div className={`${styles.shell} ${scrolled ? styles.scrolled : ''}`}>
       <header className={styles.bar}>
-        <Link to="/home" className={styles.brand}>
+        <Link to="/" className={styles.brand} aria-label="Snappo, басты бет">
           <Logo className={styles.logo} />
           Snappo
         </Link>
