@@ -3,7 +3,7 @@ import { useTheme, type Theme } from '../hooks/useTheme'
 import styles from './ThemeSwitch.module.css'
 
 const THEMES: { value: Theme; label: string }[] = [
-  { value: 'warm', label: 'Жылы сұр' },
+  { value: 'warm', label: 'Жарық' },
   { value: 'black', label: 'Қараңғы' },
 ]
 
