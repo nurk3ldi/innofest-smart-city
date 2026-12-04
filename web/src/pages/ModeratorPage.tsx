@@ -2,6 +2,7 @@ import {
   AiBrain01Icon,
   Alert02Icon,
   Building03Icon,
+  Comment01Icon,
   DashboardSquare01Icon,
   InboxIcon,
   MessageQuestionIcon,
@@ -15,13 +16,14 @@ import type { ModerationSummary } from '../api/types'
 import ModeratorQueue from '../components/ModeratorQueue'
 import OverviewView from '../components/OverviewView'
 import ProfileView from '../components/ProfileView'
+import RemarkList from '../components/RemarkList'
 import StaffHeader, { HeaderEnd } from '../components/StaffHeader'
 import StaffSidebar, { type SidebarItem } from '../components/StaffSidebar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
 import { useStaff } from '../hooks/useStaff'
 import styles from './ModeratorPage.module.css'
 
-type Section = 'new' | 'warranty' | 'flagged' | 'ai_failed' | 'disputed' | 'assigned' | 'in_progress' | 'overview' | 'profile'
+type Section = 'new' | 'warranty' | 'flagged' | 'ai_failed' | 'disputed' | 'assigned' | 'in_progress' | 'overview' | 'remarks' | 'profile'
 
 const QUEUE: { key: keyof ModerationSummary; label: string; icon: SidebarItem['icon']; accent?: string }[] = [
   { key: 'new', label: 'Жаңа', icon: InboxIcon },
@@ -39,6 +41,7 @@ const TRACKING: { key: keyof ModerationSummary; label: string; icon: SidebarItem
 const LABELS = {
   ...Object.fromEntries([...QUEUE, ...TRACKING].map((item) => [item.key, item.label])),
   overview: 'Шолу',
+  remarks: 'Әкімдік ескертулері',
   profile: 'Профиль',
 } as Record<Section, string>
 
@@ -70,7 +73,10 @@ export default function ModeratorPage() {
   const groups: SidebarItem[][] = [
     QUEUE.map((item) => ({ ...item, count: summary?.[item.key] })),
     TRACKING.map((item) => ({ ...item, count: undefined })),
-    [{ key: 'overview', label: 'Шолу', icon: DashboardSquare01Icon }],
+    [
+      { key: 'overview', label: 'Шолу', icon: DashboardSquare01Icon },
+      { key: 'remarks', label: 'Әкімдік ескертулері', icon: Comment01Icon, count: summary?.remarks, accent: '#FF8A3D' },
+    ],
   ]
 
   const end = (
@@ -79,7 +85,11 @@ export default function ModeratorPage() {
       onLogout={logout}
       onProfile={() => setParams({ q: 'profile' })}
       onOpenIssue={(id) =>
-        setParams(section !== 'profile' && section !== 'overview' && section !== 'new' ? { q: section, id: String(id) } : { id: String(id) })
+        setParams(
+          section !== 'profile' && section !== 'overview' && section !== 'remarks' && section !== 'new'
+            ? { q: section, id: String(id) }
+            : { id: String(id) },
+        )
       }
     />
   )
@@ -92,10 +102,27 @@ export default function ModeratorPage() {
         onSelect={(key) => setParams(key === 'new' ? {} : { q: key })}
       />
       <main className={styles.main}>
-        {section === 'profile' || section === 'overview' ? (
+        {section === 'profile' || section === 'overview' || section === 'remarks' ? (
           <>
             <StaffHeader title={LABELS[section]} end={end} />
-            {section === 'profile' ? <ProfileView me={me} onLogout={logout} onUpdated={setMe} /> : <OverviewView />}
+            {section === 'profile' && <ProfileView me={me} onLogout={logout} onUpdated={setMe} />}
+            {section === 'overview' && <OverviewView />}
+            {section === 'remarks' && (
+              <RemarkList
+                load={() => api.staffRemarks({})}
+                initial="open"
+                emptyText="Әкімдіктен ескерту жоқ"
+                onOpenIssue={(remark) =>
+                  setParams(
+                    remark.issue_status === 'assigned' || remark.issue_status === 'in_progress'
+                      ? { q: remark.issue_status, id: String(remark.issue_id) }
+                      : { id: String(remark.issue_id) },
+                  )
+                }
+                answer={(id, text) => api.answerRemark({}, id, text)}
+                onChanged={() => setTick((value) => value + 1)}
+              />
+            )}
           </>
         ) : (
           <ModeratorQueue

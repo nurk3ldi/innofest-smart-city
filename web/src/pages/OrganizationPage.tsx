@@ -1,5 +1,6 @@
 import {
   CheckmarkCircle02Icon,
+  Comment01Icon,
   DocumentValidationIcon,
   InboxIcon,
   LicenseDraftIcon,
@@ -12,6 +13,7 @@ import type { Issue } from '../api/types'
 import ModeratorQueue from '../components/ModeratorQueue'
 import OrganizationAction from '../components/OrganizationAction'
 import ProfileView from '../components/ProfileView'
+import RemarkList from '../components/RemarkList'
 import ReportsList from '../components/ReportsList'
 import ReportWizard from '../components/ReportWizard'
 import RequisitesForm from '../components/RequisitesForm'
@@ -23,7 +25,7 @@ import { useStaff } from '../hooks/useStaff'
 import styles from './ModeratorPage.module.css'
 
 type WorkSection = 'assigned' | 'in_progress' | 'resolved'
-type Section = WorkSection | 'reports' | 'requisites' | 'profile' | 'report'
+type Section = WorkSection | 'reports' | 'requisites' | 'remarks' | 'profile' | 'report'
 
 const WORK: { key: WorkSection; label: string; icon: SidebarItem['icon']; accent?: string }[] = [
   { key: 'assigned', label: 'Жаңа тапсырмалар', icon: InboxIcon },
@@ -44,6 +46,7 @@ const EMPTY: Record<WorkSection, string> = {
 
 const LABELS = {
   ...Object.fromEntries([...WORK, ...PAPERS].map((item) => [item.key, item.label])),
+  remarks: 'Әкімдік ескертулері',
   profile: 'Профиль',
   report: 'Есеп жасау',
 } as Record<Section, string>
@@ -56,6 +59,7 @@ export default function OrganizationPage() {
   const back = params.get('back')
   const wizardId = Number(params.get('id')) || 0
   const [issues, setIssues] = useState<Issue[] | null>(null)
+  const [remarkCount, setRemarkCount] = useState<number | undefined>(undefined)
   const [tick, setTick] = useState(0)
   const raw = params.get('q') as Section | null
   const section: Section = raw && raw in LABELS ? raw : 'assigned'
@@ -72,6 +76,10 @@ export default function OrganizationPage() {
   useEffect(() => {
     if (!slug) return
     api.organizationIssues(slug).then(setIssues).catch(() => undefined)
+    api
+      .staffRemarks({ organization: slug }, 'open')
+      .then((items) => setRemarkCount(items.length))
+      .catch(() => undefined)
   }, [slug, tick])
 
   if (!me) return <div className={styles.boot} aria-busy="true" />
@@ -80,7 +88,10 @@ export default function OrganizationPage() {
 
   const groups: SidebarItem[][] = [
     WORK.map((item) => ({ ...item, count: item.key === 'resolved' ? undefined : count(item.key) })),
-    PAPERS.map((item) => ({ ...item })),
+    [
+      ...PAPERS.map((item) => ({ ...item })),
+      { key: 'remarks', label: 'Әкімдік ескертулері', icon: Comment01Icon, count: remarkCount, accent: '#FF8A3D' },
+    ],
   ]
 
   const total = section === 'assigned' || section === 'in_progress' || section === 'resolved' ? count(section) : undefined
@@ -147,6 +158,22 @@ export default function OrganizationPage() {
               </div>
             )}
             {section === 'requisites' && slug && <RequisitesForm slug={slug} />}
+            {section === 'remarks' && slug && (
+              <RemarkList
+                load={() => api.staffRemarks({ organization: slug })}
+                initial="open"
+                emptyText="Әкімдіктен ескерту жоқ"
+                onOpenIssue={(remark) =>
+                  setParams(
+                    remark.issue_status === 'in_progress' || remark.issue_status === 'resolved'
+                      ? { q: remark.issue_status, id: String(remark.issue_id) }
+                      : { id: String(remark.issue_id) },
+                  )
+                }
+                answer={(id, text) => api.answerRemark({ organization: slug }, id, text)}
+                onChanged={() => setTick((value) => value + 1)}
+              />
+            )}
             {section === 'reports' && slug && (
               <ReportsList slug={slug} onOpen={(id) => setParams({ q: 'resolved', id: String(id) })} />
             )}

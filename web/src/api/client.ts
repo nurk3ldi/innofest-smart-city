@@ -1,4 +1,7 @@
 import type {
+  AkimatIssueQuery,
+  AkimatOverview,
+  AkimatSummary,
   AppNotification,
   CityBrief,
   CityStats,
@@ -10,6 +13,9 @@ import type {
   Meta,
   ModerationQuery,
   ModerationSummary,
+  Remark,
+  RemarkStatus,
+  RemarkTarget,
   ResolveInput,
   ResolveResult,
   StaffNotifications,
@@ -163,6 +169,41 @@ export const api = {
   staffNotifications: () => request<StaffNotifications>('/api/v1/auth/notifications'),
   readStaffNotifications: () => request<void>('/api/v1/auth/notifications/read', { method: 'POST' }),
   moderationSummary: () => request<ModerationSummary>('/api/v1/moderation/summary'),
+  akimatOverview: () => request<AkimatOverview>('/api/v1/akimat/overview'),
+  akimatSummary: () => request<AkimatSummary>('/api/v1/akimat/summary'),
+  akimatIssues: (query: AkimatIssueQuery) => {
+    const params = new URLSearchParams()
+    for (const status of query.status ?? []) params.append('status', status)
+    if (query.organization) params.set('organization', query.organization)
+    if (query.overdue) params.set('overdue', 'true')
+    if (query.disputed) params.set('disputed', 'true')
+    return request<Issue[]>(`/api/v1/akimat/issues?${params}`)
+  },
+  akimatRemarks: (query: { status?: RemarkStatus; issueId?: number } = {}) => {
+    const params = new URLSearchParams()
+    if (query.status) params.set('status', query.status)
+    if (query.issueId) params.set('issue_id', String(query.issueId))
+    return request<Remark[]>(`/api/v1/akimat/remarks?${params}`)
+  },
+  createRemark: (issueId: number, target: RemarkTarget, text: string) =>
+    request<Remark>(`/api/v1/akimat/issues/${issueId}/remarks`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target, text }),
+    }),
+  closeRemark: (id: number) => request<Remark>(`/api/v1/akimat/remarks/${id}/close`, { method: 'POST' }),
+  staffRemarks: (scope: { organization?: string }, status?: RemarkStatus) => {
+    const base = scope.organization ? `/api/v1/organizations/${scope.organization}` : '/api/v1/moderation'
+    return request<Remark[]>(`${base}/remarks${status ? `?status=${status}` : ''}`)
+  },
+  answerRemark: (scope: { organization?: string }, id: number, text: string) => {
+    const base = scope.organization ? `/api/v1/organizations/${scope.organization}` : '/api/v1/moderation'
+    return request<Remark>(`${base}/remarks/${id}/answer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    })
+  },
   logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
   health: () => request<{ status: string }>('/api/health'),
   listIssues: (includeResolved = false) =>

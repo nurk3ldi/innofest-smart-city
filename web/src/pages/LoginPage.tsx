@@ -6,12 +6,13 @@ import { api } from '../api/client'
 import type { DemoAccount, Me } from '../api/types'
 import Logo from '../components/Logo'
 import { useDarkRoot } from '../hooks/useDarkRoot'
+import { staffHome } from '../hooks/useStaff'
 import styles from './LoginPage.module.css'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function homeOf(me: Me): string {
-  return me.role === 'organization' ? '/organization' : '/moderator'
+  return staffHome(me.role)
 }
 
 export default function LoginPage() {
@@ -59,6 +60,7 @@ export default function LoginPage() {
 
   const moderator = demo.find((account) => account.role === 'moderator')
   const organization = demo.find((account) => account.role === 'organization')
+  const akimat = demo.find((account) => account.role === 'akimat')
 
   return (
     <div className={styles.page}>
@@ -135,7 +137,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {(moderator || organization) && (
+        {(moderator || organization || akimat) && (
           <>
             <p className={styles.or}>Демо ретінде</p>
             <div className={styles.demo}>
@@ -152,6 +154,11 @@ export default function LoginPage() {
                   onClick={() => enter(() => api.demoLogin('organization', organization.organization!.slug))}
                 >
                   Мекеме
+                </button>
+              )}
+              {akimat && (
+                <button className={styles.secondary} type="button" disabled={busy} onClick={() => enter(() => api.demoLogin('akimat'))}>
+                  Әкімдік
                 </button>
               )}
             </div>

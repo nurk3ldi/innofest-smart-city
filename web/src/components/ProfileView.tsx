@@ -9,6 +9,7 @@ import styles from './ProfileView.module.css'
 const ROLE_LABEL: Record<Me['role'], string> = {
   moderator: 'Бақылаушы',
   organization: 'Мекеме қызметкері',
+  akimat: 'Әкімдік',
   admin: 'Әкімші',
 }
 

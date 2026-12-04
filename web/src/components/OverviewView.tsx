@@ -3,7 +3,7 @@ import { api } from '../api/client'
 import type { CityStats, ContractorStat } from '../api/types'
 import styles from './OverviewView.module.css'
 
-function duration(hours: number | null): string {
+export function duration(hours: number | null): string {
   if (hours === null) return '—'
   if (hours < 24) return `${Math.round(hours)} сағ`
   return `${(hours / 24).toFixed(1).replace('.0', '')} күн`
@@ -13,6 +13,57 @@ function rateColor(rate: number): string {
   if (rate >= 0.5) return '#FF5C5C'
   if (rate > 0) return '#FF9F43'
   return '#C6F135'
+}
+
+export function ContractorRating({ contractors }: { contractors: ContractorStat[] }) {
+  return (
+    <section className={`${styles.card} ${styles.wide}`}>
+      <header className={styles.cardHead}>
+        <h2 className={styles.cardTitle}>Мердігерлер рейтингі</h2>
+        <p className={styles.cardNote}>Кепілдік мерзімінде сол жердің қайта бұзылу үлесі. Ең нашары жоғарыда.</p>
+      </header>
+      {contractors.length === 0 ? (
+        <p className={styles.empty}>Әзірге мердігер тіркелген жөндеу жоқ</p>
+      ) : (
+        <div className={styles.table} role="table" aria-label="Мердігерлер рейтингі">
+          <div className={`${styles.row} ${styles.headRow}`} role="row">
+            <span role="columnheader">Мердігер</span>
+            <span role="columnheader">Жөндеді</span>
+            <span role="columnheader">Қайта бұзылды</span>
+            <span role="columnheader">Қайталану</span>
+            <span role="columnheader">Белсенді кепілдік</span>
+          </div>
+          {contractors.map((item) => (
+            <div key={item.contractor} className={styles.row} role="row">
+              <span className={styles.name} role="cell">
+                {item.contractor}
+              </span>
+              <span role="cell" data-label="Жөндеді">
+                {item.fixed}
+              </span>
+              <span role="cell" data-label="Қайта бұзылды" className={item.returned ? styles.bad : undefined}>
+                {item.returned}
+              </span>
+              <span role="cell" data-label="Қайталану" className={styles.rate}>
+                <span className={styles.track}>
+                  <i
+                    style={{
+                      width: `${Math.max(item.return_rate * 100, 2)}%`,
+                      background: rateColor(item.return_rate),
+                    }}
+                  />
+                </span>
+                <b>{Math.round(item.return_rate * 100)}%</b>
+              </span>
+              <span role="cell" data-label="Белсенді кепілдік">
+                {item.active_warranties}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  )
 }
 
 export default function OverviewView() {
@@ -78,52 +129,7 @@ export default function OverviewView() {
         </div>
       ))}
 
-      <section className={`${styles.card} ${styles.wide}`}>
-        <header className={styles.cardHead}>
-          <h2 className={styles.cardTitle}>Мердігерлер рейтингі</h2>
-          <p className={styles.cardNote}>Кепілдік мерзімінде сол жердің қайта бұзылу үлесі. Ең нашары жоғарыда.</p>
-        </header>
-        {contractors.length === 0 ? (
-          <p className={styles.empty}>Әзірге мердігер тіркелген жөндеу жоқ</p>
-        ) : (
-          <div className={styles.table} role="table" aria-label="Мердігерлер рейтингі">
-            <div className={`${styles.row} ${styles.headRow}`} role="row">
-              <span role="columnheader">Мердігер</span>
-              <span role="columnheader">Жөндеді</span>
-              <span role="columnheader">Қайта бұзылды</span>
-              <span role="columnheader">Қайталану</span>
-              <span role="columnheader">Белсенді кепілдік</span>
-            </div>
-            {contractors.map((item) => (
-              <div key={item.contractor} className={styles.row} role="row">
-                <span className={styles.name} role="cell">
-                  {item.contractor}
-                </span>
-                <span role="cell" data-label="Жөндеді">
-                  {item.fixed}
-                </span>
-                <span role="cell" data-label="Қайта бұзылды" className={item.returned ? styles.bad : undefined}>
-                  {item.returned}
-                </span>
-                <span role="cell" data-label="Қайталану" className={styles.rate}>
-                  <span className={styles.track}>
-                    <i
-                      style={{
-                        width: `${Math.max(item.return_rate * 100, 2)}%`,
-                        background: rateColor(item.return_rate),
-                      }}
-                    />
-                  </span>
-                  <b>{Math.round(item.return_rate * 100)}%</b>
-                </span>
-                <span role="cell" data-label="Белсенді кепілдік">
-                  {item.active_warranties}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <ContractorRating contractors={contractors} />
 
       {organizations.length > 0 && (
         <section className={`${styles.card} ${styles.wide}`}>

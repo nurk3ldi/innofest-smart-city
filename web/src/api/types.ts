@@ -115,7 +115,7 @@ export interface CityBrief {
   generated_at: string | null
 }
 
-export type StaffRole = 'moderator' | 'organization' | 'admin'
+export type StaffRole = 'moderator' | 'organization' | 'akimat' | 'admin'
 
 export interface Me {
   id: number
@@ -128,7 +128,7 @@ export interface Me {
 }
 
 export interface DemoAccount {
-  role: 'moderator' | 'organization'
+  role: 'moderator' | 'organization' | 'akimat'
   label: string
   organization: Organization | null
 }
@@ -141,6 +141,7 @@ export interface ModerationSummary {
   disputed: number
   assigned: number
   in_progress: number
+  remarks: number
 }
 
 export interface MetaCategory {
@@ -311,4 +312,77 @@ export interface ReportUpdate {
   vat_rate?: number
   ai_text?: string
   items?: { name: string; unit: string; quantity: number; price: number }[]
+}
+
+export type RemarkTarget = 'moderator' | 'organization'
+export type RemarkStatus = 'open' | 'answered' | 'closed'
+
+export interface Remark {
+  id: number
+  issue_id: number
+  issue_title: string
+  issue_status: Status
+  issue_status_label: string
+  target: RemarkTarget
+  organization: Organization | null
+  text: string
+  status: RemarkStatus
+  response: string
+  author_name: string
+  created_at: string
+  answered_at: string | null
+  closed_at: string | null
+}
+
+export interface AkimatOrganizationStat {
+  slug: string
+  name: string
+  color: string
+  assigned: number
+  in_progress: number
+  resolved: number
+  overdue: number
+  disputed: number
+  not_verified: number
+  avg_resolution_hours: number | null
+  open_remarks: number
+}
+
+export interface AkimatOverview {
+  totals: {
+    total: number
+    open: number
+    resolved: number
+    rejected: number
+    overdue: number
+    disputed: number
+    warranty_cases: number
+    avg_resolution_hours: number | null
+    open_remarks: number
+  }
+  organizations: AkimatOrganizationStat[]
+  moderation: {
+    waiting: number
+    waiting_overdue: number
+    flagged: number
+    assigned_total: number
+    rejected: number
+    avg_assign_hours: number | null
+    open_remarks: number
+  }
+  by_category: CountItem[]
+}
+
+export interface AkimatSummary {
+  overdue: number
+  disputed: number
+  open_remarks: number
+  answered_remarks: number
+}
+
+export interface AkimatIssueQuery {
+  status?: string[]
+  organization?: string
+  overdue?: boolean
+  disputed?: boolean
 }

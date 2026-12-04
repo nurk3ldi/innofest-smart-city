@@ -3,6 +3,12 @@ import { useNavigate } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { Me, StaffRole } from '../api/types'
 
+export function staffHome(role: StaffRole): string {
+  if (role === 'organization') return '/organization'
+  if (role === 'akimat') return '/akimat'
+  return '/moderator'
+}
+
 export function useStaff(role: StaffRole): {
   me: Me | null
   setMe: (me: Me) => void
@@ -18,7 +24,7 @@ export function useStaff(role: StaffRole): {
       .then((user) => {
         if (!active) return
         if (user.role !== role && user.role !== 'admin') {
-          navigate(user.role === 'organization' ? '/organization' : '/moderator', { replace: true })
+          navigate(staffHome(user.role), { replace: true })
           return
         }
         setMe(user)
