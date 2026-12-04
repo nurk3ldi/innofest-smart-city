@@ -127,6 +127,8 @@ export default function HomePage() {
           <section className={styles.card} />
           <section className={styles.card} />
         </aside>
+
+        <section className={`${styles.card} ${styles.wide}`} />
       </main>
     </div>
   )
