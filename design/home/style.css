@@ -126,6 +126,8 @@ a{color:inherit}
   .counter b{font-size:44px}
   .zoom{bottom:40px}
   .issue{left:12px;right:12px;bottom:36px;width:auto}
+  .issue-photo{aspect-ratio:16/5}
+  .issue-body{gap:10px;padding:14px}
 }
 @media (max-width:699px){
   .bar{grid-template-columns:1fr auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
