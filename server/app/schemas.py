@@ -135,6 +135,7 @@ class ResolveResult(BaseModel):
     issue: IssueDetail
     accepted: bool
     verification: FixVerificationOut | None
+    report_available: bool = False
 
 
 class ReporterIn(BaseModel):
@@ -202,3 +203,79 @@ class CityBriefOut(BaseModel):
     resolved: int
     avg_resolution_hours: float | None
     generated_at: datetime | None
+
+
+class RequisitesIn(BaseModel):
+    legal_name: str = Field(default="", max_length=300)
+    bin: str = Field(default="", pattern=r"^(\d{12})?$")
+    address: str = Field(default="", max_length=300)
+    head_position: str = Field(default="", max_length=200)
+    head_name: str = Field(default="", max_length=200)
+    phone: str = Field(default="", max_length=50)
+
+
+class OrganizationProfileOut(RequisitesIn):
+    slug: str
+    name: str
+    complete: bool
+
+
+class ReportItem(BaseModel):
+    name: str = Field(min_length=1, max_length=300)
+    unit: str = Field(default="", max_length=20)
+    quantity: float = Field(default=0, ge=0)
+    price: float = Field(default=0, ge=0)
+
+
+class ReportItemOut(ReportItem):
+    number: int
+    cost: float
+
+
+class ReportUpdateIn(BaseModel):
+    contractor_name: str | None = Field(default=None, max_length=300)
+    contractor_bin: str | None = Field(default=None, pattern=r"^(\d{12})?$")
+    contract_number: str | None = Field(default=None, max_length=100)
+    contract_date: str | None = Field(default=None, pattern=r"^(\d{4}-\d{2}-\d{2})?$")
+    period_from: datetime | None = None
+    period_to: datetime | None = None
+    vat_rate: float | None = Field(default=None, ge=0, le=100)
+    ai_text: str | None = Field(default=None, max_length=4000)
+    items: list[ReportItem] | None = Field(default=None, max_length=50)
+
+
+class RepairReportOut(BaseModel):
+    id: int
+    number: str
+    status: str
+    issue_id: int
+    issue_title: str
+    category_label: str
+    address: str
+    lat: float
+    lng: float
+    customer: RequisitesIn
+    customer_name: str
+    contractor_name: str
+    contractor_bin: str
+    contract_number: str
+    contract_date: str
+    period_from: datetime
+    period_to: datetime
+    items: list[ReportItemOut]
+    subtotal: float
+    vat_rate: float
+    vat: float
+    total: float
+    ai_text: str
+    before_photo_url: str | None
+    after_photo_url: str | None
+    fix_verified: bool | None
+    fix_comment: str | None
+    citizen_feedback: str | None
+    reports_count: int
+    reported_at: datetime
+    resolved_at: datetime | None
+    warranty_until: datetime | None
+    created_at: datetime
+    signed_at: datetime | None

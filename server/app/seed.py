@@ -7,7 +7,8 @@ from sqlalchemy import func, select
 
 from app.catalog import CATEGORIES, ORGANIZATIONS
 from app.db import SessionLocal, create_tables
-from app.models import Confirmation, Issue, Media, Organization, Report, ReportMedia, StatusEvent
+from app.models import Confirmation, Issue, Media, Organization, RepairReport, Report, ReportMedia, StatusEvent
+from app.services import reports as report_service
 
 CENTER = (44.8528, 65.5089)
 DEMO_MEDIA = Path(__file__).parent / "demo_media"
@@ -27,6 +28,40 @@ CONTRACTORS = {
     "other": "«Демо Қала Құрылыс» ЖШС",
 }
 WEAK_CONTRACTOR = "«Демо Асфальт» ЖШС"
+
+CONTRACTOR_BINS = {
+    "«Демо Жол Сервис» ЖШС": "000000000101",
+    "«Демо Жарық» ЖШС": "000000000102",
+    "«Демо Тазалық» ЖШС": "000000000103",
+    "«Демо Су Құрылыс» ЖШС": "000000000104",
+    "«Демо Жылу» ЖШС": "000000000105",
+    "«Демо Көгал» ЖШС": "000000000106",
+    "«Демо Қала Құрылыс» ЖШС": "000000000107",
+    "«Демо Асфальт» ЖШС": "000000000108",
+}
+
+REQUISITES = {
+    "roads": ("«Жол қызметі» ММ (демо)", "Жол қызметінің басшысы", "Әлиев Д. (демо)"),
+    "lighting": ("«Қалалық жарық қызметі» ММ (демо)", "Қызмет басшысы", "Серікова А. (демо)"),
+    "sanitation": ("«Тазалық қызметі» ММ (демо)", "Қызмет басшысы", "Нұров Б. (демо)"),
+    "water": ("«Су арнасы» МКК (демо)", "Директор", "Омаров Т. (демо)"),
+    "heating": ("«Жылу желілері» МКК (демо)", "Директор", "Ахметова Г. (демо)"),
+    "greenery": ("«Көгалдандыру қызметі» ММ (демо)", "Қызмет басшысы", "Жанов Р. (демо)"),
+    "transport": ("«Көлік және жол қозғалысы бөлімі» ММ (демо)", "Бөлім басшысы", "Қасымов Н. (демо)"),
+    "city_services": ("«Қалалық шаруашылық бөлімі» ММ (демо)", "Бөлім басшысы", "Бекова М. (демо)"),
+}
+
+WORK_ITEMS = {
+    "road": [("Асфальтбетон жабынын шұңқырлап жөндеу, қалыңдығы 5 см", "м²", 6.5, 9800), ("Жөнделетін жерді кесу және тазалау", "м²", 6.5, 2100)],
+    "lighting": [("Көше шамының жарық көзін ауыстыру (LED)", "дана", 1, 38500), ("Электр желісін тексеру және қалпына келтіру", "дана", 1, 12000)],
+    "waste": [("Қоқысты шығару және аумақты тазалау", "м³", 4, 6500)],
+    "water": [("Су құбырының зақымдалған бөлігін ауыстыру", "м", 3, 24000), ("Жер жұмыстары және жабынды қалпына келтіру", "м²", 4, 8700)],
+    "heating": [("Жылу құбырының оқшаулауын қалпына келтіру", "м", 5, 15500)],
+    "greenery": [("Құлаған ағашты кесу және шығару", "дана", 1, 45000)],
+    "transport": [("Бағдаршам контроллерін жөндеу", "дана", 1, 62000)],
+    "hazard": [("Люк қақпағын орнату", "дана", 1, 54000)],
+    "other": [("Абаттандыру элементін жөндеу", "дана", 1, 30000)],
+}
 WARRANTY_DAYS = 3 * 365
 
 WARRANTY_DEMO = [
@@ -252,6 +287,13 @@ async def seed_organizations() -> dict[str, Organization]:
                 existing[item["slug"]] = org
             else:
                 org.name, org.description, org.color = item["name"], item["description"], item["color"]
+            if not org.legal_name and item["slug"] in REQUISITES:
+                legal_name, position, head = REQUISITES[item["slug"]]
+                number = list(REQUISITES).index(item["slug"]) + 1
+                org.legal_name, org.head_position, org.head_name = legal_name, position, head
+                org.bin = f"0000000000{number:02d}"
+                org.address = f"Қызылорда қ., Демо көшесі, {number}"
+                org.phone = f"+7 700 000 00 {number:02d}"
         await session.commit()
         return existing
 
@@ -691,6 +733,35 @@ async def seed_warranty_demo(organizations: dict[str, Organization]) -> None:
         await session.commit()
 
 
+async def seed_reports() -> None:
+    async with SessionLocal() as session:
+        issue_ids = await session.scalars(
+            select(Issue.id).where(
+                Issue.status == "resolved",
+                Issue.organization_id.is_not(None),
+                Issue.id.not_in(select(RepairReport.issue_id)),
+            )
+        )
+        for issue_id in list(issue_ids):
+            issue = await report_service.get_issue(session, issue_id)
+            report = report_service.build_report(issue, issue.organization, None)
+            report.items = [
+                {"name": name, "unit": unit, "quantity": quantity, "price": price}
+                for name, unit, quantity, price in WORK_ITEMS.get(issue.category, WORK_ITEMS["other"])
+            ]
+            report.ai_text = (
+                f"«{issue.title}» мәселесі бойынша жөндеу жұмыстары толық орындалды. "
+                "Жұмысқа дейінгі және кейінгі суреттерді ЖИ салыстырды: ақау жойылғаны расталды."
+            )
+            report.contractor_bin = CONTRACTOR_BINS.get(report.contractor_name, "")
+            report.contract_number = f"ДЕМО-{2026}/{issue.id:03d}"
+            report.contract_date = "2026-01-15"
+            report.status = "signed"
+            report.created_at = report.signed_at = issue.resolved_at
+            session.add(report)
+        await session.commit()
+
+
 async def seed(with_demo_issues: bool = True) -> None:
     organizations = await seed_organizations()
     if with_demo_issues:
@@ -699,6 +770,7 @@ async def seed(with_demo_issues: bool = True) -> None:
         await seed_citizen_demo(organizations)
         await attach_template_photos()
         await seed_warranty_demo(organizations)
+        await seed_reports()
 
 
 async def reset_and_seed() -> None:

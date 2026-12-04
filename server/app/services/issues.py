@@ -509,7 +509,7 @@ async def resolve(
 
     after = await save_photo(session, after_photo)
     before = await media_bytes(session, issue.photo_id)
-    verification = await ai.verify_fix(before, after.data, issue.title)
+    verification = await ai.verify_fix(before, after.data, issue.title, note)
 
     if verification is not None and not verification.is_fixed:
         add_event(session, issue, issue.status, "ai", f"ЖИ тексерісі: мәселе әлі шешілмеген — {verification.comment}")

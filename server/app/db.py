@@ -37,4 +37,10 @@ ADDED_COLUMNS = [
     "ALTER TABLE issues ADD COLUMN IF NOT EXISTS warranty_ai_match BOOLEAN",
     "ALTER TABLE issues ADD COLUMN IF NOT EXISTS warranty_ai_comment TEXT",
     "CREATE INDEX IF NOT EXISTS ix_issues_warranty_of_id ON issues (warranty_of_id)",
+    "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS legal_name VARCHAR(300) NOT NULL DEFAULT ''",
+    "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS bin VARCHAR(12) NOT NULL DEFAULT ''",
+    "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS address VARCHAR(300) NOT NULL DEFAULT ''",
+    "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS head_position VARCHAR(200) NOT NULL DEFAULT ''",
+    "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS head_name VARCHAR(200) NOT NULL DEFAULT ''",
+    "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS phone VARCHAR(50) NOT NULL DEFAULT ''",
 ]

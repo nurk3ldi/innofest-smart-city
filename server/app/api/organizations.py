@@ -3,8 +3,19 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, Query, UploadFile
 
 from app.api.deps import Session
-from app.schemas import FixVerificationOut, IssueDetail, IssueOut, NoteIn, ResolveResult
+from app.schemas import (
+    FixVerificationOut,
+    IssueDetail,
+    IssueOut,
+    NoteIn,
+    OrganizationProfileOut,
+    RepairReportOut,
+    ReportUpdateIn,
+    RequisitesIn,
+    ResolveResult,
+)
 from app.services import issues as service
+from app.services import reports
 
 router = APIRouter(prefix="/organizations/{slug}", tags=["organization"])
 
@@ -34,12 +45,50 @@ async def resolve(
     note: Annotated[str, Form(max_length=1000)] = "",
     contractor: Annotated[str, Form(max_length=200)] = "",
     warranty_months: Annotated[int | None, Form(ge=0, le=120)] = None,
+    contractor_bin: Annotated[str, Form(pattern=r"^(\d{12})?$")] = "",
+    contract_number: Annotated[str, Form(max_length=100)] = "",
+    contract_date: Annotated[str, Form(pattern=r"^(\d{4}-\d{2}-\d{2})?$")] = "",
 ) -> ResolveResult:
     issue, accepted, verification = await service.resolve(
         session, issue_id, slug, after_photo, note, contractor, warranty_months
     )
+    if accepted:
+        await reports.create_for_issue(session, issue_id, verification, contractor_bin, contract_number, contract_date)
     return ResolveResult(
         issue=service.issue_detail(issue),
         accepted=accepted,
-        verification=FixVerificationOut(**verification.model_dump()) if verification else None,
+        verification=FixVerificationOut(**verification.model_dump(include={"is_fixed", "confidence", "comment"}))
+        if verification
+        else None,
+        report_available=accepted and issue.organization is not None,
     )
+
+
+@router.get("/profile", response_model=OrganizationProfileOut)
+async def profile(slug: str, session: Session) -> OrganizationProfileOut:
+    return await reports.get_profile(session, slug)
+
+
+@router.put("/profile", response_model=OrganizationProfileOut)
+async def update_profile(slug: str, body: RequisitesIn, session: Session) -> OrganizationProfileOut:
+    return await reports.update_profile(session, slug, body)
+
+
+@router.get("/reports", response_model=list[RepairReportOut])
+async def organization_reports(slug: str, session: Session) -> list[RepairReportOut]:
+    return await reports.list_reports(session, slug)
+
+
+@router.put("/issues/{issue_id}/report", response_model=RepairReportOut)
+async def update_report(slug: str, issue_id: int, body: ReportUpdateIn, session: Session) -> RepairReportOut:
+    return await reports.update_report(session, slug, issue_id, body)
+
+
+@router.post("/issues/{issue_id}/report/refresh-requisites", response_model=RepairReportOut)
+async def refresh_requisites(slug: str, issue_id: int, session: Session) -> RepairReportOut:
+    return await reports.refresh_customer(session, slug, issue_id)
+
+
+@router.post("/issues/{issue_id}/report/sign", response_model=RepairReportOut)
+async def sign_report(slug: str, issue_id: int, session: Session) -> RepairReportOut:
+    return await reports.sign_report(session, slug, issue_id)

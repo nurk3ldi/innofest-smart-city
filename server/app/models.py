@@ -7,6 +7,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    JSON,
     LargeBinary,
     String,
     Text,
@@ -29,6 +30,12 @@ class Organization(Base):
     name: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text, default="")
     color: Mapped[str] = mapped_column(String(16), default="#2563eb")
+    legal_name: Mapped[str] = mapped_column(String(300), default="")
+    bin: Mapped[str] = mapped_column(String(12), default="")
+    address: Mapped[str] = mapped_column(String(300), default="")
+    head_position: Mapped[str] = mapped_column(String(200), default="")
+    head_name: Mapped[str] = mapped_column(String(200), default="")
+    phone: Mapped[str] = mapped_column(String(50), default="")
 
 
 class Media(Base):
@@ -155,3 +162,24 @@ class Notification(Base):
     message: Mapped[str] = mapped_column(Text)
     is_read: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class RepairReport(Base):
+    __tablename__ = "repair_reports"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    issue_id: Mapped[int] = mapped_column(ForeignKey("issues.id"), unique=True, index=True)
+    status: Mapped[str] = mapped_column(String(16), default="draft")
+    customer: Mapped[dict] = mapped_column(JSON, default=dict)
+    contractor_name: Mapped[str] = mapped_column(String(300), default="")
+    contractor_bin: Mapped[str] = mapped_column(String(12), default="")
+    contract_number: Mapped[str] = mapped_column(String(100), default="")
+    contract_date: Mapped[str] = mapped_column(String(10), default="")
+    period_from: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    period_to: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    items: Mapped[list] = mapped_column(JSON, default=list)
+    vat_rate: Mapped[float] = mapped_column(Float, default=16.0)
+    ai_text: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    signed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

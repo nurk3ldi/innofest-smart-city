@@ -41,10 +41,20 @@ class PreviousFix(BaseModel):
     after_photo: bytes | None = None
 
 
+class WorkItem(BaseModel):
+    name: str = Field(description="Орындалған жұмыс түрінің атауы қазақша, сметадағыдай нақты")
+    unit: str = Field(description="Өлшем бірлігі: м², м, м³, дана, т")
+    quantity: float = Field(description="Суреттен шамамен бағаланған көлем")
+
+
 class FixVerification(BaseModel):
     is_fixed: bool
     confidence: float = Field(description="Сенімділік 0-ден 1-ге дейін")
     comment: str = Field(description="Қысқа түсініктеме қазақша, 1-2 сөйлем")
+    work_items: list[WorkItem] = Field(description="Суреттерге қарап орындалған жұмыстардың тізімі, 1-4 жол")
+    report_text: str = Field(
+        description="Орындалған жұмыстар актісіне қосымша есептің мәтіні қазақша, 2-4 сөйлем: не істелді және суреттер нені дәлелдейді"
+    )
 
 
 class CityBrief(BaseModel):
@@ -78,7 +88,8 @@ VERIFY_SYSTEM = """Сен Қызылорда қаласындағы мәселе
 Саған мәселенің «бұрын» суреті және мекеме жүктеген «кейін» суреті беріледі.
 Екі сурет бір жерді көрсете ме және мәселе шынымен жойылды ма — соны бағала.
 Кейінгі сурет басқа жерді көрсетсе, мәселе әлі көрініп тұрса немесе сурет жарамсыз болса is_fixed=false.
-Түсініктеме қазақ тілінде, қысқа."""
+Түсініктеме қазақ тілінде, қысқа.
+Мәселе шешілген болса, суреттерге қарап орындалған жұмыстардың тізімін жаса (work_items: атауы, өлшем бірлігі, шамамен көлемі) және актіге қосымша есептің қысқа ресми мәтінін жаз (report_text). Көлемді суреттен шамала, бағаны жазба. Мекеменің жазбасы берілсе, соны ескер."""
 
 DIGEST_SYSTEM = """Сен Қызылорда қаласы әкімдігіне арналған талдаушысың.
 Қала тұрғындарының шағымдары бойынша статистика беріледі. Қысқа, нақты шолу жаз және басым 3 іс-әрекетті ұсын.
@@ -215,15 +226,15 @@ async def analyze_issue(
     )
 
 
-async def verify_fix(before: bytes | None, after: bytes, title: str) -> FixVerification | None:
+async def verify_fix(before: bytes | None, after: bytes, title: str, note: str = "") -> FixVerification | None:
     content: list[dict] = []
     if before:
         content.append({"type": "text", "text": "«Бұрын» суреті:"})
         content.append(_image_block(ai_image(before)))
     content.append({"type": "text", "text": "«Кейін» суреті:"})
     content.append(_image_block(ai_image(after)))
-    content.append({"type": "text", "text": f"Мәселе: {title}"})
-    return await _parse(VERIFY_SYSTEM, content, FixVerification, 2000, label="verify fix")
+    content.append({"type": "text", "text": f"Мәселе: {title}" + (f"\nМекеменің жазбасы: {note}" if note else "")})
+    return await _parse(VERIFY_SYSTEM, content, FixVerification, 3000, label="verify fix")
 
 
 async def write_digest(stats_text: str) -> Digest | None:

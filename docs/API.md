@@ -82,9 +82,34 @@ media: [Media]   // all photos/videos of all merged reports in upload order, no 
 
 - `GET /organizations/{slug}/issues` → `[IssueOut]` sorted by priority. Default statuses: `assigned`, `in_progress`, `resolved`.
 - `POST /organizations/{slug}/issues/{id}/start` `{note?}` → `IssueDetail` — `assigned` → `in_progress`.
-- `POST /organizations/{slug}/issues/{id}/resolve` — **multipart**: `after_photo` (required), `note`, `contractor` (optional; a warranty case inherits the previous contractor), `warranty_months` (optional int 0–120, default 36; 0 = no warranty) → `{issue: IssueDetail, accepted: bool, verification: {is_fixed, confidence, comment}|null}`
+- `POST /organizations/{slug}/issues/{id}/resolve` — **multipart**: `after_photo` (required), `note`, `contractor` (optional; a warranty case inherits the previous contractor), `warranty_months` (optional int 0–120, default 36; 0 = no warranty), `contractor_bin` (optional, 12 digits), `contract_number`, `contract_date` (`YYYY-MM-DD`) — the last three go into the repair report → `{issue: IssueDetail, accepted: bool, verification: {is_fixed, confidence, comment}|null}`
+  Response also has `report_available: bool` — when accepted, a draft **repair report** was created (see below).
   The AI compares before/after photos (~5–20 s). If it says the problem is **not** fixed: `accepted=false`, status unchanged, show `verification.comment`. If AI is unavailable: resolved with `verification=null`.
   403 if the issue belongs to another organization.
+
+### Requisites and repair report (KS-2-style act annex)
+
+- `GET /organizations/{slug}/profile` → `Profile {slug, name, legal_name, bin, address, head_position, head_name, phone, complete: bool}` — `complete` = everything except phone is filled.
+- `PUT /organizations/{slug}/profile` `{legal_name, bin (12 digits or ""), address, head_position, head_name, phone}` → `Profile`.
+- When an issue is resolved, a draft report is built automatically: customer = organization requisites (copied at that moment), contractor + BIN + contract from the resolve form, period = work start → resolve, work lines and text drafted by the AI in the same fix-verification call (prices are 0 — the organization fills them).
+- `GET /issues/{id}/report` → `RepairReport` (public, 404 if none).
+- `GET /organizations/{slug}/reports` → `[RepairReport]`, newest first.
+- `PUT /organizations/{slug}/issues/{id}/report` — partial: `{contractor_name?, contractor_bin?, contract_number?, contract_date?, period_from?, period_to?, vat_rate?, ai_text?, items?: [{name, unit, quantity, price}]}` → `RepairReport`. 409 once signed.
+- `POST /organizations/{slug}/issues/{id}/report/refresh-requisites` → `RepairReport` — re-copy the current profile into a draft.
+- `POST /organizations/{slug}/issues/{id}/report/sign` → `RepairReport` — locks it. 422 if requisites are incomplete, no contractor or no work lines.
+
+**RepairReport**
+```
+id, number ("SN-000035"), status ("draft"|"signed"), issue_id, issue_title, category_label, address, lat, lng,
+customer: {legal_name, bin, address, head_position, head_name, phone}, customer_name,
+contractor_name, contractor_bin, contract_number, contract_date,
+period_from, period_to,
+items: [{number, name, unit, quantity, price, cost}],     // table: № · name · unit · qty · price ₸ · cost ₸
+subtotal, vat_rate (default 16), vat, total,
+ai_text, before_photo_url, after_photo_url, fix_verified, fix_comment, citizen_feedback,
+reports_count, reported_at, resolved_at, warranty_until, created_at, signed_at
+```
+Printable layout (web): header (number, date, period, customer «Қабылдады», contractor «Тапсырды», contract), works table with «Барлығы», ҚҚС, «Жиыны», before/after photos, AI verification, citizen confirmation, warranty, signature lines (customer head_position + head_name / contractor). Labelled «Орындалған жұмыстар актісіне қосымша фото-есеп».
 
 ## Stats
 

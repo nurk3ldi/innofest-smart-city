@@ -3,8 +3,9 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, Query, UploadFile
 
 from app.api.deps import Session
-from app.schemas import FeedbackIn, IssueDetail, IssueOut, ReporterIn, SubmitResult
+from app.schemas import FeedbackIn, IssueDetail, IssueOut, RepairReportOut, ReporterIn, SubmitResult
 from app.services import issues as service
+from app.services import reports
 
 router = APIRouter(tags=["citizen"])
 
@@ -64,3 +65,8 @@ async def issue_feedback(issue_id: int, body: FeedbackIn, session: Session) -> I
 @router.get("/my/issues", response_model=list[IssueOut])
 async def my_issues(session: Session, reporter_id: Annotated[str, Query(min_length=8, max_length=64)]) -> list[IssueOut]:
     return [service.issue_out(issue) for issue in await service.issues_of_reporter(session, reporter_id)]
+
+
+@router.get("/issues/{issue_id}/report", response_model=RepairReportOut)
+async def issue_report(issue_id: int, session: Session) -> RepairReportOut:
+    return await reports.get_report(session, issue_id)
