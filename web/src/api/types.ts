@@ -82,3 +82,12 @@ export interface AppNotification {
   is_read: boolean
   created_at: string
 }
+
+export interface CityBrief {
+  available: boolean
+  text: string
+  open: number
+  resolved: number
+  avg_resolution_hours: number | null
+  generated_at: string | null
+}

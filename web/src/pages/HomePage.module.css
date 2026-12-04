@@ -25,7 +25,7 @@
 
 .side {
   display: grid;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: 16px;
   height: max(460px, calc(100svh - 300px));
 }
@@ -40,6 +40,11 @@
 
 .padded {
   padding: 12px;
+}
+
+.nearby {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .wide {
@@ -345,6 +350,10 @@
     height: auto;
     grid-template-rows: none;
     grid-template-columns: 1fr 1fr;
+  }
+
+  .side > .padded {
+    grid-column: 1 / -1;
   }
 
   .card {

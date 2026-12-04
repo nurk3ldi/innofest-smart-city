@@ -6,9 +6,11 @@ import type { Map as LeafletMap } from 'leaflet'
 import { AttributionControl, CircleMarker, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import { api } from '../api/client'
 import type { Issue, IssueDetail } from '../api/types'
+import CityBrief from '../components/CityBrief'
 import IssueTable from '../components/IssueTable'
 import { CATEGORY_ICON, CATEGORY_TINT } from '../components/issueVisuals'
 import MediaViewer, { type MediaItem } from '../components/MediaViewer'
+import NearbyIssues from '../components/NearbyIssues'
 import MapControls, { type MapFilters } from '../components/MapControls'
 import QuickActions from '../components/QuickActions'
 import TopBar from '../components/TopBar'
@@ -398,7 +400,17 @@ export default function HomePage() {
               }}
             />
           </section>
-          <section className={styles.card} />
+          <section className={styles.card}>
+            <CityBrief version={version} />
+          </section>
+          <section className={`${styles.card} ${styles.nearby}`}>
+            <NearbyIssues
+              issues={issues}
+              origin={me ?? [CITY_CENTER.lat, CITY_CENTER.lng]}
+              located={Boolean(me)}
+              onSelect={setSelected}
+            />
+          </section>
         </aside>
 
         <section className={`${styles.card} ${styles.wide}`}>

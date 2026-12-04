@@ -1,0 +1,121 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  padding: 20px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.muted {
+  margin: 0;
+  font-size: 14px;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.row:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.row:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.thumb {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.thumbEmpty {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(80% 90% at 30% 20%, rgb(255 255 255 / 0.18), transparent 60%),
+    linear-gradient(140deg, var(--tint), #2e2c2e);
+  color: #fff;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.65);
+}
+
+.meta i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.distance {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.85);
+}
