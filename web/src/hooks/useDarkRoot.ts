@@ -4,7 +4,7 @@ export function useDarkRoot() {
   useEffect(() => {
     const root = document.documentElement
     const previous = root.style.background
-    root.style.background = '#2e2c2e'
+    root.style.background = 'var(--page-solid)'
     return () => {
       root.style.background = previous
     }

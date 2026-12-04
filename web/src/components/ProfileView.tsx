@@ -5,6 +5,7 @@ import { api } from '../api/client'
 import type { Me } from '../api/types'
 import { compressImage } from '../lib/image'
 import styles from './ProfileView.module.css'
+import ThemeSwitch from './ThemeSwitch'
 
 const ROLE_LABEL: Record<Me['role'], string> = {
   moderator: 'Бақылаушы',
@@ -104,6 +105,8 @@ export default function ProfileView({
           </div>
         )}
       </dl>
+
+      <ThemeSwitch />
 
       <button className={styles.logout} type="button" onClick={onLogout}>
         <HugeiconsIcon icon={Logout01Icon} size={18} strokeWidth={1.8} />

@@ -79,7 +79,7 @@
   place-items: center;
   background:
     radial-gradient(80% 90% at 30% 20%, rgb(255 255 255 / 0.18), transparent 60%),
-    linear-gradient(140deg, var(--tint), #2e2c2e);
+    linear-gradient(140deg, var(--tint), var(--page-solid));
   color: #fff;
 }
 

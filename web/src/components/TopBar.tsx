@@ -1,9 +1,11 @@
 import { Cancel01Icon, Menu01Icon, UserIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, NavLink } from 'react-router'
 import Logo from './Logo'
 import Notifications from './Notifications'
+import ThemeSwitch from './ThemeSwitch'
 import styles from './TopBar.module.css'
 
 const NAV_ITEMS = [
@@ -15,6 +17,32 @@ const NAV_ITEMS = [
 export default function TopBar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(() => window.scrollY > 0)
+  const [profileAt, setProfileAt] = useState<{ top: number; right: number } | null>(null)
+  const profileOpen = profileAt !== null
+  const profileRef = useRef<HTMLDivElement>(null)
+  const popoverRef = useRef<HTMLDivElement>(null)
+  const setProfileOpen = (open: boolean) => {
+    const rect = profileRef.current?.getBoundingClientRect()
+    setProfileAt(open && rect ? { top: rect.bottom + 12, right: window.innerWidth - rect.right } : null)
+  }
+
+  useEffect(() => {
+    if (!profileOpen) return
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (!profileRef.current?.contains(target) && !popoverRef.current?.contains(target)) setProfileAt(null)
+    }
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setProfileAt(null)
+    const close = () => setProfileAt(null)
+    document.addEventListener('pointerdown', onPointer)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('resize', close)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', close)
+    }
+  }, [profileOpen])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 0)
@@ -55,9 +83,24 @@ export default function TopBar() {
 
         <div className={styles.actions}>
           <Notifications buttonClass={`${styles.round} ${styles.plain}`} />
-          <button className={`${styles.round} ${styles.avatar}`} type="button" aria-label="Профиль">
-            <HugeiconsIcon icon={UserIcon} size={20} strokeWidth={1.8} />
-          </button>
+          <div className={styles.anchor} ref={profileRef}>
+            <button
+              className={`${styles.round} ${styles.avatar}`}
+              type="button"
+              aria-label="Профиль"
+              aria-expanded={profileOpen}
+              onClick={() => setProfileOpen(!profileOpen)}
+            >
+              <HugeiconsIcon icon={UserIcon} size={20} strokeWidth={1.8} />
+            </button>
+            {profileAt &&
+              createPortal(
+                <div ref={popoverRef} className={styles.popover} style={{ top: profileAt.top, right: profileAt.right }}>
+                  <ThemeSwitch />
+                </div>,
+                document.body,
+              )}
+          </div>
           <button
           className={`${styles.round} ${styles.menu}`}
           type="button"
@@ -92,6 +135,9 @@ export default function TopBar() {
             </NavLink>
           ))}
         </nav>
+        <div className={styles.drawerTheme}>
+          <ThemeSwitch />
+        </div>
       </aside>
     </>
   )

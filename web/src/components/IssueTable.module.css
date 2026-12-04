@@ -211,7 +211,7 @@
   padding: 6px;
   border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: 20px;
-  background: rgb(52 49 52 / 0.98);
+  background: var(--popup);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
@@ -286,7 +286,7 @@
   flex: none;
   border-radius: 18px;
   object-fit: cover;
-  background: #3a3739;
+  background: var(--popup-solid);
 }
 
 .placeholder {
@@ -295,7 +295,7 @@
   color: rgb(255 255 255 / 0.85);
   background:
     radial-gradient(80% 90% at 30% 20%, rgb(255 255 255 / 0.18), transparent 60%),
-    linear-gradient(140deg, var(--tint), #2e2c2e);
+    linear-gradient(140deg, var(--tint), var(--page-solid));
 }
 
 .text {
@@ -402,7 +402,7 @@
   padding: 6px;
   border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: 20px;
-  background: rgb(52 49 52 / 0.94);
+  background: var(--popup);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);

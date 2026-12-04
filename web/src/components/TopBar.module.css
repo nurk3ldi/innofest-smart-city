@@ -78,6 +78,26 @@
   gap: 8px;
 }
 
+.anchor {
+  position: relative;
+}
+
+.popover {
+  position: fixed;
+  z-index: 1001;
+  width: 300px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--popup);
+  color: #fff;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(20px);
+}
+
+.drawerTheme {
+  display: none;
+}
+
 .round {
   position: relative;
   display: grid;
@@ -104,7 +124,7 @@
 }
 
 .avatar:hover {
-  background: #2a282b;
+  background: var(--panel-solid);
 }
 
 .plain,
@@ -175,7 +195,7 @@
 
   .drawer {
     display: grid;
-    align-content: start;
+    grid-template-rows: auto auto minmax(0, 1fr);
     gap: 24px;
     position: fixed;
     top: calc(10px + env(safe-area-inset-top));
@@ -204,6 +224,15 @@
 
   .drawerTop .round:first-child {
     border-radius: 50%;
+    background: #141315;
+    color: #fff;
+  }
+
+  .drawerTheme {
+    display: block;
+    align-self: end;
+    padding: 16px;
+    border-radius: 20px;
     background: #141315;
     color: #fff;
   }

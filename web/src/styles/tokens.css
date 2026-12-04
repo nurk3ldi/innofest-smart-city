@@ -22,3 +22,25 @@
   --radius-input: 14px;
   --font: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+
+:root {
+  --page-bg:
+    radial-gradient(60% 50% at 70% 25%, rgb(255 120 40 / 0.35), transparent 70%),
+    radial-gradient(50% 50% at 15% 90%, rgb(140 110 170 / 0.25), transparent 70%),
+    linear-gradient(160deg, #5e5a5c, #3e3b3d 60%, #2e2c2e);
+  --page-solid: #2e2c2e;
+  --panel-solid: #2a292b;
+  --popup: rgb(52 49 52 / 0.96);
+  --popup-solid: #3a3739;
+}
+
+:root[data-theme='black'] {
+  --page-bg:
+    radial-gradient(60% 50% at 70% 25%, rgb(255 120 40 / 0.14), transparent 70%),
+    radial-gradient(50% 50% at 15% 90%, rgb(140 110 170 / 0.1), transparent 70%),
+    linear-gradient(160deg, #161517, #0d0c0d 60%, #080808);
+  --page-solid: #0b0b0c;
+  --panel-solid: #121113;
+  --popup: rgb(30 29 31 / 0.97);
+  --popup-solid: #1e1d1f;
+}

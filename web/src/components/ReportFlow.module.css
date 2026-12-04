@@ -417,7 +417,7 @@
 }
 
 .field select option {
-  background: #2b292b;
+  background: var(--panel-solid);
 }
 
 .field textarea {
