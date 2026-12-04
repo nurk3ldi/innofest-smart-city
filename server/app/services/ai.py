@@ -101,13 +101,15 @@ def _image_block(data: bytes) -> dict:
     }
 
 
-async def _parse[T: BaseModel](system: str, content: list[dict], output: type[T], max_tokens: int) -> T | None:
+async def _parse[T: BaseModel](
+    system: str, content: list[dict], output: type[T], max_tokens: int, model: str | None = None
+) -> T | None:
     client = _get_client()
     if client is None:
         return None
     try:
         response = await client.beta.messages.parse(
-            model=settings.ai_model,
+            model=model or settings.ai_model,
             max_tokens=max_tokens,
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
@@ -163,4 +165,4 @@ async def write_digest(stats_text: str) -> Digest | None:
 
 
 async def write_city_brief(stats_text: str) -> CityBrief | None:
-    return await _parse(CITY_BRIEF_SYSTEM, [{"type": "text", "text": stats_text}], CityBrief, 600)
+    return await _parse(CITY_BRIEF_SYSTEM, [{"type": "text", "text": stats_text}], CityBrief, 600, settings.ai_brief_model)

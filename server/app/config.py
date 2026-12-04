@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     anthropic_api_key: str = ""
     ai_model: str = "claude-opus-5-5"
+    ai_brief_model: str = "claude-haiku-5-5"
     ai_timeout_seconds: float = 45.0
     seed_on_start: bool = True
     web_dist: str = ""
