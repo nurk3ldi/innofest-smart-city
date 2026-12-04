@@ -89,7 +89,11 @@ async def update_user(session: AsyncSession, user_id: int, body: AdminUserPatch,
     user = await get_user(session, user_id)
     data = body.model_dump(exclude_unset=True)
     if user.is_demo:
-        raise HTTPException(status_code=409, detail="Демо аккаунтты өзгертуге болмайды")
+        current_slug = user.organization.slug if user.organization else None
+        role_changed = data.get("role") not in (None, user.role)
+        organization_changed = user.role == "organization" and data.get("organization_slug") not in (None, current_slug)
+        if role_changed or organization_changed or data.get("is_active") is False:
+            raise HTTPException(status_code=409, detail="Демо аккаунттың рөлін, мекемесін және күйін өзгертуге болмайды")
     if user.id == actor.id and (data.get("is_active") is False or data.get("role") not in (None, "admin")):
         raise HTTPException(status_code=409, detail="Өз аккаунтыңызды бұғаттауға не рөлін өзгертуге болмайды")
     if data.get("full_name"):
@@ -109,8 +113,6 @@ async def update_user(session: AsyncSession, user_id: int, body: AdminUserPatch,
 
 async def set_password(session: AsyncSession, user_id: int, password: str) -> None:
     user = await get_user(session, user_id)
-    if user.is_demo:
-        raise HTTPException(status_code=409, detail="Демо аккаунтты өзгертуге болмайды")
     user.password_hash = hash_password(password)
     await end_sessions(session, user.id)
     await session.commit()

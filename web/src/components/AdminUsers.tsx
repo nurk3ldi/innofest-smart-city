@@ -132,12 +132,14 @@ function Editor({
   user,
   organizations,
   self,
+  locked,
   onSaved,
   onClose,
 }: {
   user: AdminUser
   organizations: AdminOrganization[]
   self: boolean
+  locked: boolean
   onSaved: (user: AdminUser) => void
   onClose: () => void
 }) {
@@ -196,7 +198,7 @@ function Editor({
         </label>
         <div className={styles.field}>
           Рөлі
-          {self ? (
+          {self || locked ? (
             <input value={ROLE_LABEL[role]} disabled aria-label="Рөлі" />
           ) : (
             <SelectField label="Рөлі" value={role} options={ROLE_OPTIONS} onChange={setRole} />
@@ -204,7 +206,7 @@ function Editor({
         </div>
         <div className={styles.field}>
           Мекеме
-          {role === 'organization' ? (
+          {role === 'organization' && !locked ? (
             <SelectField
               label="Мекеме"
               value={organization}
@@ -212,13 +214,13 @@ function Editor({
               onChange={setOrganization}
             />
           ) : (
-            <input value="—" disabled aria-label="Мекеме" />
+            <input value={role === 'organization' ? (user.organization?.name ?? '—') : '—'} disabled aria-label="Мекеме" />
           )}
         </div>
         <div className={styles.field}>
           Күйі
           <label className={styles.toggle}>
-            <input type="checkbox" checked={active} disabled={self} onChange={(event) => setActive(event.target.checked)} />
+            <input type="checkbox" checked={active} disabled={self || locked} onChange={(event) => setActive(event.target.checked)} />
             {active ? 'Белсенді' : 'Бұғатталған'}
           </label>
         </div>
@@ -234,6 +236,7 @@ function Editor({
           />
         </label>
       </div>
+      {locked && <p className={styles.note}>Демо аккаунт: демо кіру бұзылмас үшін рөлі, мекемесі және күйі өзгермейді.</p>}
       {error && <p className={styles.error}>{error}</p>}
       {message && <p className={styles.success}>{message}</p>}
       <div className={styles.actions}>
@@ -300,7 +303,7 @@ export default function AdminUsers({ meId }: { meId: number }) {
   return (
     <div className={styles.wrap}>
       <div className={styles.toolbar}>
-        <p className={styles.note}>Барлығы {users.length} қызметкер. Демо аккаунттар қорғалған: оларды өзгертуге болмайды.</p>
+        <p className={styles.note}>Барлығы {users.length} қызметкер.</p>
         {!creating && (
           <button type="button" className={`${styles.primary} ${styles.toolbarEnd}`} onClick={() => setCreating(true)}>
             <HugeiconsIcon icon={Add01Icon} size={18} strokeWidth={2} />
@@ -355,8 +358,6 @@ export default function AdminUsers({ meId }: { meId: number }) {
                 <button
                   type="button"
                   className={`${styles.ghost} ${styles.small}`}
-                  disabled={user.is_demo}
-                  title={user.is_demo ? 'Демо аккаунтты өзгертуге болмайды' : undefined}
                   onClick={() => setEditing(editing === user.id ? null : user.id)}
                 >
                   {editing === user.id ? 'Жабу' : 'Өзгерту'}
@@ -367,6 +368,7 @@ export default function AdminUsers({ meId }: { meId: number }) {
                   user={user}
                   organizations={organizations}
                   self={user.id === meId}
+                  locked={user.is_demo}
                   onSaved={replace}
                   onClose={() => setEditing(null)}
                 />

@@ -168,7 +168,7 @@ Moderator / organization side:
 
 ## Admin
 
-Role `admin` (demo account «Әкімші»). Can open every staff panel; owns users, organizations, category routing, the audit log and the demo reset. Demo accounts (`is_demo`) are protected: their role, organization, status and password cannot be changed (409). An admin cannot deactivate or demote themself (409).
+Role `admin` (demo account «Әкімші»). Can open every staff panel; owns users, organizations, category routing, the audit log and the demo reset. Demo accounts (`is_demo`) are protected: their role, organization and active status cannot be changed (409); name and password can (with `DEMO_PASSWORD` set, the server restores the demo password on restart). An admin cannot deactivate or demote themself (409).
 
 **AdminUser** `{id, email, full_name, role, organization: Organization|null, is_active, is_demo, created_at, last_login_at|null}`
 
