@@ -1,4 +1,4 @@
-import { Cancel01Icon } from '@hugeicons/core-free-icons'
+import { Alert02Icon, Cancel01Icon, Clock01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useMemo, useState } from 'react'
@@ -6,6 +6,7 @@ import { AttributionControl, CircleMarker, MapContainer, TileLayer, useMap } fro
 import { api } from '../api/client'
 import type { Issue } from '../api/types'
 import IssueTable from '../components/IssueTable'
+import { CATEGORY_ICON, CATEGORY_TINT } from '../components/issueVisuals'
 import QuickActions from '../components/QuickActions'
 import TopBar from '../components/TopBar'
 import { useReporterId } from '../hooks/useReporterId'
@@ -22,10 +23,35 @@ const RESOLVED_COLOR = '#3DD68C'
 
 const colorOf = (issue: Issue) => (issue.status === 'resolved' ? RESOLVED_COLOR : SEVERITY_COLOR[issue.severity])
 
+const STATUS_COLOR: Record<string, string> = {
+  new: '#FFFFFF',
+  assigned: '#FF9F43',
+  in_progress: '#F5D547',
+  resolved: '#3DD68C',
+  rejected: '#9a9698',
+}
+
+function formatTime(value: string): string {
+  const date = new Date(value)
+  const minutes = Math.round((Date.now() - date.getTime()) / 60000)
+  if (minutes < 1) return 'Жаңа ғана'
+  if (minutes < 60) return `${minutes} минут бұрын`
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) return `${hours} сағат бұрын`
+  const days = Math.round(hours / 24)
+  if (days < 7) return `${days} күн бұрын`
+  return date.toLocaleDateString('kk-KZ', { day: 'numeric', month: 'long' })
+}
+
 function FlyToSelected({ issue }: { issue: Issue | null }) {
   const map = useMap()
   useEffect(() => {
-    if (issue) map.flyTo([issue.lat, issue.lng], Math.max(map.getZoom(), 15), { duration: 0.8 })
+    if (!issue) return
+    const zoom = Math.max(map.getZoom(), 15)
+    const width = map.getSize().x
+    const shift = window.innerWidth > 899 ? width * 0.2 : 0
+    const target = map.unproject(map.project([issue.lat, issue.lng], zoom).subtract([shift, 0]), zoom)
+    map.flyTo(target, zoom, { duration: 0.8 })
   }, [issue, map])
   return null
 }
@@ -148,14 +174,27 @@ export default function HomePage() {
                 <button className={styles.close} type="button" aria-label="Жабу" onClick={() => setSelected(null)}>
                   <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2} />
                 </button>
-                {selected.photo_url && <img className={styles.photo} src={selected.photo_url} alt="" />}
+                {selected.photo_url ? (
+                  <img className={styles.photo} src={selected.photo_url} alt="" />
+                ) : (
+                  <div
+                    className={`${styles.photo} ${styles.photoEmpty}`}
+                    style={{ '--tint': CATEGORY_TINT[selected.category] ?? '#6a6668' } as React.CSSProperties}
+                  >
+                    <HugeiconsIcon icon={CATEGORY_ICON[selected.category] ?? Alert02Icon} size={44} strokeWidth={1.5} />
+                  </div>
+                )}
                 <div className={styles.issueBody}>
                   <span className={styles.chip}>
-                    <i style={{ background: colorOf(selected) }} />
-                    {selected.severity_label}
+                    <i style={{ background: STATUS_COLOR[selected.status] ?? '#fff' }} />
+                    {selected.status_label}
                   </span>
                   <h2>{selected.title}</h2>
-                  <p>{selected.organization?.name ?? selected.status_label}</p>
+                  <p>{selected.summary}</p>
+                  <time className={styles.time} dateTime={selected.created_at}>
+                    <HugeiconsIcon icon={Clock01Icon} size={16} strokeWidth={1.8} />
+                    {formatTime(selected.created_at)}
+                  </time>
                 </div>
               </article>
             )}

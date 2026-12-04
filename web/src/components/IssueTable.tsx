@@ -1,49 +1,21 @@
 import {
   Alert02Icon,
   ArrowDown01Icon,
-  Bus01Icon,
-  BulbIcon,
   CancelCircleIcon,
   CheckmarkCircle02Icon,
   Copy01Icon,
   InformationCircleIcon,
   Location01Icon,
   Share08Icon,
-  Delete02Icon,
-  DropletIcon,
-  FireIcon,
   MoreHorizontalIcon,
-  RoadIcon,
-  Tree01Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api/client'
+import { CATEGORY_ICON, CATEGORY_TINT } from './issueVisuals'
 import type { Issue, Severity } from '../api/types'
 import { useReporterId } from '../hooks/useReporterId'
 import styles from './IssueTable.module.css'
-
-const CATEGORY_ICON: Record<string, typeof RoadIcon> = {
-  road: RoadIcon,
-  lighting: BulbIcon,
-  waste: Delete02Icon,
-  water: DropletIcon,
-  heating: FireIcon,
-  greenery: Tree01Icon,
-  transport: Bus01Icon,
-  hazard: Alert02Icon,
-}
-
-const CATEGORY_TINT: Record<string, string> = {
-  road: '#8a6a52',
-  lighting: '#8a7c48',
-  waste: '#5f7350',
-  water: '#4f6c86',
-  heating: '#8a5448',
-  greenery: '#4e7a5a',
-  transport: '#5a5f86',
-  hazard: '#86504f',
-}
 
 const SEVERITY_COLOR: Record<Severity, string> = {
   high: '#FF5C5C',

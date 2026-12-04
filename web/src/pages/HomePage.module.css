@@ -111,31 +111,43 @@
 
 .issue {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: 10px;
+  bottom: 10px;
+  left: 10px;
   z-index: 650;
-  width: min(320px, calc(100% - 32px));
-  border-radius: 24px;
+  width: calc(40% - 10px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
   overflow: hidden;
-  background: rgb(36 34 37 / 0.78);
+  background: rgb(36 34 37 / 0.82);
   border: 1px solid rgb(255 255 255 / 0.12);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.3);
+  animation: issueIn 0.22s ease;
+}
+
+@keyframes issueIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
 }
 
 .close {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 12px;
+  right: 12px;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: rgb(20 19 21 / 0.6);
+  backdrop-filter: blur(10px);
   color: #fff;
   cursor: pointer;
 }
@@ -143,32 +155,56 @@
 .photo {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 52%;
+  flex: none;
   object-fit: cover;
 }
 
-.issueBody {
+.photoEmpty {
   display: grid;
-  gap: 8px;
-  padding: 16px;
+  place-items: center;
+  color: rgb(255 255 255 / 0.85);
+  background:
+    radial-gradient(80% 90% at 30% 20%, rgb(255 255 255 / 0.18), transparent 60%),
+    linear-gradient(140deg, var(--tint), #2e2c2e);
+}
+
+.issueBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px 20px 18px;
 }
 
 .issueBody h2 {
   margin: 0;
-  padding-right: 32px;
   font-size: 18px;
   font-weight: 600;
   line-height: 1.3;
 }
 
-.photo + .issueBody h2 {
-  padding-right: 0;
+.issueBody p {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.75);
 }
 
-.issueBody p {
-  margin: 0;
-  font-size: 14px;
-  color: rgb(255 255 255 / 0.75);
+.time {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  width: 100%;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.7);
 }
 
 .chip {
@@ -188,6 +224,12 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
+}
+
+@media (max-width: 899px) {
+  .issue {
+    width: calc(100% - 20px);
+  }
 }
 
 @media (max-width: 1099px) {
