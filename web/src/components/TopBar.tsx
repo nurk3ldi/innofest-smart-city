@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { Link, NavLink } from 'react-router'
 import Logo from './Logo'
 import Notifications from './Notifications'
+import InstallApp from './InstallApp'
 import ThemeSwitch from './ThemeSwitch'
 import styles from './TopBar.module.css'
 
@@ -97,6 +98,7 @@ export default function TopBar() {
               createPortal(
                 <div ref={popoverRef} className={styles.popover} style={{ top: profileAt.top, right: profileAt.right }}>
                   <ThemeSwitch />
+                  <InstallApp />
                 </div>,
                 document.body,
               )}
@@ -137,6 +139,7 @@ export default function TopBar() {
         </nav>
         <div className={styles.drawerTheme}>
           <ThemeSwitch />
+          <InstallApp />
         </div>
       </aside>
     </>

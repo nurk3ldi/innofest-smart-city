@@ -82,7 +82,13 @@
   position: relative;
 }
 
+.popover,
+.drawerTheme {
+  gap: 16px;
+}
+
 .popover {
+  display: grid;
   position: fixed;
   z-index: 1001;
   width: 300px;
@@ -229,7 +235,7 @@
   }
 
   .drawerTheme {
-    display: block;
+    display: grid;
     align-self: end;
     padding: 16px;
     border-radius: 20px;
