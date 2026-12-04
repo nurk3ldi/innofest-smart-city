@@ -1,4 +1,4 @@
-import { Alert02Icon, Cancel01Icon, Clock01Icon, Tick02Icon, ViewIcon } from '@hugeicons/core-free-icons'
+import { Alert02Icon, Cancel01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useMemo, useState } from 'react'
@@ -84,7 +84,6 @@ function ConfirmButton({ issue, reporterId, onDone }: { issue: Issue; reporterId
       title={state === 'error' ? message : undefined}
       onClick={confirm}
     >
-      <HugeiconsIcon icon={state === 'done' ? Tick02Icon : ViewIcon} size={16} strokeWidth={2} />
       {state === 'done' ? 'Расталды' : state === 'error' ? 'Болмады' : 'Мен де көрдім'}
     </button>
   )
@@ -240,7 +239,6 @@ export default function HomePage() {
                   <p>{selected.summary}</p>
                   <div className={styles.footer}>
                     <time className={styles.time} dateTime={selected.created_at}>
-                      <HugeiconsIcon icon={Clock01Icon} size={16} strokeWidth={1.8} />
                       {formatTime(selected.created_at)}
                     </time>
                     <ConfirmButton
