@@ -2,7 +2,8 @@
 
 > Every Claude Code session in this project reads this file. There is one developer,
 > but several sessions may run in parallel. Change §2 "Fixed decisions" only with the
-> user's permission. Talk to the user in Kazakh.
+> user's permission. Talk to the user in Kazakh. **While coding, keep replies to the
+> user very short** (what was done + what's next, a few lines).
 
 ## 0. Top rules
 
@@ -12,7 +13,7 @@
 4. Use **open or synthetic** data only. No real people's personal data.
 5. The app has an **"About the project"** page ("Жоба туралы") that separates: what was taken ready-made, what the AI does, and what we built ourselves (§10).
 6. **Stability beats feature count.** Never show an unfinished feature in the demo; hide it.
-7. **The project idea is not fixed yet (§3).** Write no domain-specific code until the user describes it.
+7. **Web first.** Build and finish the web service (desktop + PWA) before anything else. React Native mobile and the Telegram bot come only after the web is done.
 
 ## 1. Hackathon context
 
@@ -24,7 +25,7 @@
 
 ## 2. Fixed decisions (2026-12-04)
 
-- Platform: **web + mobile**. A Telegram bot is built only if time remains (§8).
+- Platform, in this order: **1) web service — desktop + PWA** (responsive, installable, works on a phone browser with camera and GPS); **2) React Native mobile** — only after the web is finished; **3) Telegram bot** — only if time remains (§8).
 
 | Layer | Technology |
 |---|---|
@@ -39,9 +40,44 @@
 - Hosting: _not decided_. Watch out for free-tier sleep mode: the demo link must keep working until judging ends.
 - UI language: Kazakh. Code, identifiers and commit messages: English.
 
-## 3. Idea
+## 3. Idea (fixed 2026-12-04)
 
-_The user will describe it later._ Once fixed, fill in: the problem, the users, the core feature (demo script), the AI's role, extra features.
+Working name: _TBD_.
+
+**Problem.** Residents see city problems (potholes, broken street lights, overflowing garbage, water leaks, open manholes…) but don't know whom to report them to or how to file a complaint with the responsible organization.
+
+**Solution.** A resident takes a photo (or video) of the problem, the location is pinned by GPS, adds a short text and submits. **The AI figures out the rest**: what the problem is, how dangerous it is, and which organization is responsible. The problem appears on the public city map. A moderator reviews it and routes it to the organization. When the organization fixes it, the resident gets a notification and the problem moves to "resolved" on the map.
+
+**Pitch line:** "You just take a photo — the AI knows whom to send it to."
+
+**Roles**
+- **Citizen** (азамат): submits problems, sees the map, tracks the status of their reports, confirms or disputes a fix, "I saw it too" on existing problems.
+- **Moderator** (бақылаушы, akimat dispatcher): reviews new reports, accepts or corrects the AI suggestion, routes to an organization, rejects spam with a reason.
+- **Organization** (мекеме): sees reports routed to it, sets "in progress", marks "resolved" with an "after" photo.
+- No real auth: a **demo role switcher** ("Азамат / Бақылаушы / Мекеме") so judges can walk the whole cycle. Citizen identity = a random device UUID in localStorage (no registration, no personal data).
+
+**Status lifecycle:** `new` → `in_review` → `assigned` → `in_progress` → `resolved` | `rejected` (with reason). A citizen who disputes a fix → `reopened` → back to `assigned`. The citizen sees the status as a timeline.
+
+**AI features** (the core differentiator vs eOtinish / 109)
+1. **Photo analysis** — detect problem type, severity, and the responsible organization from the photo + text. The citizen never picks a category.
+2. **Formal complaint draft** — turn the citizen's casual text into a formal appeal addressed to the organization.
+3. **Duplicate merging** — reports of the same problem nearby are merged into one issue with a "N people confirmed" counter that raises priority.
+4. **Fix verification** — compare the "before" and "after" photos to confirm the problem is really fixed (blocks fake closures).
+5. **Spam / invalid photo filtering** — helps the moderator.
+
+**Map:** resolved problems are not deleted — hidden by default, visible with a "Resolved" filter, with before/after photos.
+
+**Priorities**
+
+| Priority | Feature |
+|---|---|
+| **Must** | Citizen: photo + GPS + text → AI analysis (1, 2) → problem on the map |
+| **Must** | Moderator (web): confirm/correct the AI suggestion, route to an organization |
+| **Must** | Organization (web): mark resolved with an "after" photo → in-app notification to the citizen; status timeline |
+| **Should** | Duplicate merging (3), fix verification (4), spam filter (5), "I saw it too", citizen confirm/dispute, stats dashboard for the akimat |
+| **Could** | Video analysis (video is stored, not analyzed, at first), voice input, web push notifications |
+
+**Demo script (3 min):** judge takes a photo on their phone → AI fills in type, organization and severity → the problem appears on the map → switch to Moderator, route it → switch to Organization, upload an "after" photo → AI confirms the fix → the citizen gets a notification.
 
 ## 4. Repository layout
 
@@ -101,6 +137,7 @@ project_2/
 - No Alembic: tables are created with `create_all` and filled by `seed.py`. The data is synthetic, so the database can be rebuilt at any time.
 - All AI calls live in `app/services/ai.py` only. Always add a timeout and a fallback: if the AI API fails, the demo must not crash.
 - Prefer structured AI output (JSON schema).
+- Media (photos, videos) are stored in Postgres (`bytea`) and served by the API — no external storage, nothing lost on redeploy. Photos are compressed on the client before upload (max side 1600 px, JPEG); video limit 20 MB.
 
 **Web and mobile**
 - TypeScript, function components and hooks.
@@ -109,11 +146,18 @@ project_2/
 - All UI text is in Kazakh.
 - Always show loading, error and empty states: no blank white screens in the demo.
 
+**Web specifics**
+- Mobile-first responsive layout that also looks good on desktop (judges may open it on a laptop or a phone).
+- PWA via `vite-plugin-pwa`: manifest, icons, service worker, installable.
+- Map: `react-leaflet` + OpenStreetMap tiles, centered on Kyzylorda (44.8488, 65.4823).
+- Routing: `react-router`.
+- Camera: `<input type="file" accept="image/*" capture="environment">`; location: browser Geolocation API (needs HTTPS in production) with a manual "pick on map" fallback.
+
 ## 7. Deployment and demo
 
 - GitHub (private): https://github.com/nurk3ldi/innofest-smart-city — remote `origin`, branch `main`.
 - Once hosting is chosen, fill in: web URL, API URL, mobile (APK link or Expo Go QR).
-- The web version is the main demo, because judges can open it from any device. For mobile, prepare an APK or Expo Go link and a video.
+- The web PWA is the main demo: judges open it from any device, nothing to install. If the React Native app gets built later, add an APK or Expo Go link and a video.
 - Before submitting, test the core feature in incognito mode and from another device (a phone).
 - Record a 1–2 minute backup video of the core scenario.
 
@@ -121,21 +165,23 @@ project_2/
 
 | Time | Task |
 |---|---|
-| 15:00–17:00 | Fix the idea and task, project skeleton, first deploy (health check reachable online) |
-| 17:00–23:00 | Core feature: backend + web |
-| 23:00–03:00 | Mobile, extra features |
-| 03:00–05:00 | Design, "About the project" page, synthetic data |
-| 05:00–07:00 | Testing, video, presentation |
+| 15:30–17:30 | Skeleton (backend + web PWA), first deploy (health check reachable online) |
+| 17:30–23:00 | Citizen flow: photo + GPS + text → AI analysis → map |
+| 23:00–02:00 | Moderator and organization panels, statuses, notifications |
+| 02:00–04:00 | "Should" features: duplicates, fix verification, stats |
+| 04:00–05:00 | Design polish, "About the project" page, synthetic data |
+| 05:00–07:00 | Testing (incognito, phone), video, presentation |
 | **07:00** | **Feature freeze: bug fixes only** |
 | 07:00–08:30 | Final check, **submit the form** |
 
-The Telegram bot is built only if the core feature and mobile are done by 03:00.
+React Native mobile and the Telegram bot are built only if the web service is finished early.
 
 ## 9. Current status
 
 _Line format: `time — area — what was done / what is in progress`. Append new lines at the end._
 
 - 2026-12-04 15:00 — planning — Stack and rules fixed. Waiting for the idea and the WhatsApp task. No code yet.
+- 2026-12-04 15:20 — planning — Idea fixed (§3). Web first (desktop + PWA). Open: AI provider, hosting, WhatsApp task text.
 
 ## 10. Contribution log (for the "About the project" page)
 
