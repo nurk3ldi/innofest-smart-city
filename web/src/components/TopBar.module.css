@@ -87,6 +87,12 @@
 
 .avatar {
   border-radius: 50%;
+  background: #141315;
+  color: #fff;
+}
+
+.avatar:hover {
+  background: #2a282b;
 }
 
 .plain,
@@ -182,6 +188,8 @@
 
   .drawerTop .round:first-child {
     border-radius: 50%;
+    background: #141315;
+    color: #fff;
   }
 
   .drawerNav {
