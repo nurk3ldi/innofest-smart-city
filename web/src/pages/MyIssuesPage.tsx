@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api/client'
 import type { Issue, IssueDetail, IssueEvent } from '../api/types'
 import MediaViewer, { type MediaItem } from '../components/MediaViewer'
+import WarrantyCard from '../components/WarrantyCard'
 import TopBar from '../components/TopBar'
 import { CATEGORY_ICON, CATEGORY_TINT, SEVERITY_COLOR, STATUS_COLOR } from '../components/issueVisuals'
 import { useDarkRoot } from '../hooks/useDarkRoot'
@@ -41,58 +42,6 @@ const pad = (value: number) => String(value).padStart(2, '0')
 function formatDate(value: string): string {
   const date = new Date(value)
   return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} · ${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
-
-function shortDate(value: string | null): string {
-  if (!value) return '—'
-  const date = new Date(value)
-  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`
-}
-
-function Warranty({ issue, onOpen }: { issue: IssueDetail; onOpen: (url: string) => void }) {
-  const warranty = issue.warranty
-  if (!warranty) return null
-  const photos = [
-    { url: warranty.before_photo_url, label: 'Бұрын' },
-    { url: warranty.after_photo_url, label: 'Жөндеуден кейін' },
-  ].filter((item): item is { url: string; label: string } => Boolean(item.url))
-  return (
-    <section className={styles.warranty}>
-      <div className={styles.warrantyHead}>
-        <span className={styles.warrantyChip}>Кепілдік жағдайы</span>
-        <p>Бұл орын бұрын жөнделген, кепілдік мерзімі әлі бітпеген. Қайта жөндеу — мердігердің есебінен.</p>
-      </div>
-      <dl className={styles.warrantyFacts}>
-        <div>
-          <dt>Жөнделген</dt>
-          <dd>{shortDate(warranty.fixed_at)}</dd>
-        </div>
-        <div>
-          <dt>Кепілдік</dt>
-          <dd>{shortDate(warranty.warranty_until)} дейін</dd>
-        </div>
-        <div className={styles.warrantyWide}>
-          <dt>Мердігер</dt>
-          <dd>{warranty.contractor ?? 'көрсетілмеген'}</dd>
-        </div>
-      </dl>
-      {photos.length > 0 && (
-        <div className={styles.warrantyPhotos}>
-          {photos.map((photo) => (
-            <button key={photo.url} type="button" onClick={() => onOpen(photo.url)}>
-              <img src={photo.url} alt="" />
-              <span>{photo.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
-      {warranty.ai_comment && (
-        <p className={styles.warrantyAi}>
-          <b>ЖИ:</b> {warranty.ai_comment}
-        </p>
-      )}
-    </section>
-  )
 }
 
 function ago(value: string): string {
@@ -267,7 +216,11 @@ function Detail({
         <p className={styles.date}>{formatDate(issue.created_at)}</p>
       </header>
 
-      <Warranty issue={issue} onOpen={setWarrantyPhoto} />
+      {issue.warranty && (
+        <div className={styles.warrantyWrap}>
+          <WarrantyCard issue={issue} onOpen={setWarrantyPhoto} />
+        </div>
+      )}
 
       {askFeedback && (
         <div className={styles.ask}>

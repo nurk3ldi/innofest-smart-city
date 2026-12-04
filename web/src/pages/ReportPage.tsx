@@ -18,6 +18,7 @@ import type { SubmitResult } from '../api/types'
 import MapPicker, { type Point } from '../components/MapPicker'
 import MediaViewer from '../components/MediaViewer'
 import TopBar from '../components/TopBar'
+import WarrantyCard from '../components/WarrantyCard'
 import { useDarkRoot } from '../hooks/useDarkRoot'
 import { CITY_CENTER, useGeolocation } from '../hooks/useGeolocation'
 import { useReporterId } from '../hooks/useReporterId'
@@ -48,6 +49,7 @@ export default function ReportPage() {
   const [active, setActive] = useState(0)
   const [addMenu, setAddMenu] = useState(false)
   const [viewer, setViewer] = useState(false)
+  const [warrantyPhoto, setWarrantyPhoto] = useState<string | null>(null)
   const [text, setText] = useState('')
   const [point, setPoint] = useState<Point | null>(null)
   const [picking, setPicking] = useState(false)
@@ -284,6 +286,9 @@ export default function ReportPage() {
               onClose={() => setViewer(false)}
             />
           )}
+          {warrantyPhoto && (
+            <MediaViewer items={[{ url: warrantyPhoto, kind: 'photo' }]} startIndex={0} onClose={() => setWarrantyPhoto(null)} />
+          )}
           {items.length > 0 && !busy && (
             <div className={styles.strip}>
               {items.map((item, index) => (
@@ -333,15 +338,19 @@ export default function ReportPage() {
                 </span>
                 <div>
                   <h1 className={styles.title} ref={doneHeading} tabIndex={-1}>
-                    {result?.merged ? 'Шағымыңыз қосылды' : 'Шағым жіберілді'}
+                    {result?.merged ? 'Шағымыңыз қосылды' : issue.warranty_case ? 'Кепілдік жағдайы анықталды' : 'Шағым жіберілді'}
                   </h1>
                   <p className={styles.sub}>
                     {result?.merged
                       ? `Бұл мәселе бұрын тіркелген. Енді оны ${issue.reports_count + issue.confirmations_count} адам растады.`
-                      : 'Мәселе картада пайда болды. Күйі өзгергенде хабарлама келеді.'}
+                      : issue.warranty_case
+                        ? 'Бұл жер кепілдік мерзімі ішінде қайта бұзылған. Шағым мердігерден кепілдік бойынша жөндеуді талап етеді.'
+                        : 'Мәселе картада пайда болды. Күйі өзгергенде хабарлама келеді.'}
                   </p>
                 </div>
               </div>
+
+              {issue.warranty && <WarrantyCard issue={issue} onOpen={setWarrantyPhoto} />}
 
               {result?.ai_available === false ? (
                 <p className={styles.notice}>ЖИ қазір қолжетімсіз — шағымды бақылаушы өзі қарайды.</p>
