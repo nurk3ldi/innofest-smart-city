@@ -86,7 +86,7 @@ export default function LoginPage() {
 
         {(moderator || organization) && (
           <>
-            <p className={styles.or}>немесе демо ретінде кіру</p>
+            <p className={styles.or}>Демо ретінде</p>
             <div className={styles.demo}>
               {moderator && (
                 <button className={styles.secondary} type="button" disabled={busy} onClick={() => enter(() => api.demoLogin('moderator'))}>

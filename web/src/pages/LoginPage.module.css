@@ -130,9 +130,10 @@
 }
 
 .or {
-  margin: 24px 0 12px;
-  font-size: 13px;
-  color: rgb(255 255 255 / 0.6);
+  margin: 26px 0 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.85);
 }
 
 .demo {
