@@ -1,13 +1,23 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, File, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, Cookie, File, Header, HTTPException, Request, Response, UploadFile
 from sqlalchemy import delete, func, select
 
 from app import audit
 from app.api.deps import Session
 from app.config import settings
 from app.models import Media, Organization, StaffNotification, User, utcnow
-from app.schemas import DemoAccountOut, DemoLoginIn, LoginIn, MeOut, StaffNotificationOut, StaffNotificationsOut
+from app.schemas import (
+    CitizenAuthOut,
+    CitizenLoginIn,
+    CitizenRegisterIn,
+    DemoAccountOut,
+    DemoLoginIn,
+    LoginIn,
+    MeOut,
+    StaffNotificationOut,
+    StaffNotificationsOut,
+)
 from app.services import auth
 from app.services.issues import media_url, organization_out
 from app.services.media import save_avatar
@@ -24,6 +34,7 @@ def me_out(user: User) -> MeOut:
         organization=organization_out(user.organization),
         is_demo=user.is_demo,
         avatar_url=media_url(user.avatar_id),
+        reporter_id=user.reporter_id,
     )
 
 
@@ -35,9 +46,29 @@ async def login(body: LoginIn, request: Request, response: Response, session: Se
         if error.status_code == 401:
             await audit.record(None, "Сәтсіз кіру әрекеті", detail=body.email.strip().lower()[:254], role="guest")
         raise
+    if user.role == "citizen":
+        raise HTTPException(status_code=403, detail="Бұл тұрғын аккаунты. Қолданбадан кіріңіз")
     await auth.start_session(session, user, request, response)
     await audit.record(user, "Жүйеге кірді")
     return me_out(user)
+
+
+@router.post("/citizen/register", response_model=CitizenAuthOut, status_code=201)
+async def citizen_register(
+    body: CitizenRegisterIn, request: Request, response: Response, session: Session
+) -> CitizenAuthOut:
+    user = await auth.register_citizen(session, body.full_name, body.email, body.password, body.reporter_id)
+    merged = await auth.merge_reporter(session, body.reporter_id, user.reporter_id)
+    token = await auth.start_session(session, user, request, response)
+    return CitizenAuthOut(token=token, user=me_out(user), merged=merged)
+
+
+@router.post("/citizen/login", response_model=CitizenAuthOut)
+async def citizen_login(body: CitizenLoginIn, request: Request, response: Response, session: Session) -> CitizenAuthOut:
+    user = await auth.citizen_login(session, body.email, body.password)
+    merged = await auth.merge_reporter(session, body.reporter_id, user.reporter_id)
+    token = await auth.start_session(session, user, request, response)
+    return CitizenAuthOut(token=token, user=me_out(user), merged=merged)
 
 
 @router.get("/demo-accounts", response_model=list[DemoAccountOut])
@@ -78,9 +109,12 @@ async def demo_login(body: DemoLoginIn, request: Request, response: Response, se
 
 @router.post("/logout", status_code=204)
 async def logout(
-    response: Response, session: Session, snappo_session: Annotated[str | None, Cookie()] = None
+    response: Response,
+    session: Session,
+    snappo_session: Annotated[str | None, Cookie()] = None,
+    authorization: Annotated[str | None, Header()] = None,
 ) -> None:
-    await auth.end_session(session, snappo_session, response)
+    await auth.end_session(session, auth.bearer(authorization) or snappo_session, response)
 
 
 @router.get("/me", response_model=MeOut)
@@ -124,6 +158,8 @@ def staff_feed(user: User):
 
 @router.get("/notifications", response_model=StaffNotificationsOut)
 async def notifications(user: auth.CurrentUser, session: Session) -> StaffNotificationsOut:
+    if user.role == "citizen":
+        return StaffNotificationsOut(unread=0, items=[])
     conditions = staff_feed(user)
     read_at = user.notifications_read_at
     rows = await session.scalars(

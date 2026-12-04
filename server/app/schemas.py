@@ -394,6 +394,26 @@ class MeOut(BaseModel):
     organization: OrganizationOut | None
     is_demo: bool
     avatar_url: str | None = None
+    reporter_id: str | None = None
+
+
+class CitizenRegisterIn(BaseModel):
+    full_name: str = Field(min_length=2, max_length=200)
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=8, max_length=200)
+    reporter_id: str | None = Field(default=None, min_length=8, max_length=64)
+
+
+class CitizenLoginIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=200)
+    reporter_id: str | None = Field(default=None, min_length=8, max_length=64)
+
+
+class CitizenAuthOut(BaseModel):
+    token: str
+    user: MeOut
+    merged: int = 0
 
 
 class StaffNotificationOut(BaseModel):

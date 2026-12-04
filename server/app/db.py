@@ -51,4 +51,6 @@ ADDED_COLUMNS = [
     "ALTER TABLE repair_reports ADD COLUMN IF NOT EXISTS fix_comment TEXT",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_id VARCHAR(36) REFERENCES media(id) ON DELETE SET NULL",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP WITH TIME ZONE",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS reporter_id VARCHAR(64)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS ix_users_reporter_id ON users (reporter_id)",
 ]

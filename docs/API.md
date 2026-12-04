@@ -47,7 +47,7 @@ media: [Media]   // all photos/videos of all merged reports in upload order, no 
 
 `*_url` fields are relative paths (`/api/v1/media/{id}`), usable directly in `<img src>`.
 
-## Auth (staff only)
+## Auth
 
 Citizens are anonymous (`reporter_id`). Moderators and organization staff log in; the session is an HttpOnly cookie `snappo_session` (7 days, same origin, so `fetch` needs no extra options; with a separate `VITE_API_URL` use `credentials: "include"`).
 
@@ -57,7 +57,17 @@ Citizens are anonymous (`reporter_id`). Moderators and organization staff log in
 - `POST /auth/logout` → 204, clears the cookie.
 - `GET /auth/me` → `Me` or 401 — call on load to know who is signed in.
 
-**Me** `{id, email, full_name, role: "moderator"|"organization"|"akimat"|"admin", organization: Organization|null, is_demo}`
+**Me** `{id, email, full_name, role: "moderator"|"organization"|"akimat"|"admin"|"citizen", organization: Organization|null, is_demo, avatar_url, reporter_id: string|null}`
+
+`POST /auth/login` returns 403 for a citizen account. Any session also works as `Authorization: Bearer <token>` (mobile app); `POST /auth/logout` accepts it too.
+
+## Citizen accounts
+
+Optional on the web PWA, required in the mobile app. A citizen account owns one `reporter_id`; after sign-in the client uses `Me.reporter_id` for every citizen call below.
+
+- `POST /auth/citizen/register` `{full_name (2–200), email, password (8+), reporter_id?}` → 201 `{token, user: Me, merged}` + cookie. The device's `reporter_id` becomes the account's (if no account owns it yet). 409 «Бұл email тіркелген. Кіріңіз», 422 bad email.
+- `POST /auth/citizen/login` `{email, password, reporter_id?}` → `{token, user: Me, merged}` + cookie. Reports, confirmations and notifications of the anonymous device `reporter_id` move to the account (`merged` = moved reports). 401 wrong password, 403 staff account.
+- On sign-out the client must start a new random device `reporter_id`.
 
 `/moderation/*` → 401 without a session, 403 unless `moderator`/`admin`. `/akimat/*` → 403 unless `akimat`/`admin`. `/admin/*` → 403 unless `admin`. `/organizations/{slug}/*` → 401 / 403 unless the user belongs to that organization (`admin` passes). Everything else stays public. On 401 the web app sends the user to the login page.
 

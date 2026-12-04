@@ -41,13 +41,13 @@ def user_out(user: User) -> AdminUserOut:
 
 
 async def list_users(session: AsyncSession) -> list[AdminUserOut]:
-    users = await session.scalars(select(User).order_by(ROLE_ORDER, User.organization_id, User.id))
+    users = await session.scalars(select(User).where(User.role != "citizen").order_by(ROLE_ORDER, User.organization_id, User.id))
     return [user_out(user) for user in users]
 
 
 async def get_user(session: AsyncSession, user_id: int) -> User:
     user = await session.get(User, user_id)
-    if user is None:
+    if user is None or user.role == "citizen":
         raise HTTPException(status_code=404, detail="Қызметкер табылмады")
     return user
 

@@ -235,6 +235,7 @@ class User(Base):
     notifications_read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     avatar_id: Mapped[str | None] = mapped_column(ForeignKey("media.id", ondelete="SET NULL"), nullable=True)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reporter_id: Mapped[str | None] = mapped_column(String(64), unique=True, index=True, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     organization: Mapped[Organization | None] = relationship(lazy="joined")
