@@ -24,8 +24,9 @@
   display: inline-flex;
   align-items: center;
   border-radius: 9px;
-  background: rgb(255 107 26 / 0.18);
-  color: #ffb27a;
+  border: 1px solid rgb(196 170 255 / 0.35);
+  background: linear-gradient(135deg, rgb(150 110 255 / 0.32), rgb(90 160 255 / 0.22));
+  color: #e4d9ff;
   font-size: 12px;
   font-weight: 600;
 }
