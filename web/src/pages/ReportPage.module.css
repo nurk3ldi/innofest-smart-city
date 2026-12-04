@@ -1,6 +1,5 @@
 .page {
-  max-width: 440px;
-  margin: 0 auto;
+  width: 100%;
   padding: 24px max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
   display: grid;
@@ -296,7 +295,6 @@
 
 @media (min-width: 900px) {
   .page {
-    max-width: none;
     min-height: calc(100svh - 65px);
     grid-template-rows: 1fr;
     padding: 48px max(24px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))
