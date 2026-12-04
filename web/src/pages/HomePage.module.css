@@ -11,7 +11,7 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
   align-items: start;
   gap: 16px;
   padding: 16px max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom))
