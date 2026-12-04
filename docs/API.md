@@ -52,14 +52,14 @@ media: [Media]   // all photos/videos of all merged reports in upload order, no 
 Citizens are anonymous (`reporter_id`). Moderators and organization staff log in; the session is an HttpOnly cookie `snappo_session` (7 days, same origin, so `fetch` needs no extra options; with a separate `VITE_API_URL` use `credentials: "include"`).
 
 - `GET /auth/demo-accounts` → `[{role, label, organization: Organization|null}]` — buttons for the login page («Демо ретінде кіру»), moderator first. Empty when demo login is off.
-- `POST /auth/demo` `{role: "moderator"|"organization"|"akimat", organization_slug?}` → `Me` + cookie — no password, for judges.
+- `POST /auth/demo` `{role: "moderator"|"organization"|"akimat"|"admin", organization_slug?}` → `Me` + cookie — no password, for judges.
 - `POST /auth/login` `{email, password}` → `Me` + cookie. 401 «Email немесе құпиясөз қате»; 429 after 5 failures in 5 min.
 - `POST /auth/logout` → 204, clears the cookie.
 - `GET /auth/me` → `Me` or 401 — call on load to know who is signed in.
 
 **Me** `{id, email, full_name, role: "moderator"|"organization"|"akimat"|"admin", organization: Organization|null, is_demo}`
 
-`/moderation/*` → 401 without a session, 403 unless `moderator`/`admin`. `/akimat/*` → 403 unless `akimat`/`admin`. `/organizations/{slug}/*` → 401 / 403 unless the user belongs to that organization (`admin` passes). Everything else stays public. On 401 the web app sends the user to the login page.
+`/moderation/*` → 401 without a session, 403 unless `moderator`/`admin`. `/akimat/*` → 403 unless `akimat`/`admin`. `/admin/*` → 403 unless `admin`. `/organizations/{slug}/*` → 401 / 403 unless the user belongs to that organization (`admin` passes). Everything else stays public. On 401 the web app sends the user to the login page.
 
 ## Health
 
@@ -165,6 +165,33 @@ Role `akimat` (demo account «Әкімдік»): read-only over all issues, full
 Moderator / organization side:
 - `GET /moderation/remarks`, `GET /organizations/{slug}/remarks` → `[Remark]` addressed to them, newest first. Filter `status`.
 - `POST /moderation/remarks/{id}/answer`, `POST /organizations/{slug}/remarks/{id}/answer` `{text (2–1000)}` → `Remark` — `open` → `answered`. 409 if not open. Notifies the akimat.
+
+## Admin
+
+Role `admin` (demo account «Әкімші»). Can open every staff panel; owns users, organizations, category routing, the audit log and the demo reset. Demo accounts (`is_demo`) are protected: their role, organization, status and password cannot be changed (409). An admin cannot deactivate or demote themself (409).
+
+**AdminUser** `{id, email, full_name, role, organization: Organization|null, is_active, is_demo, created_at, last_login_at|null}`
+
+- `GET /admin/users` → `[AdminUser]` (role order: admin, akimat, moderator, organization).
+- `POST /admin/users` `{email, full_name (2–200), role, organization_slug?, password (8–128)}` → `AdminUser`. `role="organization"` needs `organization_slug`; other roles ignore it. 409 if the email exists.
+- `PATCH /admin/users/{id}` `{full_name?, role?, organization_slug?, is_active?}` → `AdminUser`. Deactivating ends the user's sessions.
+- `POST /admin/users/{id}/password` `{password (8–128)}` → 204. Ends the user's sessions. The password is never returned or logged.
+
+**AdminOrganization** `{id, slug, name, description, color, users, open_issues, categories: [code]}` — `categories` are the categories routed to it.
+
+- `GET /admin/organizations` → `[AdminOrganization]`
+- `POST /admin/organizations` `{slug (^[a-z][a-z0-9_]{1,39}$), name (2–200), description (≤500), color (#rrggbb)}` → `AdminOrganization`. 409 if the slug exists.
+- `PATCH /admin/organizations/{slug}` `{name?, description?, color?}` → `AdminOrganization`.
+- `GET /admin/categories` → `[{code, name, organization_slug}]`
+- `PUT /admin/categories/{code}` `{organization_slug}` → same item. Changes which organization the AI suggests for new issues of this category (`GET /meta` follows it).
+
+**Audit log.** Every successful change (POST/PUT/PATCH/DELETE under `/api/v1`) is recorded with who did it; logins and failed logins too. Citizen actions are recorded as «Тұрғын» without the reporter id. Reading notifications is not recorded.
+
+- `GET /admin/audit` → `[{id, created_at, actor_name, actor_role: "admin"|"akimat"|"moderator"|"organization"|"citizen"|"guest", action, issue_id|null, detail}]` newest first. Query: `role`, `q` (text in actor/action/detail), `before_id` (paging), `limit` (≤200, default 100).
+
+**Demo reset**
+
+- `POST /admin/demo/reset` → `{issues}` — deletes all issues and everything linked to them (reports, photos, events, notifications, remarks, repair reports), restores the demo organizations' names, requisites and the default category routing, then re-seeds the demo issues. Users, admin-created organizations and the audit log stay. Takes a few seconds.
 
 ## Stats
 
