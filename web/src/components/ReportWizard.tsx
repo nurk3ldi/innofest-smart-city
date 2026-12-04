@@ -439,14 +439,16 @@ function ConfirmStep({
             <dt>Кепілдік</dt>
             <dd>{report.warranty_until ? `${formatDay(report.warranty_until)} дейін` : 'Жоқ'}</dd>
           </div>
-          <div className={styles.wide}>
-            <dt>Жиыны</dt>
-            <dd>{report.total > 0 ? `${money(report.total)} ₸` : 'Бағалар кейін толтырылады'}</dd>
-          </div>
+          {report.total > 0 && (
+            <div className={styles.wide}>
+              <dt>Жиыны</dt>
+              <dd>{money(report.total)} ₸</dd>
+            </div>
+          )}
         </dl>
         <p className={styles.lead}>
           Растағанда шағым «Шешілді» болады, тұрғындарға хабарлама кетеді. Есеп жоба ретінде сақталады: шағым бетінде оны
-          өзгертіп, бағаларын толтырып, соңында қол қоясыз.
+          өзгертіп, соңында қол қоясыз.
         </p>
         {error && <p className={styles.error}>{error}</p>}
         <div className={`${styles.actions} ${styles.actionsEnd}`}>
