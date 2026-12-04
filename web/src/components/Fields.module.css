@@ -115,7 +115,8 @@
 .iconButton {
   position: absolute;
   right: 6px;
-  top: 6px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 36px;
   height: 36px;
   display: grid;
@@ -135,8 +136,8 @@
 }
 
 .calendar {
-  left: 0;
-  min-width: 280px;
+  width: 300px;
+  max-width: calc(100vw - 40px);
   padding: 14px;
 }
 
