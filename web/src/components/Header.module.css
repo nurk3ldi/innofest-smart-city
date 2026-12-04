@@ -10,34 +10,6 @@
   gap: 16px;
 }
 
-.start {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-}
-
-.back {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin-left: -8px;
-  border-radius: 12px;
-  color: var(--ink);
-  transition: background 0.2s;
-}
-
-.back:hover {
-  background: var(--bg);
-}
-
-.back svg {
-  width: 22px;
-  height: 22px;
-  stroke-width: 2;
-}
-
 .brand {
   color: var(--ink);
   text-decoration: none;
@@ -65,7 +37,6 @@
 }
 
 .action:focus-visible,
-.back:focus-visible,
 .brand:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;

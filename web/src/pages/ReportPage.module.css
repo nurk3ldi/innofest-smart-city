@@ -7,15 +7,6 @@
   gap: 24px;
 }
 
-.title {
-  margin: 0;
-  text-align: center;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
 .card {
   background: var(--surface);
   border-radius: var(--radius-card);
@@ -299,16 +290,16 @@
 
 @media (min-width: 700px) {
   .page {
-    padding-top: 32px;
+    padding-top: 48px;
   }
 }
 
 @media (min-width: 900px) {
   .page {
     max-width: none;
-    min-height: calc(100svh - 57px);
-    grid-template-rows: auto 1fr;
-    padding: 32px max(24px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))
+    min-height: calc(100svh - 65px);
+    grid-template-rows: 1fr;
+    padding: 48px max(24px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))
       max(24px, env(safe-area-inset-left));
   }
 

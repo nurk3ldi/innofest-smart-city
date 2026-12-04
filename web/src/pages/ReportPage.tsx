@@ -3,7 +3,7 @@ import { api } from '../api/client'
 import type { IssueDetail } from '../api/types'
 import { CITY_CENTER, useGeolocation } from '../hooks/useGeolocation'
 import { useReporterId } from '../hooks/useReporterId'
-import Header from '../components/Header'
+import TitleBar from '../components/TitleBar'
 import { compressImage } from '../lib/image'
 import styles from './ReportPage.module.css'
 
@@ -94,10 +94,8 @@ export default function ReportPage() {
 
   return (
     <>
-    <Header back />
+    <TitleBar title="Шағым жіберу" backTo="/" />
     <main className={`${styles.page} ${result ? '' : styles.withFixedSubmit}`}>
-      <h1 className={styles.title}>Шағым жіберу</h1>
-
       {result ? (
         <section className={`${styles.card} ${styles.done}`}>
           <div className={styles.check}>
