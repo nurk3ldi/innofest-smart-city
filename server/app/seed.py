@@ -119,38 +119,44 @@ CITIZEN_DEMO = [
 
 TEMPLATES = {
     "road": [
-        ("Жолдағы терең шұңқыр", "Көлік жүретін бөлікте үлкен шұңқыр пайда болған, көліктер айналып өтеді.", "high"),
-        ("Тротуар плиталары бұзылған", "Жаяу жүргінші жолындағы плиталар көтеріліп, сынып қалған.", "medium"),
-        ("Жол жиегі опырылған", "Жол жиегіндегі бордюр опырылып, асфальт шөгіп кеткен.", "medium"),
+        ("Жолдағы терең шұңқыр", "Көлік жүретін бөлікте үлкен шұңқыр пайда болған, көліктер айналып өтеді.", "high", "pothole_before.jpg"),
+        ("Тротуар плиталары бұзылған", "Жаяу жүргінші жолындағы плиталар көтеріліп, сынып қалған.", "medium", "walk1.jpg"),
+        ("Жол жиегі опырылған", "Жол жиегіндегі бордюр сынып, бөліктері жолға шығып жатыр.", "medium", "kerb1.jpg"),
     ],
     "lighting": [
-        ("Көше шамдары жанбайды", "Көшедегі бірнеше шам кешкі уақытта мүлде жанбайды, көше қараңғы.", "medium"),
-        ("Бағанадағы сым ашық тұр", "Жарық бағанасының қақпағы ашық, сымдар сыртта көрініп тұр.", "high"),
+        ("Көше шамдары жанбайды", "Көшедегі шам кешкі уақытта мүлде жанбайды, көше қараңғы.", "medium", "lamp2.jpg"),
+        ("Жарық бағанасы майысқан", "Жарық бағанасы соққыдан майысып, скотчпен оралған, құлауы мүмкін.", "high", "light1.jpg"),
     ],
     "waste": [
-        ("Қоқыс жәшіктері толып кеткен", "Аула ішіндегі қоқыс жәшіктері бірнеше күннен бері шығарылмаған.", "medium"),
-        ("Заңсыз қоқыс үйіндісі", "Бос жерге құрылыс қалдықтары мен тұрмыстық қоқыс төгілген.", "low"),
+        ("Қоқыс жәшіктері толып кеткен", "Қоқыс жәшігі толып, қалдықтар жерге шашылып жатыр.", "medium", "garbage2.jpg"),
+        ("Заңсыз қоқыс үйіндісі", "Бос жерге ескі техника, жиһаз және тұрмыстық қоқыс төгілген.", "low", "dump1.jpg"),
     ],
     "water": [
-        ("Су құбыры жарылған", "Жерден су атқылап, көше бойына ағып жатыр.", "high"),
-        ("Кәріз люгі ашық", "Тротуардағы кәріз люгінің қақпағы жоқ, балалар үшін қауіпті.", "high"),
-        ("Кәріз суы көшеге шыққан", "Кәріз жүйесі бітеліп, лас су көшеге шығып жатыр.", "medium"),
-    ],
-    "heating": [
-        ("Жылу трассасынан бу шығып тұр", "Жер астындағы жылу құбырынан бу шығып, қар ерімей тұр.", "medium"),
+        ("Су құбыры жарылған", "Жерден су атқылап, көше бойына ағып жатыр.", "high", "main1.jpg"),
+        ("Кәріз люгі ашық", "Кәріз люгінің қақпағы алынып тасталған, адам құлауы мүмкін.", "high", "manhole1.jpg"),
+        ("Кәріз суы көшеге шыққан", "Кәріз жүйесі бітеліп, су жолды басып қалған, көліктер әрең өтеді.", "medium", "flood1.jpg"),
+        ("Жол шетіне су жайылып жатыр", "Жер астынан су шығып, жол мен тротуарға жайылып жатыр.", "medium", "leak1.jpg"),
     ],
     "greenery": [
-        ("Құлауға шақ қалған ағаш", "Үлкен ағаш қисайып, тамыры көтеріліп кеткен, жолға құлауы мүмкін.", "high"),
-        ("Саябақтағы суару жүйесі істемейді", "Көгалдар қурап барады, суару құбыры сынған.", "low"),
+        ("Ағаш құлап тротуарды бөгеп тұр", "Ағаш түбімен құлап, тротуарды жауып тұр, жаяу жүргіншілер айналып өтеді.", "high", "tree1.jpg"),
+        ("Саябақтағы орындық сынған", "Саябақтағы орындық сынып, тақтайлары ойылып түскен.", "low", "bench1.jpg"),
     ],
     "transport": [
-        ("Бағдаршам жұмыс істемейді", "Қиылыстағы бағдаршам сөніп тұр, көліктер ретсіз өтуде.", "high"),
-        ("Аялдама төбесі бұзылған", "Аялдаманың шатыры сынып, жолаушылар жаңбыр мен күннен қорғалмаған.", "low"),
+        ("Бағдаршам жұмыс істемейді", "Қиылыстағы бағдаршам сөніп тұр, көліктер ретсіз өтуде.", "high", "signal1.jpg"),
+        ("Аялдаманың шынысы сынған", "Аялдаманың шыны қабырғалары сынып, жерде сынықтар шашылып жатыр.", "medium", "shelter1.jpg"),
     ],
     "hazard": [
-        ("Балалар алаңындағы әткеншек сынған", "Әткеншектің темір бөлігі сынып, өткір шеті шығып тұр.", "high"),
-        ("Қараусыз қалған құрылыс шұңқыры", "Қоршаусыз терең құрылыс шұңқыры қалған, түнде көрінбейді.", "high"),
+        ("Балалар алаңындағы әткеншек сынған", "Әткеншектің бір шынжыры үзіліп, отырғышы салбырап тұр.", "high", "swing1.jpg"),
+        ("Қараусыз қалған құрылыс шұңқыры", "Жол жанында терең құрылыс шұңқыры қалған, қоршауы толық емес.", "high", "trench1.jpg"),
     ],
+}
+
+RENAMED = {
+    "Бағанадағы сым ашық тұр": "Жарық бағанасы майысқан",
+    "Жылу трассасынан бу шығып тұр": "Жол шетіне су жайылып жатыр",
+    "Құлауға шақ қалған ағаш": "Ағаш құлап тротуарды бөгеп тұр",
+    "Саябақтағы суару жүйесі істемейді": "Саябақтағы орындық сынған",
+    "Аялдама төбесі бұзылған": "Аялдаманың шынысы сынған",
 }
 
 PLAN = ["new"] * 10 + ["assigned"] * 8 + ["in_progress"] * 7 + ["resolved"] * 12 + ["rejected"] * 2
@@ -181,7 +187,7 @@ async def seed_demo_issues(organizations: dict[str, Organization]) -> int:
             return 0
 
         for index, status in enumerate(PLAN):
-            category, title, summary, severity = templates[index % len(templates)]
+            category, title, summary, severity, _ = templates[index % len(templates)]
             organization = organizations[CATEGORIES[category]["organization"]]
             created = now - timedelta(days=rng.uniform(0.2, 14), hours=rng.uniform(0, 12))
             lat = CENTER[0] + rng.uniform(-0.018, 0.02)
@@ -427,12 +433,44 @@ async def seed_citizen_demo(organizations: dict[str, Organization]) -> None:
         await session.commit()
 
 
+async def attach_template_photos() -> None:
+    by_title = {
+        title: (category, summary, severity, photo)
+        for category, items in TEMPLATES.items()
+        for title, summary, severity, photo in items
+    }
+    async with SessionLocal() as session:
+        issues = (await session.scalars(select(Issue).where(Issue.photo_id.is_(None)))).all()
+        cache: dict[str, Media] = {}
+        for issue in issues:
+            title = RENAMED.get(issue.title, issue.title)
+            if title not in by_title:
+                continue
+            category, summary, severity, photo = by_title[title]
+            if photo not in cache:
+                data = (DEMO_MEDIA / photo).read_bytes()
+                cache[photo] = Media(kind="photo", content_type="image/jpeg", size=len(data), data=data)
+                session.add(cache[photo])
+                await session.flush()
+            if issue.title != title:
+                organization = await session.get(Organization, issue.suggested_organization_id) if issue.suggested_organization_id else None
+                issue.title, issue.summary, issue.category, issue.severity = title, summary, category, severity
+                if organization:
+                    issue.formal_text = formal_letter(organization, summary, issue.lat, issue.lng)
+            issue.photo_id = cache[photo].id
+            first = await session.scalar(select(Report).where(Report.issue_id == issue.id).order_by(Report.id).limit(1))
+            if first and not first.photo_id and not first.media:
+                first.photo_id = cache[photo].id
+        await session.commit()
+
+
 async def seed(with_demo_issues: bool = True) -> None:
     organizations = await seed_organizations()
     if with_demo_issues:
         await seed_demo_issues(organizations)
         await seed_photo_demo(organizations)
         await seed_citizen_demo(organizations)
+        await attach_template_photos()
 
 
 async def reset_and_seed() -> None:
