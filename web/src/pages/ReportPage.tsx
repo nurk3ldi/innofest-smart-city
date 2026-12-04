@@ -3,6 +3,7 @@ import { api } from '../api/client'
 import type { IssueDetail } from '../api/types'
 import { CITY_CENTER, useGeolocation } from '../hooks/useGeolocation'
 import { useReporterId } from '../hooks/useReporterId'
+import Header from '../components/Header'
 import { compressImage } from '../lib/image'
 import styles from './ReportPage.module.css'
 
@@ -92,6 +93,8 @@ export default function ReportPage() {
   const organization = result?.organization ?? result?.suggested_organization
 
   return (
+    <>
+    <Header back />
     <main className={`${styles.page} ${result ? '' : styles.withFixedSubmit}`}>
       <h1 className={styles.title}>Шағым жіберу</h1>
 
@@ -211,5 +214,6 @@ export default function ReportPage() {
         </form>
       )}
     </main>
+    </>
   )
 }

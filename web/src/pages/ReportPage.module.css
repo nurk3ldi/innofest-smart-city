@@ -1,8 +1,8 @@
 .page {
   max-width: 440px;
   margin: 0 auto;
-  padding: calc(24px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-    calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: 24px max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
   display: grid;
   gap: 24px;
 }
@@ -299,13 +299,17 @@
 
 @media (min-width: 700px) {
   .page {
-    padding-top: 72px;
+    padding-top: 32px;
   }
 }
 
 @media (min-width: 900px) {
   .page {
-    max-width: 960px;
+    max-width: none;
+    min-height: calc(100svh - 57px);
+    grid-template-rows: auto 1fr;
+    padding: 32px max(24px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))
+      max(24px, env(safe-area-inset-left));
   }
 
   .form {
@@ -316,7 +320,7 @@
 
   .form .photo {
     aspect-ratio: auto;
-    min-height: 420px;
+    min-height: 480px;
     height: 100%;
   }
 
@@ -338,5 +342,6 @@
     max-width: 440px;
     width: 100%;
     justify-self: center;
+    align-self: start;
   }
 }
