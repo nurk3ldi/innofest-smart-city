@@ -1,4 +1,5 @@
 import {
+  ArrowLeft01Icon,
   AiBrain01Icon,
   Alert02Icon,
   Building03Icon,
@@ -11,7 +12,7 @@ import {
   Wrench01Icon,
 } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { ModerationSummary } from '../api/types'
 import ModeratorQueue from '../components/ModeratorQueue'
@@ -52,6 +53,7 @@ export default function ModeratorPage() {
   useDarkRoot()
   const { me, setMe, logout } = useStaff('moderator')
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
   const [summary, setSummary] = useState<ModerationSummary | null>(null)
   const raw = params.get('q') as Section | null
   const section: Section = raw && raw in LABELS ? raw : 'new'
@@ -73,7 +75,11 @@ export default function ModeratorPage() {
 
   if (!me) return <div className={styles.boot} aria-busy="true" />
 
+  const adminBack: SidebarItem[][] =
+    me.role === 'admin' ? [[{ key: 'go-admin', label: 'Әкімші панеліне оралу', icon: ArrowLeft01Icon }]] : []
+
   const groups: SidebarItem[][] = [
+    ...adminBack,
     QUEUE.map((item) => ({ ...item, count: summary?.[item.key] })),
     TRACKING.map((item) => ({ ...item, count: undefined })),
     [
@@ -103,7 +109,7 @@ export default function ModeratorPage() {
       <StaffSidebar
         groups={groups}
         active={section}
-        onSelect={(key) => setParams(key === 'new' ? {} : { q: key })}
+        onSelect={(key) => (key === 'go-admin' ? navigate('/admin') : setParams(key === 'new' ? {} : { q: key }))}
       />
       <main className={styles.main}>
         {section === 'profile' || section === 'overview' || section === 'map' || section === 'remarks' ? (

@@ -1,4 +1,5 @@
 import {
+  ArrowLeft01Icon,
   CancelCircleIcon,
   CheckmarkCircle02Icon,
   Clock01Icon,
@@ -9,7 +10,7 @@ import {
   MessageQuestionIcon,
 } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { AkimatIssueQuery, AkimatSummary, Meta } from '../api/types'
 import AkimatOverview, { type AkimatTarget } from '../components/AkimatOverview'
@@ -65,6 +66,7 @@ export default function AkimatPage() {
   useDarkRoot()
   const { me, setMe, logout } = useStaff('akimat')
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
   const [summary, setSummary] = useState<AkimatSummary | null>(null)
   const [meta, setMeta] = useState<Meta | null>(null)
   const [tick, setTick] = useState(0)
@@ -98,7 +100,11 @@ export default function AkimatPage() {
     remarks: summary?.answered_remarks,
   }
 
+  const adminBack: SidebarItem[][] =
+    me.role === 'admin' ? [[{ key: 'go-admin', label: 'Әкімші панеліне оралу', icon: ArrowLeft01Icon }]] : []
+
   const groups: SidebarItem[][] = [
+    ...adminBack,
     [
       { key: 'overview', label: 'Шолу', icon: DashboardSquare01Icon },
       { key: 'map', label: 'Карта', icon: MapsLocation01Icon },
@@ -118,7 +124,7 @@ export default function AkimatPage() {
       <StaffSidebar
         groups={groups}
         active={section}
-        onSelect={(key) => setParams(key === 'overview' ? {} : { q: key })}
+        onSelect={(key) => (key === 'go-admin' ? navigate('/admin') : setParams(key === 'overview' ? {} : { q: key }))}
       />
       <main className={styles.main}>
         {isIssueSection(section) ? (
