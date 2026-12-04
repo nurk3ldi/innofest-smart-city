@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -23,3 +24,17 @@ async def create_tables() -> None:
 
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
+
+    async with engine.begin() as connection:
+        for statement in ADDED_COLUMNS:
+            await connection.execute(text(statement))
+
+
+ADDED_COLUMNS = [
+    "ALTER TABLE issues ADD COLUMN IF NOT EXISTS contractor VARCHAR(200)",
+    "ALTER TABLE issues ADD COLUMN IF NOT EXISTS warranty_until TIMESTAMP WITH TIME ZONE",
+    "ALTER TABLE issues ADD COLUMN IF NOT EXISTS warranty_of_id INTEGER REFERENCES issues(id)",
+    "ALTER TABLE issues ADD COLUMN IF NOT EXISTS warranty_ai_match BOOLEAN",
+    "ALTER TABLE issues ADD COLUMN IF NOT EXISTS warranty_ai_comment TEXT",
+    "CREATE INDEX IF NOT EXISTS ix_issues_warranty_of_id ON issues (warranty_of_id)",
+]

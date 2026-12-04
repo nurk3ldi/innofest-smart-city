@@ -77,6 +77,12 @@ class Issue(Base):
     fix_comment: Mapped[str | None] = mapped_column(Text, nullable=True)
     citizen_feedback: Mapped[str | None] = mapped_column(String(16), nullable=True)
 
+    contractor: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    warranty_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    warranty_of_id: Mapped[int | None] = mapped_column(ForeignKey("issues.id"), nullable=True, index=True)
+    warranty_ai_match: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    warranty_ai_comment: Mapped[str | None] = mapped_column(Text, nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -85,6 +91,7 @@ class Issue(Base):
     suggested_organization: Mapped[Organization | None] = relationship(
         foreign_keys=[suggested_organization_id], lazy="joined"
     )
+    warranty_of: Mapped["Issue | None"] = relationship(remote_side=[id], lazy="selectin", join_depth=1)
     reports: Mapped[list["Report"]] = relationship(back_populates="issue", order_by="Report.created_at")
     events: Mapped[list["StatusEvent"]] = relationship(back_populates="issue", order_by="StatusEvent.created_at")
 

@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     max_media_files: int = 5
     max_upload_bytes: int = 50 * 1024 * 1024
     duplicate_radius_m: float = 60.0
+    warranty_radius_m: float = 40.0
+    warranty_months_default: int = 36
 
     @field_validator("database_url")
     @classmethod

@@ -73,9 +73,32 @@ class IssueOut(BaseModel):
     confirmations_count: int
     priority: float
     ai_flagged: bool
+    warranty_case: bool
+    contractor: str | None
+    warranty_until: datetime | None
     created_at: datetime
     updated_at: datetime
     resolved_at: datetime | None
+
+
+class WarrantyCaseOut(BaseModel):
+    previous_issue_id: int
+    previous_title: str
+    fixed_at: datetime | None
+    contractor: str | None
+    warranty_until: datetime | None
+    before_photo_url: str | None
+    after_photo_url: str | None
+    ai_confirmed: bool | None
+    ai_comment: str | None
+
+
+class ContractorOut(BaseModel):
+    contractor: str
+    fixed: int
+    returned: int
+    return_rate: float
+    active_warranties: int
 
 
 class IssueDetail(IssueOut):
@@ -90,6 +113,7 @@ class IssueDetail(IssueOut):
     fix_verified: bool | None
     fix_comment: str | None
     citizen_feedback: str | None
+    warranty: WarrantyCaseOut | None
     events: list[EventOut]
     reports: list[ReportOut]
     media: list[MediaOut]

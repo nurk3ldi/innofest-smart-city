@@ -13,6 +13,85 @@ CENTER = (44.8528, 65.5089)
 DEMO_MEDIA = Path(__file__).parent / "demo_media"
 PHOTO_DEMO_REPORTER = "demo-photo-pothole"
 DEMO_CITIZEN = "demo-citizen"
+WARRANTY_DEMO_REPORTER = "demo-warranty"
+
+CONTRACTORS = {
+    "road": "«Демо Жол Сервис» ЖШС",
+    "lighting": "«Демо Жарық» ЖШС",
+    "waste": "«Демо Тазалық» ЖШС",
+    "water": "«Демо Су Құрылыс» ЖШС",
+    "heating": "«Демо Жылу» ЖШС",
+    "greenery": "«Демо Көгал» ЖШС",
+    "transport": "«Демо Жол Сервис» ЖШС",
+    "hazard": "«Демо Қала Құрылыс» ЖШС",
+    "other": "«Демо Қала Құрылыс» ЖШС",
+}
+WEAK_CONTRACTOR = "«Демо Асфальт» ЖШС"
+WARRANTY_DAYS = 3 * 365
+
+WARRANTY_DEMO = [
+    {
+        "category": "road",
+        "contractor": WEAK_CONTRACTOR,
+        "fixed_days_ago": 240,
+        "title": "Тротуар плиталары бұзылған",
+        "summary": "Жаяу жүргінші жолындағы плиталар көтеріліп, сынып қалған.",
+        "before": "walk1.jpg",
+        "point": (44.8556, 65.5021),
+        "returned": {
+            "status": "assigned",
+            "days_ago": 6,
+            "photo": "walk2.jpg",
+            "title": "Жөнделген тротуар қайта бұзылды",
+            "summary": "Былтыр жөнделген тротуар плиталары қайта сынып, шұқырлар пайда болған.",
+            "comment": "Жаңа суретте дәл сол учаскедегі плиталар қайта сынып, жабын бұзылғаны көрінеді",
+        },
+    },
+    {
+        "category": "road",
+        "contractor": WEAK_CONTRACTOR,
+        "fixed_days_ago": 150,
+        "title": "Жол жиегі опырылған",
+        "summary": "Жол жиегіндегі бордюр сынып, бөліктері жолға шығып жатыр.",
+        "before": "kerb1.jpg",
+        "point": (44.8467, 65.5233),
+        "returned": {
+            "status": "new",
+            "days_ago": 2,
+            "photo": "kerb1.jpg",
+            "title": "Жаңа бордюр қайта сынды",
+            "summary": "Жақында ауыстырылған бордюр қайта сынып, бөліктері жолға шашылған.",
+            "comment": "Бордюрдің дәл сол бөлігі қайта сынғаны көрінеді, жөндеу сапасыз болған",
+        },
+    },
+    {
+        "category": "lighting",
+        "contractor": "«Демо Жарық» ЖШС",
+        "fixed_days_ago": 120,
+        "title": "Көше шамдары жанбайды",
+        "summary": "Көшедегі шам кешкі уақытта мүлде жанбайды, көше қараңғы.",
+        "before": "lamp2.jpg",
+        "point": (44.8603, 65.5129),
+        "returned": {
+            "status": "in_progress",
+            "days_ago": 9,
+            "photo": "lamp2.jpg",
+            "title": "Жөнделген шам қайта сөнді",
+            "summary": "Төрт ай бұрын жөнделген көше шамы қайтадан жанбай тұр.",
+            "comment": "Сол бағанадағы шам қайта жанбай тұрғаны көрінеді",
+        },
+    },
+    {
+        "category": "lighting",
+        "contractor": "«Демо Жарық» ЖШС",
+        "fixed_days_ago": 200,
+        "title": "Жарық бағанасы майысқан",
+        "summary": "Жарық бағанасы соққыдан майысып, құлауы мүмкін еді.",
+        "before": "light1.jpg",
+        "point": (44.8418, 65.5052),
+        "returned": None,
+    },
+]
 
 CITIZEN_DEMO = [
     {
@@ -280,7 +359,7 @@ async def seed_photo_demo(organizations: dict[str, Organization]) -> None:
 
         organization = organizations[CATEGORIES["road"]["organization"]]
         now = datetime.now(timezone.utc)
-        created = now - timedelta(days=3, hours=4)
+        created = now - timedelta(days=150, hours=4)
         lat, lng = 44.8512, 65.5162
         summary = "Қазыбек би көшесінде жолдың ортасында терең шұңқыр пайда болды, ішінде су тұр."
         issue = Issue(
@@ -306,6 +385,7 @@ async def seed_photo_demo(organizations: dict[str, Organization]) -> None:
             fix_verified=True,
             fix_comment="Кейінгі суретте шұңқыр жаңа асфальтпен толық жабылғаны көрінеді",
             resolution_note="Шұңқыр асфальтпен жабылды",
+            contractor=WEAK_CONTRACTOR,
             created_at=created,
             updated_at=created,
         )
@@ -336,6 +416,7 @@ async def seed_photo_demo(organizations: dict[str, Organization]) -> None:
         for status, actor, note, hours in events:
             session.add(StatusEvent(issue_id=issue.id, status=status, actor=actor, note=note, created_at=created + timedelta(hours=hours)))
         issue.updated_at = issue.resolved_at = created + timedelta(hours=52.01)
+        issue.warranty_until = issue.resolved_at + timedelta(days=WARRANTY_DAYS)
         await session.commit()
 
 
@@ -464,6 +545,154 @@ async def attach_template_photos() -> None:
         await session.commit()
 
 
+async def seed_warranty_demo(organizations: dict[str, Organization]) -> None:
+    async with SessionLocal() as session:
+        if await session.scalar(select(Report.id).where(Report.reporter_id.like(f"{WARRANTY_DEMO_REPORTER}%")).limit(1)):
+            return
+
+        for issue in await session.scalars(
+            select(Issue).where(Issue.status == "resolved", Issue.contractor.is_(None), Issue.resolved_at.is_not(None))
+        ):
+            issue.contractor = CONTRACTORS.get(issue.category, CONTRACTORS["other"])
+            issue.warranty_until = issue.resolved_at + timedelta(days=WARRANTY_DAYS)
+
+        media_cache: dict[str, Media] = {}
+
+        async def photo(name: str) -> Media:
+            if name not in media_cache:
+                data = (DEMO_MEDIA / name).read_bytes()
+                media_cache[name] = Media(kind="photo", content_type="image/jpeg", size=len(data), data=data)
+                session.add(media_cache[name])
+                await session.flush()
+            return media_cache[name]
+
+        after_patch = await photo("pothole_after.jpg")
+        now = datetime.now(timezone.utc)
+        for index, spec in enumerate(WARRANTY_DEMO):
+            category = spec["category"]
+            organization = organizations[CATEGORIES[category]["organization"]]
+            lat, lng = spec["point"]
+            created = now - timedelta(days=spec["fixed_days_ago"] + 4)
+            fixed_at = now - timedelta(days=spec["fixed_days_ago"])
+            before = await photo(spec["before"])
+            fixed = Issue(
+                status="resolved",
+                category=category,
+                severity="medium",
+                title=spec["title"],
+                summary=spec["summary"],
+                formal_text=formal_letter(organization, spec["summary"], lat, lng),
+                lat=lat,
+                lng=lng,
+                photo_id=before.id,
+                after_photo_id=after_patch.id if category == "road" else None,
+                suggested_organization_id=organization.id,
+                organization_id=organization.id,
+                ai_status="done",
+                ai_confidence=0.9,
+                reports_count=1,
+                confirmations_count=1,
+                fix_verified=True,
+                fix_comment="Кейінгі суретте мәселе жойылғаны көрінеді",
+                resolution_note="Жұмыс аяқталды",
+                contractor=spec["contractor"],
+                created_at=created,
+                updated_at=fixed_at,
+                resolved_at=fixed_at,
+                warranty_until=fixed_at + timedelta(days=WARRANTY_DAYS),
+            )
+            session.add(fixed)
+            await session.flush()
+            session.add(
+                Report(
+                    issue_id=fixed.id,
+                    reporter_id=f"{WARRANTY_DEMO_REPORTER}-{index}-a",
+                    text=spec["summary"],
+                    photo_id=before.id,
+                    lat=lat,
+                    lng=lng,
+                    created_at=created,
+                )
+            )
+            for status, actor, note, moment in [
+                ("new", "citizen", "Шағым қабылданды", created),
+                ("assigned", "moderator", f"{organization.name} мекемесіне жіберілді", created + timedelta(hours=3)),
+                ("in_progress", "organization", "Жұмыс басталды", created + timedelta(days=1)),
+                ("resolved", "organization", f"Жұмыс аяқталды, мердігер — {spec['contractor']}", fixed_at),
+            ]:
+                session.add(StatusEvent(issue_id=fixed.id, status=status, actor=actor, note=note, created_at=moment))
+
+            returned = spec["returned"]
+            if returned is None:
+                continue
+            reported = now - timedelta(days=returned["days_ago"])
+            image = await photo(returned["photo"])
+            status = returned["status"]
+            issue = Issue(
+                status=status,
+                category=category,
+                severity="high",
+                title=returned["title"],
+                summary=returned["summary"],
+                formal_text="",
+                lat=lat + 0.00005,
+                lng=lng + 0.00004,
+                photo_id=image.id,
+                suggested_organization_id=organization.id,
+                organization_id=organization.id if status in ("assigned", "in_progress") else None,
+                ai_status="done",
+                ai_confidence=0.92,
+                reports_count=1,
+                confirmations_count=3,
+                warranty_of_id=fixed.id,
+                warranty_ai_match=True,
+                warranty_ai_comment=returned["comment"],
+                created_at=reported,
+                updated_at=reported,
+            )
+            session.add(issue)
+            await session.flush()
+            issue.formal_text = (
+                f"{organization.name} басшылығына.\n\nҚызылорда қаласында ({lat:.5f}, {lng:.5f}) {fixed_at:%d.%m.%Y} күні "
+                f"«{fixed.title}» мәселесі жөнделген (мердігер — {fixed.contractor}). Сол жерде ақау қайта шықты: "
+                f"{returned['summary']} Жөндеудің кепілдік мерзімі {fixed.warranty_until:%d.%m.%Y} дейін. "
+                "Шарттағы кепілдік міндеттемесі бойынша қайта жөндеуді мердігердің өз есебінен жүргізуді талап етеміз."
+            )
+            session.add(
+                Report(
+                    issue_id=issue.id,
+                    reporter_id=f"{WARRANTY_DEMO_REPORTER}-{index}-b",
+                    text=returned["summary"],
+                    photo_id=image.id,
+                    lat=issue.lat,
+                    lng=issue.lng,
+                    created_at=reported,
+                )
+            )
+            for n in range(3):
+                session.add(Confirmation(issue_id=issue.id, reporter_id=f"{WARRANTY_DEMO_REPORTER}-{index}-c{n}"))
+            events = [
+                ("new", "citizen", "Шағым қабылданды", reported),
+                ("new", "ai", f"ЖИ: {CATEGORIES[category]['name']}, ұсынылған мекеме — {organization.name}", reported + timedelta(seconds=30)),
+                (
+                    "new",
+                    "ai",
+                    f"Кепілдік жағдайы: бұл орын {fixed_at:%d.%m.%Y} жөнделген ({fixed.contractor}), "
+                    f"кепілдік {fixed.warranty_until:%d.%m.%Y} дейін",
+                    reported + timedelta(seconds=31),
+                ),
+            ]
+            if status in ("assigned", "in_progress"):
+                events.append(("assigned", "moderator", f"{organization.name} мекемесіне кепілдік бойынша жіберілді", reported + timedelta(hours=2)))
+            if status == "in_progress":
+                events.append(("in_progress", "organization", "Мердігер кепілдік бойынша жұмысты бастады", reported + timedelta(days=1)))
+            for event_status, actor, note, moment in events:
+                session.add(StatusEvent(issue_id=issue.id, status=event_status, actor=actor, note=note, created_at=moment))
+            issue.updated_at = events[-1][3]
+
+        await session.commit()
+
+
 async def seed(with_demo_issues: bool = True) -> None:
     organizations = await seed_organizations()
     if with_demo_issues:
@@ -471,6 +700,7 @@ async def seed(with_demo_issues: bool = True) -> None:
         await seed_photo_demo(organizations)
         await seed_citizen_demo(organizations)
         await attach_template_photos()
+        await seed_warranty_demo(organizations)
 
 
 async def reset_and_seed() -> None:

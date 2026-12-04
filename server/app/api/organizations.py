@@ -32,8 +32,12 @@ async def resolve(
     session: Session,
     after_photo: Annotated[UploadFile, File()],
     note: Annotated[str, Form(max_length=1000)] = "",
+    contractor: Annotated[str, Form(max_length=200)] = "",
+    warranty_months: Annotated[int | None, Form(ge=0, le=120)] = None,
 ) -> ResolveResult:
-    issue, accepted, verification = await service.resolve(session, issue_id, slug, after_photo, note)
+    issue, accepted, verification = await service.resolve(
+        session, issue_id, slug, after_photo, note, contractor, warranty_months
+    )
     return ResolveResult(
         issue=service.issue_detail(issue),
         accepted=accepted,

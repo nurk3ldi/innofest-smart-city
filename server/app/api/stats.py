@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from app.api.deps import Session
 from app.catalog import CATEGORIES, STATUSES
 from app.models import Issue, Organization
-from app.schemas import CityBriefOut, CountOut, DigestOut, StatsOut
+from app.schemas import CityBriefOut, ContractorOut, CountOut, DigestOut, StatsOut
 from app.services import ai
 from app.services import issues as service
 
@@ -164,3 +164,37 @@ async def city(session: Session) -> CityBriefOut:
         avg_resolution_hours=data.avg_resolution_hours,
         generated_at=cached.generated_at if cached else None,
     )
+
+
+@router.get("/contractors", response_model=list[ContractorOut])
+async def contractors(session: Session) -> list[ContractorOut]:
+    now = datetime.now(timezone.utc)
+    fixed = (
+        await session.execute(
+            select(Issue.contractor, func.count(), func.count().filter(Issue.warranty_until > now))
+            .where(Issue.contractor.is_not(None), Issue.resolved_at.is_not(None))
+            .group_by(Issue.contractor)
+        )
+    ).all()
+    previous = Issue.__table__.alias("previous")
+    returned = dict(
+        (
+            await session.execute(
+                select(previous.c.contractor, func.count())
+                .select_from(Issue.__table__.join(previous, Issue.__table__.c.warranty_of_id == previous.c.id))
+                .where(Issue.__table__.c.status != "rejected", previous.c.contractor.is_not(None))
+                .group_by(previous.c.contractor)
+            )
+        ).all()
+    )
+    rows = [
+        ContractorOut(
+            contractor=name,
+            fixed=count,
+            returned=returned.get(name, 0),
+            return_rate=round(returned.get(name, 0) / count, 3) if count else 0.0,
+            active_warranties=active,
+        )
+        for name, count, active in fixed
+    ]
+    return sorted(rows, key=lambda row: (-row.return_rate, -row.returned, row.contractor))

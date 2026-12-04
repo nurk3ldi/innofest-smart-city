@@ -1,5 +1,5 @@
 import math
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException, UploadFile
 from sqlalchemy import or_, select
@@ -9,7 +9,7 @@ from sqlalchemy.orm import selectinload
 from app.catalog import CATEGORIES, SEVERITIES, SEVERITY_WEIGHT, STATUSES
 from app.config import settings
 from app.models import Confirmation, Issue, Media, Notification, Organization, Report, ReportMedia, StatusEvent
-from app.schemas import EventOut, IssueDetail, IssueOut, MediaOut, OrganizationOut, ReportOut
+from app.schemas import EventOut, IssueDetail, IssueOut, MediaOut, OrganizationOut, ReportOut, WarrantyCaseOut
 from app.services import ai
 from app.services.media import is_video, save_photo, save_video
 
@@ -53,6 +53,9 @@ def issue_out(issue: Issue) -> IssueOut:
         confirmations_count=issue.confirmations_count,
         priority=priority(issue),
         ai_flagged=issue.ai_flagged,
+        warranty_case=issue.warranty_of_id is not None,
+        contractor=issue.contractor,
+        warranty_until=issue.warranty_until,
         created_at=issue.created_at,
         updated_at=issue.updated_at,
         resolved_at=issue.resolved_at,
@@ -83,6 +86,23 @@ def issue_media(issue: Issue) -> list[MediaOut]:
     return items
 
 
+def warranty_out(issue: Issue) -> WarrantyCaseOut | None:
+    previous = issue.warranty_of
+    if previous is None:
+        return None
+    return WarrantyCaseOut(
+        previous_issue_id=previous.id,
+        previous_title=previous.title,
+        fixed_at=previous.resolved_at,
+        contractor=previous.contractor,
+        warranty_until=previous.warranty_until,
+        before_photo_url=media_url(previous.photo_id),
+        after_photo_url=media_url(previous.after_photo_id),
+        ai_confirmed=issue.warranty_ai_match,
+        ai_comment=issue.warranty_ai_comment,
+    )
+
+
 def issue_detail(issue: Issue) -> IssueDetail:
     return IssueDetail(
         **issue_out(issue).model_dump(),
@@ -97,6 +117,7 @@ def issue_detail(issue: Issue) -> IssueDetail:
         fix_verified=issue.fix_verified,
         fix_comment=issue.fix_comment,
         citizen_feedback=issue.citizen_feedback,
+        warranty=warranty_out(issue),
         events=[
             EventOut(
                 status=event.status,
@@ -173,6 +194,39 @@ async def find_duplicate(session: AsyncSession, category: str, lat: float, lng: 
     return best[1] if best else None
 
 
+async def find_warranty_fix(session: AsyncSession, lat: float, lng: float) -> Issue | None:
+    radius = settings.warranty_radius_m
+    d_lat = radius / 111_320
+    d_lng = radius / (111_320 * max(math.cos(math.radians(lat)), 0.01))
+    candidates = await session.scalars(
+        select(Issue).where(
+            Issue.status == "resolved",
+            Issue.warranty_until > datetime.now(timezone.utc),
+            Issue.lat.between(lat - d_lat, lat + d_lat),
+            Issue.lng.between(lng - d_lng, lng + d_lng),
+        )
+    )
+    best: tuple[float, Issue] | None = None
+    for candidate in candidates:
+        distance = distance_m(lat, lng, candidate.lat, candidate.lng)
+        if distance <= radius and (best is None or distance < best[0]):
+            best = (distance, candidate)
+    return best[1] if best else None
+
+
+def kk_date(value: datetime | None) -> str:
+    return value.strftime("%d.%m.%Y") if value else "—"
+
+
+def warranty_letter(previous: Issue, organization: Organization, summary: str, lat: float, lng: float) -> str:
+    return (
+        f"{organization.name} басшылығына.\n\nҚызылорда қаласында ({lat:.5f}, {lng:.5f}) {kk_date(previous.resolved_at)} күні "
+        f"«{previous.title}» мәселесі жөнделген (мердігер — {previous.contractor or 'көрсетілмеген'}). "
+        f"Сол жерде ақау қайта шықты: {summary} Жөндеудің кепілдік мерзімі {kk_date(previous.warranty_until)} дейін. "
+        "Шарттағы кепілдік міндеттемесі бойынша қайта жөндеуді мердігердің өз есебінен жүргізуді талап етеміз."
+    )
+
+
 def add_event(session: AsyncSession, issue: Issue, status: str, actor: str, note: str = "") -> None:
     session.add(StatusEvent(issue_id=issue.id, status=status, actor=actor, note=note))
 
@@ -230,8 +284,32 @@ async def submit(
     first_photo = photos[0] if photos else None
     first_video = videos[0] if videos else None
 
-    analysis = await ai.analyze_issue([item.data for item in photos], text, lat, lng, address, len(videos))
+    previous = await find_warranty_fix(session, lat, lng) if not address and photos else None
+    previous_fix = None
+    if previous is not None:
+        previous_fix = ai.PreviousFix(
+            title=previous.title,
+            contractor=previous.contractor or "көрсетілмеген",
+            fixed_at=kk_date(previous.resolved_at),
+            warranty_until=kk_date(previous.warranty_until),
+            after_photo=await media_bytes(session, previous.after_photo_id),
+        )
+
+    analysis = await ai.analyze_issue(
+        [item.data for item in photos], text, lat, lng, address, len(videos), previous_fix
+    )
     category = analysis.category if analysis else "other"
+
+    warranty_match: bool | None = None
+    if previous is not None:
+        if analysis is None:
+            category = previous.category
+        elif isinstance(analysis, ai.WarrantyAnalysis) and analysis.is_valid_problem and analysis.category == previous.category:
+            warranty_match = analysis.same_defect_returned
+            if not warranty_match:
+                previous = None
+        else:
+            previous = None
 
     duplicate = None
     if not address and (analysis is None or analysis.is_valid_problem):
@@ -261,7 +339,11 @@ async def submit(
 
     suggested_slug = CATEGORIES[category]["organization"]
     suggested = await get_organization(session, suggested_slug)
+    if previous is not None and previous.organization_id:
+        suggested = await session.get(Organization, previous.organization_id) or suggested
     fallback_title = (text.strip()[:60] or "Жаңа шағым")
+    if previous is not None and analysis is None:
+        fallback_title = f"Қайта шыққан ақау: {previous.title}"
 
     issue = Issue(
         status="new",
@@ -269,7 +351,13 @@ async def submit(
         severity=analysis.severity if analysis else "medium",
         title=analysis.title if analysis else fallback_title,
         summary=analysis.summary if analysis else text.strip(),
-        formal_text=analysis.formal_text if analysis else text.strip(),
+        formal_text=(
+            analysis.formal_text
+            if analysis
+            else warranty_letter(previous, suggested, text.strip(), lat, lng)
+            if previous is not None
+            else text.strip()
+        ),
         lat=lat,
         lng=lng,
         address_hint=address,
@@ -280,7 +368,12 @@ async def submit(
         ai_confidence=analysis.confidence if analysis else None,
         ai_flagged=bool(analysis and not analysis.is_valid_problem),
         ai_flag_reason=(analysis.invalid_reason or None) if analysis and not analysis.is_valid_problem else None,
+        warranty_of_id=previous.id if previous is not None else None,
+        warranty_ai_match=warranty_match,
+        warranty_ai_comment=analysis.warranty_comment if isinstance(analysis, ai.WarrantyAnalysis) and previous is not None else None,
     )
+    if previous is not None and analysis is None:
+        issue.severity = previous.severity
     session.add(issue)
     await session.flush()
     report = Report(
@@ -301,6 +394,15 @@ async def submit(
         if issue.ai_flagged:
             note = f"ЖИ: шағым күмәнді — {issue.ai_flag_reason or 'мәселе анықталмады'}"
         add_event(session, issue, "new", "ai", note)
+    if previous is not None:
+        add_event(
+            session,
+            issue,
+            "new",
+            "ai",
+            f"Кепілдік жағдайы: бұл орын {kk_date(previous.resolved_at)} жөнделген "
+            f"({previous.contractor or 'мердігер көрсетілмеген'}), кепілдік {kk_date(previous.warranty_until)} дейін",
+        )
     await session.commit()
     return await get_issue(session, issue.id), False, analysis is not None
 
@@ -392,7 +494,13 @@ async def media_bytes(session: AsyncSession, media_id: str | None) -> bytes | No
 
 
 async def resolve(
-    session: AsyncSession, issue_id: int, organization_slug: str, after_photo: UploadFile, note: str
+    session: AsyncSession,
+    issue_id: int,
+    organization_slug: str,
+    after_photo: UploadFile,
+    note: str,
+    contractor: str = "",
+    warranty_months: int | None = None,
 ) -> tuple[Issue, bool, ai.FixVerification | None]:
     issue = await get_issue(session, issue_id)
     ensure_owner(issue, organization_slug)
@@ -412,6 +520,10 @@ async def resolve(
     issue.after_photo_id = after.id
     issue.resolution_note = note or None
     issue.resolved_at = datetime.now(timezone.utc)
+    previous_contractor = issue.warranty_of.contractor if issue.warranty_of else None
+    issue.contractor = contractor.strip() or previous_contractor or None
+    months = warranty_months if warranty_months is not None else settings.warranty_months_default
+    issue.warranty_until = issue.resolved_at + timedelta(days=round(months * 30.44)) if months > 0 else None
     issue.fix_verified = verification.is_fixed if verification else None
     issue.fix_comment = verification.comment if verification else None
     issue.citizen_feedback = None

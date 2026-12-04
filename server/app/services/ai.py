@@ -26,6 +26,21 @@ class IssueAnalysis(BaseModel):
     confidence: float = Field(description="Талдауға сенімділік 0-ден 1-ге дейін")
 
 
+class WarrantyAnalysis(IssueAnalysis):
+    same_defect_returned: bool = Field(
+        description="Жаңа суреттерде бұрын жөнделген жердегі сол ақау қайта шыққаны көріне ме"
+    )
+    warranty_comment: str = Field(description="Неге солай шештің — 1 сөйлем қазақша")
+
+
+class PreviousFix(BaseModel):
+    title: str
+    contractor: str
+    fixed_at: str
+    warranty_until: str
+    after_photo: bytes | None = None
+
+
 class FixVerification(BaseModel):
     is_fixed: bool
     confidence: float = Field(description="Сенімділік 0-ден 1-ге дейін")
@@ -149,8 +164,20 @@ async def _parse[T: BaseModel](
     return response.parsed_output
 
 
+WARRANTY_NOTE = """
+Қосымша тексеріс (кепілдік): бұл жерде бұрын мәселе жөнделген. Соңғы сурет — сол жөндеуден кейінгі «кейін» суреті.
+Тұрғынның жаңа суреттерінде сол жөнделген жердегі ақау қайта шыққан ба — соны бағала (same_defect_returned).
+Иә болса, ресми өтінішті кепілдік бойынша жаз: орынның бұрын жөнделгенін, мердігердің атауын, жөнделген күнін және кепілдік мерзімін атап, шарттағы кепілдік мерзімі ішінде қайта жөндеуді мердігердің өз есебінен жүргізуді талап ет."""
+
+
 async def analyze_issue(
-    photos: list[bytes], text: str, lat: float, lng: float, address: str = "", videos: int = 0
+    photos: list[bytes],
+    text: str,
+    lat: float,
+    lng: float,
+    address: str = "",
+    videos: int = 0,
+    previous: PreviousFix | None = None,
 ) -> IssueAnalysis | None:
     content: list[dict] = []
     for index, photo in enumerate(photos, start=1):
@@ -169,7 +196,23 @@ async def analyze_issue(
             ),
         }
     )
-    return await _parse(ANALYSIS_SYSTEM, content, IssueAnalysis, 4000, label=f"analyze {len(photos)} photo")
+    if previous is None:
+        return await _parse(ANALYSIS_SYSTEM, content, IssueAnalysis, 4000, label=f"analyze {len(photos)} photo")
+    content.append(
+        {
+            "type": "text",
+            "text": (
+                f"Бұрынғы жөндеу: «{previous.title}», мердігер — {previous.contractor}, "
+                f"жөнделген күні — {previous.fixed_at}, кепілдік — {previous.warranty_until} дейін."
+            ),
+        }
+    )
+    if previous.after_photo:
+        content.append({"type": "text", "text": "Жөндеуден кейінгі сурет:"})
+        content.append(_image_block(ai_image(previous.after_photo)))
+    return await _parse(
+        ANALYSIS_SYSTEM + WARRANTY_NOTE, content, WarrantyAnalysis, 4000, label=f"analyze {len(photos)} photo + warranty"
+    )
 
 
 async def verify_fix(before: bytes | None, after: bytes, title: str) -> FixVerification | None:

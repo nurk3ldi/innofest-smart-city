@@ -24,6 +24,8 @@ Labels for all of them come from `GET /meta`; every issue also carries `status_l
 id, status, status_label, category, category_label, severity, severity_label,
 title, summary, lat, lng, address, photo_url, after_photo_url, organization: Organization|null,
 reports_count, confirmations_count, priority, ai_flagged,
+warranty_case (bool),             // new report at a spot fixed earlier, still under warranty
+contractor, warranty_until,       // set when an organization resolves the issue (null otherwise)
 created_at, updated_at, resolved_at
 ```
 
@@ -32,10 +34,13 @@ created_at, updated_at, resolved_at
 formal_text, video_url, suggested_organization: Organization|null,
 ai_status ("done"|"failed"), ai_confidence, ai_flag_reason,
 rejection_reason, resolution_note, fix_verified (bool|null), fix_comment, citizen_feedback,
+warranty: Warranty|null,
 events: [{status, status_label, actor, note, created_at}],   // timeline, oldest first
 reports: [{id, text, photo_url, video_url, media: [Media], lat, lng, created_at}],
 media: [Media]   // all photos/videos of all merged reports in upload order, no duplicates; media[0] is the cover (may be a video); the "after" photo is not in it
 ```
+
+**Warranty** `{previous_issue_id, previous_title, fixed_at, contractor, warranty_until, before_photo_url, after_photo_url, ai_confirmed (bool|null), ai_comment}` — the earlier fix this issue repeats. On submit the server looks for a `resolved` issue with an active warranty within 40 m; the AI checks in the same analysis call that the same defect returned (`ai_confirmed`). If the AI says it is a different problem, no warranty link is made. If AI is unavailable, the link is kept with `ai_confirmed=null`. A warranty case is a new issue routed to the previous organization; `formal_text` demands a warranty repair at the contractor's cost.
 
 **Media** `{url, kind: "photo"|"video"}`. `photo_url` = first photo (thumbnail for lists), `video_url` = first video. The client chooses the cover by sending it as the first file.
 
@@ -77,7 +82,7 @@ media: [Media]   // all photos/videos of all merged reports in upload order, no 
 
 - `GET /organizations/{slug}/issues` → `[IssueOut]` sorted by priority. Default statuses: `assigned`, `in_progress`, `resolved`.
 - `POST /organizations/{slug}/issues/{id}/start` `{note?}` → `IssueDetail` — `assigned` → `in_progress`.
-- `POST /organizations/{slug}/issues/{id}/resolve` — **multipart**: `after_photo` (required), `note` → `{issue: IssueDetail, accepted: bool, verification: {is_fixed, confidence, comment}|null}`
+- `POST /organizations/{slug}/issues/{id}/resolve` — **multipart**: `after_photo` (required), `note`, `contractor` (optional; a warranty case inherits the previous contractor), `warranty_months` (optional int 0–120, default 36; 0 = no warranty) → `{issue: IssueDetail, accepted: bool, verification: {is_fixed, confidence, comment}|null}`
   The AI compares before/after photos (~5–20 s). If it says the problem is **not** fixed: `accepted=false`, status unchanged, show `verification.comment`. If AI is unavailable: resolved with `verification=null`.
   403 if the issue belongs to another organization.
 
@@ -85,6 +90,7 @@ media: [Media]   // all photos/videos of all merged reports in upload order, no 
 
 - `GET /stats` → `{total, open, resolved, rejected, flagged, avg_resolution_hours, by_status, by_category, by_organization: [{code, name, count}], top_issues: [IssueOut]}`
 - `GET /stats/digest` → `{available, text, top_actions: [str], generated_at}` — AI summary for the akimat.
+- `GET /stats/contractors` → `[{contractor, fixed, returned, return_rate, active_warranties}]` — contractor quality rating, worst `return_rate` first. `returned` = warranty cases opened against that contractor's fixes (not rejected).
 - `GET /stats/city` → `{available, text, open, resolved, avg_resolution_hours, generated_at|null}` — short AI summary for citizens (1–2 sentences). Counts are live; `text` is empty when `available=false` (hide the text, keep the counts).
 - AI cost control (both): one shared server-side result for all visitors, regenerated only when the stats changed **and** the last result is old enough (city: 2 h, digest: 15 min); one AI call at a time; after an AI failure, no retry for 2 min (the last good result is served).
 
