@@ -11,7 +11,7 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
   align-items: start;
   gap: 16px;
   padding: 16px max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom))
@@ -233,6 +233,12 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
+}
+
+@media (max-width: 1099px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 699px) {
