@@ -3,6 +3,7 @@ import LandingPage from './pages/LandingPage'
 import HomePage from './pages/HomePage'
 import MyIssuesPage from './pages/MyIssuesPage'
 import LoginPage from './pages/LoginPage'
+import ModeratorPage from './pages/ModeratorPage'
 import ReportPage from './pages/ReportPage'
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
         <Route path="/my" element={<MyIssuesPage />} />
         <Route path="/my/:id" element={<MyIssuesPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/moderator" element={<ModeratorPage />} />
         <Route path="/map" element={<Navigate to="/home" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

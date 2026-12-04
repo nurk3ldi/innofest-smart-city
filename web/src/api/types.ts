@@ -131,3 +131,13 @@ export interface DemoAccount {
   label: string
   organization: Organization | null
 }
+
+export interface ModerationSummary {
+  new: number
+  flagged: number
+  warranty: number
+  ai_failed: number
+  disputed: number
+  assigned: number
+  in_progress: number
+}

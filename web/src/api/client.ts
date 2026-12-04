@@ -1,4 +1,13 @@
-import type { AppNotification, CityBrief, DemoAccount, Issue, IssueDetail, Me, SubmitResult } from './types'
+import type {
+  AppNotification,
+  CityBrief,
+  DemoAccount,
+  Issue,
+  IssueDetail,
+  Me,
+  ModerationSummary,
+  SubmitResult,
+} from './types'
 
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
@@ -56,6 +65,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ role, organization_slug: organizationSlug ?? null }),
     }),
+  moderationSummary: () => request<ModerationSummary>('/api/v1/moderation/summary'),
   logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
   health: () => request<{ status: string }>('/api/health'),
   listIssues: (includeResolved = false) =>
