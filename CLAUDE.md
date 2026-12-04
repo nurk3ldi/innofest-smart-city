@@ -200,6 +200,7 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 - 2026-12-04 16:00 — server + web — Skeleton: FastAPI `/api/health`, React (Vite + TS) blank white page, dev proxy, prod SPA serving. No DB yet.
 - 2026-12-04 17:30 — server — Server complete: DB models, full API (citizen/moderator/organization/stats/media, see docs/API.md), Claude AI service, duplicate merging, seed, Dockerfile + railway.json. AI not yet tested with a real key.
 - 2026-12-04 18:30 — web — Report page `/report` built per design/report (tokens.css palette «Сигнал», Geologica). Server: optional `address` field for typed location (GPS fallback → city center).
+- 2026-12-04 21:15 — server + web — Home side panel: «Қала бүгін» (AI city brief, `GET /stats/city`, model `claude-haiku-5-5` for this feature only, one shared text regenerated at most every 2 h) and «Жақын маңда» (3 nearest open issues). Seed: resolved pothole demo issue with real before/after photos.
 
 ## 10. Contribution log (for the "About the project" page)
 
