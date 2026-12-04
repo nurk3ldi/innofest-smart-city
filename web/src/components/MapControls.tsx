@@ -15,6 +15,7 @@ export interface MapFilters {
   medium: boolean
   low: boolean
   resolved: boolean
+  warranty: boolean
 }
 
 const OPTIONS: { key: keyof MapFilters; label: string; color: string }[] = [
@@ -23,6 +24,7 @@ const OPTIONS: { key: keyof MapFilters; label: string; color: string }[] = [
   { key: 'medium', label: 'Орташа қауіп', color: '#FF9F43' },
   { key: 'low', label: 'Төмен қауіп', color: '#F5D547' },
   { key: 'resolved', label: 'Шешілген', color: '#3DD68C' },
+  { key: 'warranty', label: 'Кепілдік жағдайы', color: '#FF8A3D' },
 ]
 
 interface MapControlsProps {

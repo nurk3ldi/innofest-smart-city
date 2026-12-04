@@ -26,6 +26,14 @@ const SEVERITY_COLOR = {
 
 const RESOLVED_COLOR = '#3DD68C'
 
+const WARRANTY_COLOR = '#FF8A3D'
+
+function shortDate(value: string | null): string {
+  if (!value) return '—'
+  const date = new Date(value)
+  return `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`
+}
+
 const colorOf = (issue: Issue) => (issue.status === 'resolved' ? RESOLVED_COLOR : SEVERITY_COLOR[issue.severity])
 
 const STATUS_COLOR: Record<string, string> = {
@@ -147,6 +155,7 @@ export default function HomePage() {
     medium: true,
     low: true,
     resolved: false,
+    warranty: true,
   })
   const [map, setMap] = useState<LeafletMap | null>(null)
   const [me, setMe] = useState<[number, number] | null>(null)
@@ -242,6 +251,7 @@ export default function HomePage() {
   const visibleIssues = useMemo(() => {
     const mineIds = new Set(myRequests.map((issue) => issue.id))
     return issues.filter((issue) => {
+      if (issue.warranty_case && !filters.warranty) return false
       if (mineIds.has(issue.id)) return filters.mine && (issue.status !== 'resolved' || filters.resolved)
       if (issue.status === 'resolved') return filters.resolved
       return filters[issue.severity]
@@ -279,11 +289,11 @@ export default function HomePage() {
                   <CircleMarker
                     key={issue.id}
                     center={[issue.lat, issue.lng]}
-                    radius={isSelected ? 10 : 7}
+                    radius={isSelected ? 10 : issue.warranty_case ? 8 : 7}
                     pathOptions={{
-                      color: isSelected ? '#FFFFFF' : colorOf(issue),
-                      weight: isSelected ? 3 : 6,
-                      opacity: isSelected ? 1 : 0.28,
+                      color: isSelected ? '#FFFFFF' : issue.warranty_case ? WARRANTY_COLOR : colorOf(issue),
+                      weight: isSelected ? 3 : issue.warranty_case ? 4 : 6,
+                      opacity: isSelected || issue.warranty_case ? 1 : 0.28,
                       fillColor: colorOf(issue),
                       fillOpacity: 1,
                     }}
@@ -363,6 +373,14 @@ export default function HomePage() {
                   {selected.status_label}
                 </span>
                 <div className={styles.issueBody}>
+                  {selected.warranty_case && (
+                    <span className={styles.warranty}>
+                      Кепілдік жағдайы
+                      {detail?.id === selected.id && detail.warranty
+                        ? ` · ${shortDate(detail.warranty.fixed_at)} жөнделген, ${detail.warranty.contractor ?? 'мердігер көрсетілмеген'}`
+                        : ''}
+                    </span>
+                  )}
                   <h2>{selected.title}</h2>
                   <p>{selected.summary}</p>
                   <div className={styles.footer}>
