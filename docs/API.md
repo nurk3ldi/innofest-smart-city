@@ -52,14 +52,14 @@ media: [Media]   // all photos/videos of all merged reports in upload order, no 
 Citizens are anonymous (`reporter_id`). Moderators and organization staff log in; the session is an HttpOnly cookie `snappo_session` (7 days, same origin, so `fetch` needs no extra options; with a separate `VITE_API_URL` use `credentials: "include"`).
 
 - `GET /auth/demo-accounts` → `[{role, label, organization: Organization|null}]` — buttons for the login page («Демо ретінде кіру»), moderator first. Empty when demo login is off.
-- `POST /auth/demo` `{role: "moderator"|"organization", organization_slug?}` → `Me` + cookie — no password, for judges.
+- `POST /auth/demo` `{role: "moderator"|"organization"|"akimat", organization_slug?}` → `Me` + cookie — no password, for judges.
 - `POST /auth/login` `{email, password}` → `Me` + cookie. 401 «Email немесе құпиясөз қате»; 429 after 5 failures in 5 min.
 - `POST /auth/logout` → 204, clears the cookie.
 - `GET /auth/me` → `Me` or 401 — call on load to know who is signed in.
 
-**Me** `{id, email, full_name, role: "moderator"|"organization"|"admin", organization: Organization|null, is_demo}`
+**Me** `{id, email, full_name, role: "moderator"|"organization"|"akimat"|"admin", organization: Organization|null, is_demo}`
 
-`/moderation/*` → 401 without a session, 403 unless `moderator`/`admin`. `/organizations/{slug}/*` → 401 / 403 unless the user belongs to that organization (`admin` passes). Everything else stays public. On 401 the web app sends the user to the login page.
+`/moderation/*` → 401 without a session, 403 unless `moderator`/`admin`. `/akimat/*` → 403 unless `akimat`/`admin`. `/organizations/{slug}/*` → 401 / 403 unless the user belongs to that organization (`admin` passes). Everything else stays public. On 401 the web app sends the user to the login page.
 
 ## Health
 
@@ -87,7 +87,7 @@ Citizens are anonymous (`reporter_id`). Moderators and organization staff log in
 
 ## Moderator
 
-- `GET /moderation/summary` → `{new, flagged, warranty, ai_failed, disputed, assigned, in_progress}` — tab counters. `flagged`, `warranty`, `ai_failed` count only `new` issues; `disputed` = `assigned` issues a citizen reopened.
+- `GET /moderation/summary` → `{new, flagged, warranty, ai_failed, disputed, assigned, in_progress, remarks}` (`remarks` = open akimat remarks to the moderator) — tab counters. `flagged`, `warranty`, `ai_failed` count only `new` issues; `disputed` = `assigned` issues a citizen reopened.
 - `GET /moderation/issues` → `[IssueOut]` sorted by `priority` desc (warranty cases ×1.5). Default `status=new`, includes AI-flagged ones (`ai_flagged=true`). `status=...` repeatable. Filters: `category`, `warranty=true|false`, `flagged=true|false`, `disputed=true|false`.
 - `POST /moderation/issues/{id}/assign` `{organization_slug, category?, severity?, note?}` → `IssueDetail` — from `new` or `assigned`. Notifies reporters. Clears `ai_flagged`. For a warranty case the default timeline note says it is sent under warranty at the contractor's cost. Prefill the form from `suggested_organization`, `category`, `severity` (AI suggestion).
 - `POST /moderation/issues/{id}/reject` `{reason}` → `IssueDetail` — from `new` or `assigned`. Notifies reporters.
@@ -100,7 +100,7 @@ Citizens are anonymous (`reporter_id`). Moderators and organization staff log in
 
 ## Staff notifications
 
-For the logged-in moderator / organization user (cookie session). Moderators (and admins) get: a new issue (`Жаңа шағым: …`), a warranty case (`Кепілдік жағдайы: …`), a citizen dispute (`Тұрғын жұмысты қабылдамады: …`). An organization user gets: a new task (`Жаңа тапсырма: …` / `Кепілдік бойынша тапсырма: …`) and a citizen dispute on its issue.
+For the logged-in moderator / organization user (cookie session). Moderators (and admins) get: a new issue (`Жаңа шағым: …`), a warranty case (`Кепілдік жағдайы: …`), a citizen dispute (`Тұрғын жұмысты қабылдамады: …`). An organization user gets: a new task (`Жаңа тапсырма: …` / `Кепілдік бойынша тапсырма: …`) and a citizen dispute on its issue. Both get `Әкімдік ескертуі: …` for a remark addressed to them. The akimat gets `Ескертуге жауап: …` when a remark is answered.
 
 - `GET /auth/notifications` → `{unread, items: [{id, issue_id, message, created_at, is_read}]}` — newest 30.
 - `POST /auth/notifications/read` → 204 — marks everything up to now as read for this user.
@@ -144,6 +144,27 @@ ai_text, before_photo_url, after_photo_url, fix_verified, fix_comment, citizen_f
 reports_count, reported_at, resolved_at, warranty_until, warranty_months, note, created_at, signed_at
 ```
 Printable layout (web): header (number, date, period, customer «Қабылдады», contractor «Тапсырды», contract), works table with «Барлығы», ҚҚС, «Жиыны», before/after photos, AI verification, citizen confirmation, warranty, signature lines (customer head_position + head_name / contractor). Labelled «Орындалған жұмыстар актісіне қосымша фото-есеп».
+
+## Akimat
+
+Role `akimat` (demo account «Әкімдік»): read-only over all issues, full statistics, and **remarks** (ескерту) on the work of the moderator or an organization. Remarks are internal: never shown to citizens, not in the issue timeline, do not change the issue status.
+
+**Remark** `{id, issue_id, issue_title, issue_status, issue_status_label, target: "moderator"|"organization", organization: Organization|null, text, status: "open"|"answered"|"closed", response, author_name, created_at, answered_at|null, closed_at|null}`
+
+- `GET /akimat/overview` → `{totals, organizations, moderation, by_category}`
+  - `totals`: `{total, open, resolved, rejected, overdue, disputed, warranty_cases, avg_resolution_hours|null, open_remarks}`
+  - `organizations`: `[{slug, name, color, assigned, in_progress, resolved, overdue, disputed, not_verified, avg_resolution_hours|null, open_remarks}]` — `overdue` = `assigned`/`in_progress` older than 7 days; `not_verified` = resolved with `fix_verified=false`.
+  - `moderation`: `{waiting, waiting_overdue, flagged, assigned_total, rejected, avg_assign_hours|null, open_remarks}` — `waiting` = `new`; `waiting_overdue` = `new` older than 24 h; `avg_assign_hours` = report → first routing.
+  - `by_category`: `[{code, name, count}]` (not rejected), most first.
+- `GET /akimat/summary` → `{overdue, disputed, open_remarks, answered_remarks}` — sidebar counters.
+- `GET /akimat/issues` → `[IssueOut]` newest first, all statuses incl. AI-flagged. Filters: `status` (repeatable), `organization`, `overdue=true` (`new` > 24 h, `assigned`/`in_progress` > 7 days), `disputed=true`.
+- `GET /akimat/remarks` → `[Remark]` newest first. Filters: `status`, `issue_id`.
+- `POST /akimat/issues/{id}/remarks` `{target, text (3–1000)}` → `Remark`. `target="organization"` goes to the issue's current organization (422 if none). Notifies the target.
+- `POST /akimat/remarks/{id}/close` → `Remark` — from `open` or `answered`. 409 if already closed.
+
+Moderator / organization side:
+- `GET /moderation/remarks`, `GET /organizations/{slug}/remarks` → `[Remark]` addressed to them, newest first. Filter `status`.
+- `POST /moderation/remarks/{id}/answer`, `POST /organizations/{slug}/remarks/{id}/answer` `{text (2–1000)}` → `Remark` — `open` → `answered`. 409 if not open. Notifies the akimat.
 
 ## Stats
 
