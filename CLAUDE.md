@@ -210,6 +210,7 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 - 2026-12-05 04:00 — server + web — **Admin** panel (demo «Әкімші», `/admin`): staff accounts (create, role/organization, block, password; demo accounts protected), organizations + category routing (which org the AI suggests), audit log of every change (middleware), demo data reset. Staff map («Карта») for moderator, organization and akimat.
 - 2026-12-05 04:15 — web — Theme switch (warm grey / dark, localStorage) in staff profile and citizen profile menu. PWA: vite-plugin-pwa manifest (start `/home`, shortcuts report/my), icons, service worker (offline shell, OSM tile / media / font cache), install button for citizens; server sends no-cache for index.html, sw.js, manifest.
 - 2026-12-05 04:35 — web — Motion pass (Apple / Emil Kowalski rules, `web/src/styles/motion.css`): ease + duration tokens, scale press feedback on every button, popovers pop from their trigger, iOS drawer curve, staggered page/section entrances, view-transition crossfade for theme switch and citizen nav, reduced-motion fallbacks, no iOS input zoom / tap flash.
+- 2026-12-05 05:10 — web — New landing `/` (Vercel-style in our glass design): hero + app screenshot, live /stats numbers, 3 steps, AI 2 pillars bento, repair audit + contractor rating, role tabs, map, FAQ, CTA, footer; scroll reveals, reduced-motion fallback. Screenshots in `web/public/images/landing/` (our UI, demo data). Old `components/Header` removed.
 
 ## 10. Contribution log (for the "About the project" page)
 
