@@ -31,6 +31,10 @@ class FixVerification(BaseModel):
     comment: str = Field(description="Қысқа түсініктеме қазақша, 1-2 сөйлем")
 
 
+class CityBrief(BaseModel):
+    text: str = Field(description="Тұрғындарға арналған қаладағы жағдай туралы 1-2 қысқа сөйлем қазақша")
+
+
 class Digest(BaseModel):
     text: str = Field(description="Әкімдікке арналған қысқа шолу қазақша, 3-5 сөйлем")
     top_actions: list[str] = Field(description="Басым 3 ұсыныс қазақша")
@@ -63,6 +67,11 @@ VERIFY_SYSTEM = """Сен Қызылорда қаласындағы мәселе
 DIGEST_SYSTEM = """Сен Қызылорда қаласы әкімдігіне арналған талдаушысың.
 Қала тұрғындарының шағымдары бойынша статистика беріледі. Қысқа, нақты шолу жаз және басым 3 іс-әрекетті ұсын.
 Тек берілген деректерге сүйен, сандарды ойдан шығарма. Қазақ тілінде жаз."""
+
+
+CITY_BRIEF_SYSTEM = """Сен Қызылорда қаласы тұрғындарына арналған қалалық қосымшаның көмекшісісің.
+Шағымдар статистикасы беріледі. Қаладағы бүгінгі жағдайды 1-2 қысқа, жылы сөйлеммен айт (барлығы 25 сөзден аспасын): ең жиі мәселе не, не шешілуде.
+Тек берілген деректерге сүйен, сандарды ойдан шығарма. Әкімдікке ұсыныс берме. Қазақ тілінде жаз."""
 
 
 _client: anthropic.AsyncAnthropic | None = None
@@ -151,3 +160,7 @@ async def verify_fix(before: bytes | None, after: bytes, title: str) -> FixVerif
 
 async def write_digest(stats_text: str) -> Digest | None:
     return await _parse(DIGEST_SYSTEM, [{"type": "text", "text": stats_text}], Digest, 3000)
+
+
+async def write_city_brief(stats_text: str) -> CityBrief | None:
+    return await _parse(CITY_BRIEF_SYSTEM, [{"type": "text", "text": stats_text}], CityBrief, 600)

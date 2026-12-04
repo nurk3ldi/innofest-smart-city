@@ -162,3 +162,12 @@ class DigestOut(BaseModel):
     text: str
     top_actions: list[str]
     generated_at: datetime
+
+
+class CityBriefOut(BaseModel):
+    available: bool
+    text: str
+    open: int
+    resolved: int
+    avg_resolution_hours: float | None
+    generated_at: datetime | None

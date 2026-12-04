@@ -1,4 +1,6 @@
+import asyncio
 import time
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 
 from fastapi import APIRouter
@@ -7,14 +9,47 @@ from sqlalchemy import func, select
 from app.api.deps import Session
 from app.catalog import CATEGORIES, STATUSES
 from app.models import Issue, Organization
-from app.schemas import CountOut, DigestOut, StatsOut
+from app.schemas import CityBriefOut, CountOut, DigestOut, StatsOut
 from app.services import ai
 from app.services import issues as service
 
 router = APIRouter(prefix="/stats", tags=["stats"])
 
-DIGEST_TTL_SECONDS = 300
-_digest_cache: dict[str, tuple[float, DigestOut]] = {}
+AI_MIN_INTERVAL_SECONDS = 15 * 60
+AI_RETRY_SECONDS = 120
+
+
+class AiCache[T]:
+    def __init__(self) -> None:
+        self.value: T | None = None
+        self.key: str | None = None
+        self.at = 0.0
+        self.failed_at = -AI_RETRY_SECONDS
+        self.lock = asyncio.Lock()
+
+    def fresh(self, key: str) -> bool:
+        if self.value is None:
+            return False
+        return self.key == key or time.monotonic() - self.at < AI_MIN_INTERVAL_SECONDS
+
+    async def get(self, key: str, produce: Callable[[], Awaitable[T | None]]) -> T | None:
+        if self.fresh(key):
+            return self.value
+        async with self.lock:
+            if self.fresh(key):
+                return self.value
+            if time.monotonic() - self.failed_at < AI_RETRY_SECONDS:
+                return self.value
+            result = await produce()
+            if result is None:
+                self.failed_at = time.monotonic()
+                return self.value
+            self.value, self.key, self.at = result, key, time.monotonic()
+            return result
+
+
+_digest_cache: AiCache[DigestOut] = AiCache()
+_brief_cache: AiCache[CityBriefOut] = AiCache()
 
 
 async def collect_stats(session: Session) -> StatsOut:
@@ -61,31 +96,60 @@ async def stats(session: Session) -> StatsOut:
     return await collect_stats(session)
 
 
-@router.get("/digest", response_model=DigestOut)
-async def digest(session: Session, refresh: bool = False) -> DigestOut:
-    cached = _digest_cache.get("digest")
-    if cached and not refresh and time.monotonic() - cached[0] < DIGEST_TTL_SECONDS:
-        return cached[1]
-
-    data = await collect_stats(session)
-    lines = [
-        f"Барлық шағым: {data.total}, ашық: {data.open}, шешілген: {data.resolved}, қабылданбаған: {data.rejected}",
-        f"Орташа шешілу уақыты (сағат): {data.avg_resolution_hours if data.avg_resolution_hours is not None else 'дерек жоқ'}",
-        "Санаттар бойынша: " + ", ".join(f"{c.name} — {c.count}" for c in data.by_category if c.count),
-        "Мекемелер бойынша: " + ", ".join(f"{o.name} — {o.count}" for o in data.by_organization),
-        "Ең басым ашық мәселелер: "
-        + "; ".join(
-            f"{i.title} ({i.category_label}, қауіп: {i.severity_label}, шағым: {i.reports_count + i.confirmations_count})"
-            for i in data.top_issues
-        ),
-    ]
-    result = await ai.write_digest("\n".join(lines))
-    output = DigestOut(
-        available=result is not None,
-        text=result.text if result else "ЖИ шолуы қазір қолжетімсіз.",
-        top_actions=result.top_actions if result else [],
-        generated_at=datetime.now(timezone.utc),
+def stats_lines(data: StatsOut) -> str:
+    return "\n".join(
+        [
+            f"Барлық шағым: {data.total}, ашық: {data.open}, шешілген: {data.resolved}, қабылданбаған: {data.rejected}",
+            f"Орташа шешілу уақыты (сағат): {data.avg_resolution_hours if data.avg_resolution_hours is not None else 'дерек жоқ'}",
+            "Санаттар бойынша: " + ", ".join(f"{c.name} — {c.count}" for c in data.by_category if c.count),
+            "Мекемелер бойынша: " + ", ".join(f"{o.name} — {o.count}" for o in data.by_organization),
+            "Ең басым ашық мәселелер: "
+            + "; ".join(
+                f"{i.title} ({i.category_label}, қауіп: {i.severity_label}, шағым: {i.reports_count + i.confirmations_count})"
+                for i in data.top_issues
+            ),
+        ]
     )
-    if result is not None:
-        _digest_cache["digest"] = (time.monotonic(), output)
-    return output
+
+
+@router.get("/digest", response_model=DigestOut)
+async def digest(session: Session) -> DigestOut:
+    text = stats_lines(await collect_stats(session))
+
+    async def produce() -> DigestOut | None:
+        result = await ai.write_digest(text)
+        if result is None:
+            return None
+        return DigestOut(available=True, text=result.text, top_actions=result.top_actions, generated_at=datetime.now(timezone.utc))
+
+    cached = await _digest_cache.get(text, produce)
+    return cached or DigestOut(available=False, text="ЖИ шолуы қазір қолжетімсіз.", top_actions=[], generated_at=datetime.now(timezone.utc))
+
+
+@router.get("/city", response_model=CityBriefOut)
+async def city(session: Session) -> CityBriefOut:
+    data = await collect_stats(session)
+    text = stats_lines(data)
+
+    async def produce() -> CityBriefOut | None:
+        result = await ai.write_city_brief(text)
+        if result is None:
+            return None
+        return CityBriefOut(
+            available=True,
+            text=result.text,
+            open=data.open,
+            resolved=data.resolved,
+            avg_resolution_hours=data.avg_resolution_hours,
+            generated_at=datetime.now(timezone.utc),
+        )
+
+    cached = await _brief_cache.get(text, produce)
+    return CityBriefOut(
+        available=cached is not None,
+        text=cached.text if cached else "",
+        open=data.open,
+        resolved=data.resolved,
+        avg_resolution_hours=data.avg_resolution_hours,
+        generated_at=cached.generated_at if cached else None,
+    )

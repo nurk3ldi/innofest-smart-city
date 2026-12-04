@@ -81,7 +81,9 @@ reports: [{id, text, photo_url, video_url, lat, lng, created_at}]
 ## Stats
 
 - `GET /stats` → `{total, open, resolved, rejected, flagged, avg_resolution_hours, by_status, by_category, by_organization: [{code, name, count}], top_issues: [IssueOut]}`
-- `GET /stats/digest?refresh=false` → `{available, text, top_actions: [str], generated_at}` — AI summary for the akimat, cached 5 min.
+- `GET /stats/digest` → `{available, text, top_actions: [str], generated_at}` — AI summary for the akimat.
+- `GET /stats/city` → `{available, text, open, resolved, avg_resolution_hours, generated_at|null}` — short AI summary for citizens (1–2 sentences). Counts are live; `text` is empty when `available=false` (hide the text, keep the counts).
+- AI cost control (both): one shared server-side result for all visitors, regenerated only when the stats changed **and** the last result is ≥15 min old; one AI call at a time; after an AI failure, no retry for 2 min (the last good result is served).
 
 ## Media
 
