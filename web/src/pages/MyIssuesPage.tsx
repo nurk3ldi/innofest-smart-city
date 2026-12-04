@@ -381,7 +381,7 @@ export default function MyIssuesPage() {
         <section className={`${styles.card} ${styles.listCard}`}>
           <h1 className={styles.title}>
             Менің шағымдарым
-            {issues && issues.length > 0 && <span className={styles.total}>{issues.length}</span>}
+            {issues && issues.length > 0 && <span className={styles.total}><span className="num">{issues.length}</span></span>}
           </h1>
 
           {issues === null && !listError && (

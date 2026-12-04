@@ -52,3 +52,10 @@ textarea {
     animation: none !important;
   }
 }
+
+.num {
+  display: block;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-box: trim-both cap alphabetic;
+}

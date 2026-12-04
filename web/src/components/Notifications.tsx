@@ -119,7 +119,7 @@ export default function Notifications({
       >
         <HugeiconsIcon icon={Mail02Icon} size={18} strokeWidth={1.8} />
         {unread > 0 && (
-          <span className={styles.count}>{unread > 9 ? "9+" : unread}</span>
+          <span className={styles.count}><span className="num">{unread > 9 ? "9+" : unread}</span></span>
         )}
       </button>
 

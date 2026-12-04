@@ -137,7 +137,7 @@ function TableFilter({
         onClick={() => setOpen((state) => !state)}
       >
         Сүзгі
-        {active > 0 && <span className={styles.badge}>{active}</span>}
+        {active > 0 && <span className={styles.badge}><span className="num">{active}</span></span>}
         <HugeiconsIcon className={styles.chevron} icon={ArrowDown01Icon} size={18} strokeWidth={2} />
       </button>
       {open && (
