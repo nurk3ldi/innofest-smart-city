@@ -166,3 +166,29 @@ export interface ModerationQuery {
   flagged?: boolean
   disputed?: boolean
 }
+
+export interface CountItem {
+  code: string
+  name: string
+  count: number
+}
+
+export interface CityStats {
+  total: number
+  open: number
+  resolved: number
+  rejected: number
+  flagged: number
+  avg_resolution_hours: number | null
+  by_status: CountItem[]
+  by_category: CountItem[]
+  by_organization: CountItem[]
+}
+
+export interface ContractorStat {
+  contractor: string
+  fixed: number
+  returned: number
+  return_rate: number
+  active_warranties: number
+}

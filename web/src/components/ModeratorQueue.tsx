@@ -674,6 +674,10 @@ export default function ModeratorQueue({
   )
 
   useEffect(() => {
+    if (desktop && paramId === null && visible?.[0]) select(visible[0].id)
+  }, [desktop, paramId, visible, select])
+
+  useEffect(() => {
     api.meta().then(setMeta).catch(() => setMeta(null))
   }, [])
 
@@ -711,6 +715,13 @@ export default function ModeratorQueue({
       active = false
     }
   }, [selectedId, version])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') setVersion((value) => value + 1)
+    }, 20000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     if (!toast) return

@@ -2,6 +2,7 @@ import {
   AiBrain01Icon,
   Alert02Icon,
   Building03Icon,
+  DashboardSquare01Icon,
   InboxIcon,
   MessageQuestionIcon,
   SecurityCheckIcon,
@@ -12,13 +13,14 @@ import { useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { ModerationSummary } from '../api/types'
 import ModeratorQueue from '../components/ModeratorQueue'
+import OverviewView from '../components/OverviewView'
 import ProfileView from '../components/ProfileView'
 import StaffSidebar, { type SidebarItem } from '../components/StaffSidebar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
 import { useStaff } from '../hooks/useStaff'
 import styles from './ModeratorPage.module.css'
 
-type Section = 'new' | 'warranty' | 'flagged' | 'ai_failed' | 'disputed' | 'assigned' | 'in_progress' | 'profile'
+type Section = 'new' | 'warranty' | 'flagged' | 'ai_failed' | 'disputed' | 'assigned' | 'in_progress' | 'overview' | 'profile'
 
 const QUEUE: { key: keyof ModerationSummary; label: string; icon: SidebarItem['icon']; accent?: string }[] = [
   { key: 'new', label: 'Жаңа', icon: InboxIcon },
@@ -35,6 +37,7 @@ const TRACKING: { key: keyof ModerationSummary; label: string; icon: SidebarItem
 
 const LABELS = {
   ...Object.fromEntries([...QUEUE, ...TRACKING].map((item) => [item.key, item.label])),
+  overview: 'Шолу',
   profile: 'Профиль',
 } as Record<Section, string>
 
@@ -50,6 +53,14 @@ export default function ModeratorPage() {
 
   useEffect(() => {
     if (!me) return
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') setTick((value) => value + 1)
+    }, 20000)
+    return () => window.clearInterval(timer)
+  }, [me])
+
+  useEffect(() => {
+    if (!me) return
     api.moderationSummary().then(setSummary).catch(() => setSummary(null))
   }, [me, tick])
 
@@ -58,6 +69,7 @@ export default function ModeratorPage() {
   const groups: SidebarItem[][] = [
     QUEUE.map((item) => ({ ...item, count: summary?.[item.key] })),
     TRACKING.map((item) => ({ ...item, count: undefined })),
+    [{ key: 'overview', label: 'Шолу', icon: DashboardSquare01Icon }],
   ]
 
   return (
@@ -71,12 +83,12 @@ export default function ModeratorPage() {
         onProfile={() => setParams({ q: 'profile' })}
       />
       <main className={styles.main}>
-        {section === 'profile' ? (
+        {section === 'profile' || section === 'overview' ? (
           <>
             <header className={styles.head}>
               <h1 className={styles.title}>{LABELS[section]}</h1>
             </header>
-            <ProfileView me={me} onLogout={logout} />
+            {section === 'profile' ? <ProfileView me={me} onLogout={logout} /> : <OverviewView />}
           </>
         ) : (
           <ModeratorQueue

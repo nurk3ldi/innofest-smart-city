@@ -1,6 +1,8 @@
 import type {
   AppNotification,
   CityBrief,
+  CityStats,
+  ContractorStat,
   DemoAccount,
   Issue,
   IssueDetail,
@@ -93,6 +95,8 @@ export const api = {
   health: () => request<{ status: string }>('/api/health'),
   listIssues: (includeResolved = false) =>
     request<Issue[]>(`/api/v1/issues${includeResolved ? '?include_resolved=true' : ''}`),
+  stats: () => request<CityStats>('/api/v1/stats'),
+  contractors: () => request<ContractorStat[]>('/api/v1/stats/contractors'),
   cityBrief: () => request<CityBrief>('/api/v1/stats/city'),
   getIssue: (id: number) => request<IssueDetail>(`/api/v1/issues/${id}`),
   confirm: (id: number, reporterId: string) =>
