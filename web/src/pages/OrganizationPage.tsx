@@ -4,6 +4,7 @@ import {
   DocumentValidationIcon,
   InboxIcon,
   LicenseDraftIcon,
+  MapsLocation01Icon,
   Wrench01Icon,
 } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
@@ -14,6 +15,7 @@ import ModeratorQueue from '../components/ModeratorQueue'
 import OrganizationAction from '../components/OrganizationAction'
 import ProfileView from '../components/ProfileView'
 import RemarkList from '../components/RemarkList'
+import StaffMap from '../components/StaffMap'
 import ReportsList from '../components/ReportsList'
 import ReportWizard from '../components/ReportWizard'
 import RequisitesForm from '../components/RequisitesForm'
@@ -25,7 +27,7 @@ import { useStaff } from '../hooks/useStaff'
 import styles from './ModeratorPage.module.css'
 
 type WorkSection = 'assigned' | 'in_progress' | 'resolved'
-type Section = WorkSection | 'reports' | 'requisites' | 'remarks' | 'profile' | 'report'
+type Section = WorkSection | 'map' | 'reports' | 'requisites' | 'remarks' | 'profile' | 'report'
 
 const WORK: { key: WorkSection; label: string; icon: SidebarItem['icon']; accent?: string }[] = [
   { key: 'assigned', label: 'Жаңа тапсырмалар', icon: InboxIcon },
@@ -46,6 +48,7 @@ const EMPTY: Record<WorkSection, string> = {
 
 const LABELS = {
   ...Object.fromEntries([...WORK, ...PAPERS].map((item) => [item.key, item.label])),
+  map: 'Карта',
   remarks: 'Әкімдік ескертулері',
   profile: 'Профиль',
   report: 'Есеп жасау',
@@ -87,7 +90,10 @@ export default function OrganizationPage() {
   const count = (status: WorkSection) => issues?.filter((issue) => issue.status === status).length
 
   const groups: SidebarItem[][] = [
-    WORK.map((item) => ({ ...item, count: item.key === 'resolved' ? undefined : count(item.key) })),
+    [
+      ...WORK.map((item) => ({ ...item, count: item.key === 'resolved' ? undefined : count(item.key) })),
+      { key: 'map', label: 'Карта', icon: MapsLocation01Icon },
+    ],
     [
       ...PAPERS.map((item) => ({ ...item })),
       { key: 'remarks', label: 'Әкімдік ескертулері', icon: Comment01Icon, count: remarkCount, accent: '#FF8A3D' },
@@ -158,6 +164,17 @@ export default function OrganizationPage() {
               </div>
             )}
             {section === 'requisites' && slug && <RequisitesForm slug={slug} />}
+            {section === 'map' && slug && (
+              <StaffMap
+                load={() => api.organizationIssues(slug)}
+                statuses={['assigned', 'in_progress', 'resolved']}
+                initial={['assigned', 'in_progress']}
+                showOrganization={false}
+                onOpen={(issue) =>
+                  setParams(issue.status === 'assigned' ? { id: String(issue.id) } : { q: issue.status, id: String(issue.id) })
+                }
+              />
+            )}
             {section === 'remarks' && slug && (
               <RemarkList
                 load={() => api.staffRemarks({ organization: slug })}

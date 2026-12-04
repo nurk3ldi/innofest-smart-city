@@ -5,6 +5,7 @@ import {
   Comment01Icon,
   DashboardSquare01Icon,
   InboxIcon,
+  MapsLocation01Icon,
   MessageQuestionIcon,
 } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
@@ -16,6 +17,7 @@ import AkimatPanel from '../components/AkimatPanel'
 import ModeratorQueue from '../components/ModeratorQueue'
 import ProfileView from '../components/ProfileView'
 import RemarkList from '../components/RemarkList'
+import StaffMap from '../components/StaffMap'
 import StaffHeader, { HeaderEnd } from '../components/StaffHeader'
 import StaffSidebar, { type SidebarItem } from '../components/StaffSidebar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
@@ -23,7 +25,7 @@ import { useStaff } from '../hooks/useStaff'
 import styles from './ModeratorPage.module.css'
 
 type IssueSection = 'all' | 'overdue' | 'disputed' | 'rejected' | 'resolved'
-type Section = 'overview' | IssueSection | 'remarks' | 'profile'
+type Section = 'overview' | 'map' | IssueSection | 'remarks' | 'profile'
 
 const REVIEW: { key: IssueSection; label: string; icon: SidebarItem['icon']; accent?: string }[] = [
   { key: 'all', label: 'Барлық шағымдар', icon: InboxIcon },
@@ -51,6 +53,7 @@ const EMPTY: Record<IssueSection, string> = {
 
 const LABELS = {
   overview: 'Шолу',
+  map: 'Карта',
   ...Object.fromEntries(REVIEW.map((item) => [item.key, item.label])),
   remarks: 'Ескертулер',
   profile: 'Профиль',
@@ -96,7 +99,10 @@ export default function AkimatPage() {
   }
 
   const groups: SidebarItem[][] = [
-    [{ key: 'overview', label: 'Шолу', icon: DashboardSquare01Icon }],
+    [
+      { key: 'overview', label: 'Шолу', icon: DashboardSquare01Icon },
+      { key: 'map', label: 'Карта', icon: MapsLocation01Icon },
+    ],
     REVIEW.map((item) => ({ ...item, count: counts[item.key] })),
     [{ key: 'remarks', label: 'Ескертулер', icon: Comment01Icon, count: counts.remarks, accent: '#C6F135' }],
   ]
@@ -134,6 +140,14 @@ export default function AkimatPage() {
               <AkimatOverview
                 onOpen={(target: AkimatTarget) => setParams({ q: target })}
                 onOpenOrganization={(slug) => setParams({ q: 'all', org: slug })}
+              />
+            )}
+            {section === 'map' && (
+              <StaffMap
+                load={() => api.akimatIssues({})}
+                statuses={['new', 'assigned', 'in_progress', 'resolved', 'rejected']}
+                initial={['new', 'assigned', 'in_progress']}
+                onOpen={(issue) => openIssue(issue.id)}
               />
             )}
             {section === 'remarks' && (
