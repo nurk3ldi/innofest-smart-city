@@ -27,50 +27,90 @@
 </header>
 
 <main class="home">
-  <section class="map-wrap">
-    <div id="map" class="map"></div>
+  <div class="board">
+    <section class="map-wrap">
+      <div id="map" class="map"></div>
 
-    <article class="issue" id="issue" hidden>
-      <button class="close" id="close" type="button" aria-label="Жабу">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-      <div class="issue-photo" id="issuePhoto"></div>
-      <div class="issue-body">
-        <span class="status" id="issueStatus"></span>
-        <h2 id="issueTitle"></h2>
-        <dl class="facts">
-          <div><dt>Қауіптілігі</dt><dd><i class="dot" id="issueDot"></i><span id="issueSeverity"></span></dd></div>
-          <div><dt>Мекеме</dt><dd id="issueOrg"></dd></div>
-          <div><dt>Растады</dt><dd id="issueVotes"></dd></div>
-        </dl>
-        <div class="issue-actions">
-          <button class="btn ghost" id="seen" type="button">Мен де көрдім</button>
-          <button class="btn dark" type="button">Толығырақ</button>
+      <label class="search">
+        <span class="search-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+        <input id="search" type="search" placeholder="Іздеу…" autocomplete="off">
+      </label>
+
+      <div class="counter" aria-live="polite">
+        <b id="count">0</b>
+        <span class="pill lime" id="countLabel">Ашық</span>
+      </div>
+
+      <div class="zoom">
+        <button type="button" id="zoomIn" aria-label="Жақындату"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.5 11h5M11 8.5v5"/></svg></button>
+        <button type="button" id="zoomOut" aria-label="Алыстату"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.5 11h5"/></svg></button>
+        <button type="button" id="locate" aria-label="Менің орным"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 4 10.5l6.5 3 3 6.5z"/></svg></button>
+      </div>
+
+      <article class="issue" id="issue" hidden>
+        <button class="close" id="close" type="button" aria-label="Жабу">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <div class="issue-photo" id="issuePhoto"></div>
+        <div class="issue-body">
+          <div class="pills">
+            <span class="pill" id="issueStatus"></span>
+            <span class="pill" id="issueSeverity"></span>
+          </div>
+          <h2 id="issueTitle"></h2>
+          <div class="stats small">
+            <div><b id="issueVotes"></b><small>Растады</small></div>
+            <div><b id="issueAge"></b><small>Жіберілді</small></div>
+          </div>
+          <p class="org" id="issueOrg"></p>
+          <div class="issue-actions">
+            <button class="btn ghost" id="seen" type="button">Мен де көрдім</button>
+            <button class="btn dark" type="button">Толығырақ</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <aside class="side">
+      <div class="side-head">
+        <h1>Қызылорда</h1>
+        <p>Қала мәселелері</p>
+        <div class="pills center">
+          <span class="pill lime">• Онлайн</span>
+          <span class="pill amber">Бүгін +5</span>
         </div>
       </div>
-    </article>
-  </section>
 
-  <aside class="quick">
-    <a class="action primary" href="../report/index.html">
-      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg></span>
-      <span class="text"><b>Шағым жіберу</b><small>Фото түсіріп жіберу</small></span>
-    </a>
-    <a class="action" href="#">
-      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span>
-      <span class="text"><b>Шағымдарым</b><small>3 шағым</small></span>
-    </a>
-    <a class="action" href="#">
-      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
-      <span class="text"><b>Хабарламалар</b><small>2 жаңа</small></span>
-      <span class="badge">2</span>
-    </a>
-    <button class="action" id="resolvedToggle" type="button" aria-pressed="false">
-      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
-      <span class="text"><b>Шешілгендер</b><small>Картада көрсету</small></span>
-      <span class="switch" aria-hidden="true"></span>
-    </button>
-  </aside>
+      <div class="stats">
+        <div><b id="statOpen">0</b><small>Ашық</small></div>
+        <div><b id="statHigh">0</b><small>Жоғары қауіп</small></div>
+        <div><b id="statDone">0</b><small>Шешілді</small></div>
+      </div>
+
+      <nav class="quick">
+        <a class="action" href="#">
+          <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span>
+          <b>Менің шағымдарым</b>
+          <span class="tag">3</span>
+        </a>
+        <a class="action" href="#">
+          <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
+          <b>Хабарламалар</b>
+          <span class="tag dark">2</span>
+        </a>
+        <button class="action" id="resolvedToggle" type="button" aria-pressed="false">
+          <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+          <b>Шешілгендер</b>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+      </nav>
+
+      <a class="cta" href="../report/index.html">
+        <span class="cta-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+        Шағым жіберу
+      </a>
+    </aside>
+  </div>
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
