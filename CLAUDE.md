@@ -36,8 +36,8 @@
 | Bot (optional) | Python, aiogram 3 |
 
 - Do not add Tailwind or a UI kit (MUI, Ant, etc.) without the user's permission.
-- AI provider: _not decided_. The API key lives only in a backend env variable and is never exposed to clients.
-- Hosting: _not decided_. Watch out for free-tier sleep mode: the demo link must keep working until judging ends.
+- AI: **Claude API** (Anthropic Python SDK `anthropic`), model `claude-opus-5-5`, `output_config.effort="low"` (fast enough for a live demo), structured output via `client.messages.parse(..., output_format=PydanticModel)`, server-side refusal fallbacks (`betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"`). Async client with a ~45 s timeout. Key: `ANTHROPIC_API_KEY`, backend env only, never exposed to clients.
+- Hosting: **Railway**, one service: a Docker image where FastAPI serves both `/api/*` and the built web app (one URL, no CORS issues) + Railway Postgres. Free-tier sleep is not an issue there.
 - UI language: Kazakh. Code, identifiers and commit messages: English.
 
 ## 3. Idea (fixed 2026-12-04)
@@ -128,7 +128,7 @@ project_2/
 - Avoid authentication if possible. If it is needed, add a "Log in as demo" button: judges must be able to get in without registering.
 
 **Env variables** (`.env` is never committed; each area has a `.env.example`)
-- backend: `DATABASE_URL`, `CORS_ORIGINS`, AI key (name set once the provider is chosen)
+- backend: `DATABASE_URL`, `CORS_ORIGINS`, `ANTHROPIC_API_KEY`, `WEB_DIST` (path to built web app, optional)
 - web: `VITE_API_URL`
 - mobile: `EXPO_PUBLIC_API_URL`
 
@@ -181,7 +181,8 @@ React Native mobile and the Telegram bot are built only if the web service is fi
 _Line format: `time — area — what was done / what is in progress`. Append new lines at the end._
 
 - 2026-12-04 15:00 — planning — Stack and rules fixed. Waiting for the idea and the WhatsApp task. No code yet.
-- 2026-12-04 15:20 — planning — Idea fixed (§3). Web first (desktop + PWA). Open: AI provider, hosting, WhatsApp task text.
+- 2026-12-04 15:20 — planning — Idea fixed (§3). Web first (desktop + PWA).
+- 2026-12-04 15:30 — planning — AI = Claude, hosting = Railway (single service). Starting skeleton.
 
 ## 10. Contribution log (for the "About the project" page)
 
