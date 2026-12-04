@@ -21,18 +21,12 @@
 .mapCard {
   position: relative;
   min-height: 0;
-  padding: 10px;
-  border-radius: 28px;
-  background: rgb(255 255 255 / 0.1);
-  border: 1px solid rgb(255 255 255 / 0.1);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
 }
 
 .mapFrame {
   position: relative;
   height: 100%;
-  border-radius: 22px;
+  border-radius: 28px;
   overflow: hidden;
   background: #2a292b;
 }
@@ -260,11 +254,6 @@
     height: calc(100svh - 70px - env(safe-area-inset-top));
     padding: 10px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
       max(10px, env(safe-area-inset-left));
-  }
-
-  .mapCard {
-    padding: 6px;
-    border-radius: 28px;
   }
 
   .stats {
