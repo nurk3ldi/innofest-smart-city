@@ -2,6 +2,7 @@ import { Cancel01Icon, Mail02Icon, Menu01Icon, UserIcon } from '@hugeicons/core-
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router'
+import Logo from './Logo'
 import styles from './TopBar.module.css'
 
 const NAV_ITEMS = [
@@ -30,6 +31,7 @@ export default function TopBar() {
     <>
       <header className={styles.bar}>
         <Link to="/home" className={styles.brand}>
+          <Logo className={styles.logo} />
           Aiqala
         </Link>
 

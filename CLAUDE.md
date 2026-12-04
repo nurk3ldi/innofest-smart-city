@@ -43,7 +43,7 @@
 
 ## 3. Idea (fixed 2026-12-04)
 
-**Name: Aiqala** (fixed 2026-12-04: AI + qala, Kazakh Latin "қала"). Written "Aiqala" in text; logo not chosen yet (variants in `design/logo/`).
+**Name: Aiqala** (fixed 2026-12-04: AI + qala, Kazakh Latin "қала"). Written "Aiqala" in text. **Logo: "Сыр" wave** (one curve of the Syr Darya, `web/src/components/Logo.tsx`, variant 7 in `design/logo/minimal.html`), shown without a tile next to the name.
 
 **Problem.** Residents see city problems (potholes, broken street lights, overflowing garbage, water leaks, open manholes…) but don't know whom to report them to or how to file a complaint with the responsible organization.
 
