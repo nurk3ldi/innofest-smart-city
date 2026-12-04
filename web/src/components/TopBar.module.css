@@ -28,20 +28,17 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 32px;
 }
 
 .link {
-  height: 40px;
-  padding: 0 18px;
   display: inline-flex;
   align-items: center;
-  border-radius: 14px;
   color: #6b686a;
   text-decoration: none;
   font-size: 15px;
   font-weight: 500;
-  transition: color 0.2s, background 0.2s;
+  transition: color 0.2s;
 }
 
 .link:hover {
@@ -50,7 +47,7 @@
 
 .active {
   color: #141315;
-  background: #f0efed;
+  font-weight: 600;
 }
 
 .actions {
@@ -185,13 +182,11 @@
 
   .drawerNav {
     display: grid;
-    gap: 6px;
-    margin-right: 8px;
+    gap: 22px;
+    padding-top: 8px;
   }
 
   .drawerNav .link {
-    height: 52px;
-    padding: 0 16px;
-    font-size: 17px;
+    font-size: 18px;
   }
 }
