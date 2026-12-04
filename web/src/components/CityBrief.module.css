@@ -10,7 +10,7 @@
 .info {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   gap: 10px;
   min-width: 0;
   padding: 8px 4px 6px 10px;

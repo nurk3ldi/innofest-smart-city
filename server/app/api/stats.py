@@ -96,6 +96,17 @@ async def stats(session: Session) -> StatsOut:
     return await collect_stats(session)
 
 
+BRIEF_MAX_CHARS = 100
+
+
+def shorten(text: str) -> str:
+    text = " ".join(text.split())
+    if len(text) <= BRIEF_MAX_CHARS:
+        return text
+    cut = text[:BRIEF_MAX_CHARS].rsplit(" ", 1)[0].rstrip(" ,;:—-")
+    return f"{cut}…"
+
+
 def stats_lines(data: StatsOut) -> str:
     return "\n".join(
         [
@@ -137,7 +148,7 @@ async def city(session: Session) -> CityBriefOut:
             return None
         return CityBriefOut(
             available=True,
-            text=result.text,
+            text=shorten(result.text),
             open=data.open,
             resolved=data.resolved,
             avg_resolution_hours=data.avg_resolution_hours,
