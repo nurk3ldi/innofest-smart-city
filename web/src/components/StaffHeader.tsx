@@ -129,7 +129,7 @@ function Account({ me, onProfile, onLogout }: { me: Me; onProfile: () => void; o
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        {name.trim().charAt(0).toUpperCase()}
+        {me.avatar_url ? <img src={me.avatar_url} alt="" /> : name.trim().charAt(0).toUpperCase()}
       </button>
       {open && (
         <div className={`${styles.panel} ${styles.menu}`} role="menu">

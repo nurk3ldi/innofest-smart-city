@@ -44,7 +44,7 @@ const LABELS = {
 
 export default function ModeratorPage() {
   useDarkRoot()
-  const { me, logout } = useStaff('moderator')
+  const { me, setMe, logout } = useStaff('moderator')
   const [params, setParams] = useSearchParams()
   const [summary, setSummary] = useState<ModerationSummary | null>(null)
   const raw = params.get('q') as Section | null
@@ -95,7 +95,7 @@ export default function ModeratorPage() {
         {section === 'profile' || section === 'overview' ? (
           <>
             <StaffHeader title={LABELS[section]} end={end} />
-            {section === 'profile' ? <ProfileView me={me} onLogout={logout} /> : <OverviewView />}
+            {section === 'profile' ? <ProfileView me={me} onLogout={logout} onUpdated={setMe} /> : <OverviewView />}
           </>
         ) : (
           <ModeratorQueue

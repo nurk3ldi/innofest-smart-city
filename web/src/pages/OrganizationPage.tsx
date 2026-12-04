@@ -45,7 +45,7 @@ const LABELS = {
 
 export default function OrganizationPage() {
   useDarkRoot()
-  const { me, logout } = useStaff('organization')
+  const { me, setMe, logout } = useStaff('organization')
   const [params, setParams] = useSearchParams()
   const [issues, setIssues] = useState<Issue[] | null>(null)
   const [tick, setTick] = useState(0)
@@ -114,7 +114,7 @@ export default function OrganizationPage() {
         ) : (
           <>
             <StaffHeader title={LABELS[section]} end={end} />
-            {section === 'profile' && <ProfileView me={me} onLogout={logout} />}
+            {section === 'profile' && <ProfileView me={me} onLogout={logout} onUpdated={setMe} />}
           </>
         )}
       </main>

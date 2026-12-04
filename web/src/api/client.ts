@@ -111,6 +111,12 @@ export const api = {
     return request<ResolveResult>(`/api/v1/organizations/${slug}/issues/${id}/resolve`, { method: 'POST', body: form })
   },
   organizationIssues: (slug: string) => request<Issue[]>(`/api/v1/organizations/${slug}/issues`),
+  uploadAvatar: (photo: Blob) => {
+    const form = new FormData()
+    form.append('photo', photo, 'avatar.jpg')
+    return request<Me>('/api/v1/auth/avatar', { method: 'PUT', body: form })
+  },
+  removeAvatar: () => request<Me>('/api/v1/auth/avatar', { method: 'DELETE' }),
   staffNotifications: () => request<StaffNotifications>('/api/v1/auth/notifications'),
   readStaffNotifications: () => request<void>('/api/v1/auth/notifications/read', { method: 'POST' }),
   moderationSummary: () => request<ModerationSummary>('/api/v1/moderation/summary'),

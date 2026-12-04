@@ -124,6 +124,7 @@ export interface Me {
   role: StaffRole
   organization: Organization | null
   is_demo: boolean
+  avatar_url: string | null
 }
 
 export interface DemoAccount {

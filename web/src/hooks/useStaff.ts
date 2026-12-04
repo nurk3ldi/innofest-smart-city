@@ -3,7 +3,11 @@ import { useNavigate } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { Me, StaffRole } from '../api/types'
 
-export function useStaff(role: StaffRole): { me: Me | null; logout: () => Promise<void> } {
+export function useStaff(role: StaffRole): {
+  me: Me | null
+  setMe: (me: Me) => void
+  logout: () => Promise<void>
+} {
   const navigate = useNavigate()
   const [me, setMe] = useState<Me | null>(null)
 
@@ -32,5 +36,5 @@ export function useStaff(role: StaffRole): { me: Me | null; logout: () => Promis
     navigate('/login', { replace: true })
   }
 
-  return { me, logout }
+  return { me, setMe, logout }
 }
