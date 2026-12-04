@@ -136,26 +136,19 @@
 }
 
 .calendar {
-  top: 0;
-  right: calc(100% + 10px);
-  width: 300px;
-  max-width: calc(100vw - 40px);
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: 280px;
   padding: 14px;
-  animation-name: side;
+  animation-name: rise;
 }
 
-@keyframes side {
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateX(4px);
-  }
-}
-
-@media (max-width: 560px) {
-  .calendar {
-    top: calc(100% + 8px);
-    right: 0;
-    animation-name: drop;
+    transform: translateY(4px);
   }
 }
 
