@@ -380,10 +380,8 @@
   }
 
   .mapFrame {
-    height: 320px;
+    height: min(640px, calc(100svh - 150px - env(safe-area-inset-top)));
   }
-
-
 
   .issue {
     top: 12px;
