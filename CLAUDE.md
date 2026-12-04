@@ -13,7 +13,8 @@
 4. Use **open or synthetic** data only. No real people's personal data.
 5. The app has an **"About the project"** page ("Жоба туралы") that separates: what was taken ready-made, what the AI does, and what we built ourselves (§10).
 6. **Stability beats feature count.** Never show an unfinished feature in the demo; hide it.
-7. **Web first.** Build and finish the web service (desktop + PWA) before anything else. React Native mobile and the Telegram bot come only after the web is done.
+7. **Git: commit after every added feature; `git push` only when the user explicitly says so.**
+8. **Web first.** Build and finish the web service (desktop + PWA) before anything else. React Native mobile and the Telegram bot come only after the web is done.
 
 ## 1. Hackathon context
 
