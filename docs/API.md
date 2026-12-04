@@ -92,6 +92,13 @@ Citizens are anonymous (`reporter_id`). Moderators and organization staff log in
 - `POST /moderation/issues/{id}/assign` `{organization_slug, category?, severity?, note?}` → `IssueDetail` — from `new` or `assigned`. Notifies reporters. Clears `ai_flagged`. For a warranty case the default timeline note says it is sent under warranty at the contractor's cost. Prefill the form from `suggested_organization`, `category`, `severity` (AI suggestion).
 - `POST /moderation/issues/{id}/reject` `{reason}` → `IssueDetail` — from `new` or `assigned`. Notifies reporters.
 
+## Staff notifications
+
+For the logged-in moderator / organization user (cookie session). Moderators (and admins) get: a new issue (`Жаңа шағым: …`), a warranty case (`Кепілдік жағдайы: …`), a citizen dispute (`Тұрғын жұмысты қабылдамады: …`). An organization user gets: a new task (`Жаңа тапсырма: …` / `Кепілдік бойынша тапсырма: …`) and a citizen dispute on its issue.
+
+- `GET /auth/notifications` → `{unread, items: [{id, issue_id, message, created_at, is_read}]}` — newest 30.
+- `POST /auth/notifications/read` → 204 — marks everything up to now as read for this user.
+
 ## Organization
 
 `{slug}` is the organization slug (demo: pick one in the role switcher).

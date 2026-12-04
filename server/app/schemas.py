@@ -310,6 +310,19 @@ class MeOut(BaseModel):
     is_demo: bool
 
 
+class StaffNotificationOut(BaseModel):
+    id: int
+    issue_id: int
+    message: str
+    created_at: datetime
+    is_read: bool
+
+
+class StaffNotificationsOut(BaseModel):
+    unread: int
+    items: list[StaffNotificationOut]
+
+
 class DemoAccountOut(BaseModel):
     role: str
     label: str

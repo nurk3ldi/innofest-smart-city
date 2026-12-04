@@ -8,7 +8,19 @@ from sqlalchemy import func, select
 from app.catalog import CATEGORIES, ORGANIZATIONS
 from app.db import SessionLocal, create_tables
 from app.config import settings
-from app.models import Confirmation, Issue, Media, Notification, User, Organization, RepairReport, Report, ReportMedia, StatusEvent
+from app.models import (
+    Confirmation,
+    Issue,
+    Media,
+    Notification,
+    Organization,
+    RepairReport,
+    Report,
+    ReportMedia,
+    StaffNotification,
+    StatusEvent,
+    User,
+)
 from app.services import reports as report_service
 
 CENTER = (44.8528, 65.5089)
@@ -947,6 +959,41 @@ async def seed_users(organizations: dict[str, Organization]) -> None:
         await session.commit()
 
 
+async def seed_staff_notifications() -> None:
+    async with SessionLocal() as session:
+        if await session.scalar(select(StaffNotification.id).limit(1)):
+            return
+        issues = list(await session.scalars(select(Issue).where(Issue.status.in_(("new", "assigned")))))
+        rows = []
+        for issue in issues:
+            if issue.status == "new":
+                message = (
+                    f"Кепілдік жағдайы: «{issue.title}»" if issue.warranty_of_id else f"Жаңа шағым: «{issue.title}»"
+                )
+                rows.append(StaffNotification(audience="moderator", issue_id=issue.id, message=message, created_at=issue.created_at))
+            elif issue.organization_id:
+                if issue.citizen_feedback == "disputed":
+                    message = f"Тұрғын жұмысты қабылдамады: «{issue.title}»"
+                    rows.append(StaffNotification(audience="moderator", issue_id=issue.id, message=message, created_at=issue.updated_at))
+                else:
+                    message = (
+                        f"Кепілдік бойынша тапсырма: «{issue.title}»"
+                        if issue.warranty_of_id
+                        else f"Жаңа тапсырма: «{issue.title}»"
+                    )
+                rows.append(
+                    StaffNotification(
+                        audience="organization",
+                        organization_id=issue.organization_id,
+                        issue_id=issue.id,
+                        message=message,
+                        created_at=issue.updated_at,
+                    )
+                )
+        session.add_all(rows)
+        await session.commit()
+
+
 async def seed_all(with_demo_issues: bool) -> None:
     organizations = await seed_organizations()
     await seed_users(organizations)
@@ -959,6 +1006,7 @@ async def seed_all(with_demo_issues: bool) -> None:
         await seed_reports()
         await seed_citizen_notifications()
         await seed_moderation_demo(organizations)
+        await seed_staff_notifications()
 
 
 async def reset_and_seed() -> None:

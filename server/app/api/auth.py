@@ -1,12 +1,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, HTTPException, Request, Response
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.api.deps import Session
 from app.config import settings
-from app.models import Organization, User
-from app.schemas import DemoAccountOut, DemoLoginIn, LoginIn, MeOut
+from app.models import Organization, StaffNotification, User, utcnow
+from app.schemas import DemoAccountOut, DemoLoginIn, LoginIn, MeOut, StaffNotificationOut, StaffNotificationsOut
 from app.services import auth
 from app.services.issues import organization_out
 
@@ -76,3 +76,44 @@ async def logout(
 @router.get("/me", response_model=MeOut)
 async def me(user: auth.CurrentUser) -> MeOut:
     return me_out(user)
+
+
+def staff_feed(user: User):
+    if user.role == "organization":
+        return (
+            StaffNotification.audience == "organization",
+            StaffNotification.organization_id == user.organization_id,
+        )
+    return (StaffNotification.audience == "moderator",)
+
+
+@router.get("/notifications", response_model=StaffNotificationsOut)
+async def notifications(user: auth.CurrentUser, session: Session) -> StaffNotificationsOut:
+    conditions = staff_feed(user)
+    read_at = user.notifications_read_at
+    rows = await session.scalars(
+        select(StaffNotification).where(*conditions).order_by(StaffNotification.created_at.desc()).limit(30)
+    )
+    unread_query = select(func.count()).select_from(StaffNotification).where(*conditions)
+    if read_at is not None:
+        unread_query = unread_query.where(StaffNotification.created_at > read_at)
+    return StaffNotificationsOut(
+        unread=await session.scalar(unread_query) or 0,
+        items=[
+            StaffNotificationOut(
+                id=row.id,
+                issue_id=row.issue_id,
+                message=row.message,
+                created_at=row.created_at,
+                is_read=read_at is not None and row.created_at <= read_at,
+            )
+            for row in rows
+        ],
+    )
+
+
+@router.post("/notifications/read", status_code=204)
+async def read_notifications(user: auth.CurrentUser, session: Session) -> Response:
+    user.notifications_read_at = utcnow()
+    await session.commit()
+    return Response(status_code=204)

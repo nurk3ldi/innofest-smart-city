@@ -8,7 +8,17 @@ from sqlalchemy.orm import selectinload
 
 from app.catalog import CATEGORIES, SEVERITIES, SEVERITY_WEIGHT, STATUSES
 from app.config import settings
-from app.models import Confirmation, Issue, Media, Notification, Organization, Report, ReportMedia, StatusEvent
+from app.models import (
+    Confirmation,
+    Issue,
+    Media,
+    Notification,
+    Organization,
+    Report,
+    ReportMedia,
+    StaffNotification,
+    StatusEvent,
+)
 from app.schemas import EventOut, IssueDetail, IssueOut, MediaOut, OrganizationOut, ReportOut, WarrantyCaseOut
 from app.services import ai
 from app.services.media import is_video, save_photo, save_video
@@ -243,6 +253,13 @@ async def notify(session: AsyncSession, issue: Issue, message: str) -> None:
         session.add(Notification(reporter_id=reporter_id, issue_id=issue.id, message=message))
 
 
+def notify_staff(session: AsyncSession, issue: Issue, audience: str, message: str) -> None:
+    organization_id = issue.organization_id if audience == "organization" else None
+    if audience == "organization" and organization_id is None:
+        return
+    session.add(StaffNotification(audience=audience, organization_id=organization_id, issue_id=issue.id, message=message))
+
+
 def validate_coordinates(lat: float, lng: float) -> None:
     if not (-90 <= lat <= 90 and -180 <= lng <= 180):
         raise HTTPException(status_code=422, detail="Координаталар қате")
@@ -404,6 +421,12 @@ async def submit(
             f"Кепілдік жағдайы: бұл орын {kk_date(previous.resolved_at)} жөнделген "
             f"({previous.contractor or 'мердігер көрсетілмеген'}), кепілдік {kk_date(previous.warranty_until)} дейін",
         )
+    notify_staff(
+        session,
+        issue,
+        "moderator",
+        f"Кепілдік жағдайы: «{issue.title}»" if previous is not None else f"Жаңа шағым: «{issue.title}»",
+    )
     await session.commit()
     return await get_issue(session, issue.id), False, analysis is not None
 
@@ -459,6 +482,12 @@ async def assign(
         default_note = f"{organization.name} мекемесіне кепілдік бойынша жіберілді: жөндеу {contractor} есебінен"
     add_event(session, issue, "assigned", "moderator", note or default_note)
     await notify(session, issue, f"«{issue.title}» шағымыңыз {organization.name} мекемесіне жіберілді.")
+    notify_staff(
+        session,
+        issue,
+        "organization",
+        f"Кепілдік бойынша тапсырма: «{issue.title}»" if issue.warranty_of is not None else f"Жаңа тапсырма: «{issue.title}»",
+    )
     await session.commit()
     return await get_issue(session, issue_id)
 
@@ -554,6 +583,8 @@ async def feedback(session: AsyncSession, issue_id: int, reporter_id: str, fixed
         issue.status = "assigned"
         issue.resolved_at = None
         add_event(session, issue, "assigned", "citizen", comment or "Тұрғын: мәселе шешілмеген, қайта ашылды")
+        notify_staff(session, issue, "moderator", f"Тұрғын жұмысты қабылдамады: «{issue.title}»")
+        notify_staff(session, issue, "organization", f"Тұрғын жұмысты қабылдамады: «{issue.title}»")
     await session.commit()
     return await get_issue(session, issue_id)
 
