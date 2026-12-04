@@ -1,4 +1,4 @@
-# Ақылды қала — Smart City
+# Snappo — Smart City
 
 INNOFEST Qyzylorda 2026 · AI Software · «Ақылды қала» бағыты.
 

@@ -43,7 +43,7 @@
 
 ## 3. Idea (fixed 2026-12-04)
 
-**Name: Aiqala** (fixed 2026-12-04: AI + qala, Kazakh Latin "қала"). Written "Aiqala" in text. **Logo: "Сыр" wave** (one curve of the Syr Darya, `web/src/components/Logo.tsx`, variant 7 in `design/logo/minimal.html`), shown without a tile next to the name.
+**Name: Snappo** (fixed 2026-12-04, replaces "Aiqala": a mentor noted ~11 similar projects named with AI/qala-style compounds; Snappo = "snap" a photo → it gets fixed. snapo.com is taken by a toy brand, snappo.ai is an unrelated AI mockup tool; snappo.com / snappo.kz looked unregistered on 2026-12-04, not verified with a registrar). Written "Snappo" in text. **Logo: "Сыр" wave** (one curve of the Syr Darya, `web/src/components/Logo.tsx`, variant 7 in `design/logo/minimal.html`), shown without a tile next to the name.
 
 **Problem.** Residents see city problems (potholes, broken street lights, overflowing garbage, water leaks, open manholes…) but don't know whom to report them to or how to file a complaint with the responsible organization.
 
