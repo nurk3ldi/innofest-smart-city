@@ -206,6 +206,7 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 - 2026-12-05 00:37 — bot — Telegram citizen bot (submit: album 1–5 photos + required location + optional text; my issues; status notifications every 60 s), aiogram 3 polling, `bot/Dockerfile` for a separate Railway service (root `bot/`). Needs BOT_TOKEN + production API_URL.
 - 2026-12-05 01:03 — bot — Added: my issues as inline list + issue detail/photos, confirm/dispute a fix, typed address fallback (Telegram Desktop has no location button), bot description + `bot/assets/` avatar and description picture. Tested only against a no-AI local server. Pending, at deploy time: Railway service (root `bot/`, Volume `/data`), production API_URL, one real AI submission test, then stop the local bot.
 - 2026-12-05 01:30 — mobile — Expo SDK 58 + TypeScript skeleton in `mobile/` (citizen app): blank white App, `src/api` client + types (citizen endpoints from docs/API.md, multipart submit with file URIs, 90 s timeout), `src/reporter.ts` (UUID in AsyncStorage), `src/theme.ts` palette, `EXPO_PUBLIC_API_URL`. No screens/navigation yet (Expo Router planned).
+- 2026-12-05 03:40 — server + web — New staff role **akimat** (demo «Әкімдік», `/akimat`): full stats (organizations, moderator, contractors, categories), read-only review of all issues, internal remarks to the moderator or an organization; they answer in «Әкімдік ескертулері», the akimat accepts/closes. Remarks are never shown to citizens.
 
 ## 10. Contribution log (for the "About the project" page)
 
