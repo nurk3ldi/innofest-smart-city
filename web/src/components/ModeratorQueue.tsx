@@ -505,6 +505,11 @@ function ListHead({
 
   const popover = useRef<HTMLDivElement>(null)
 
+  const close = () => {
+    onQuery('')
+    setSearching(false)
+  }
+
   useEffect(() => {
     if (!filtering) return
     const onPointer = (event: PointerEvent) => {
@@ -523,92 +528,92 @@ function ListHead({
 
   return (
     <div className={styles.listHead}>
-      <div className={styles.headRow}>
-        <h1 className={styles.title}>{title}</h1>
-        {total !== undefined && !filtered && !query.trim() && <span className={styles.total}><span className="num">{total}</span></span>}
-        <div className={styles.tools}>
-          <div className={styles.filterAnchor} ref={popover}>
-            <button
-              type="button"
-              className={`${styles.tool} ${filtering || filtered ? styles.toolActive : ''}`}
-              aria-label="Сүзгі"
-              aria-expanded={filtering}
-              onClick={() => setFiltering((value) => !value)}
-            >
-              <HugeiconsIcon icon={FilterHorizontalIcon} size={20} strokeWidth={1.8} />
-              {filtered && <i className={styles.toolDot} />}
-            </button>
-            {filtering && (
-              <div className={styles.filters} role="dialog" aria-label="Сүзгі">
-                <div className={styles.filterGroup}>
-                  <span className={styles.filterLabel}>Қауіптілігі</span>
-                  <div className={styles.filterChips}>
-                    {[{ code: '', name: 'Барлығы' }, ...[...(meta?.severities ?? [])].reverse()].map((item) => (
-                      <button
-                        key={item.code || 'all'}
-                        type="button"
-                        className={`${styles.reason} ${severity === item.code ? styles.reasonActive : ''}`}
-                        onClick={() => onSeverity(item.code)}
-                      >
-                        {item.code && <i className={styles.chipDot} style={{ background: SEVERITY_COLOR[item.code] }} />}
-                        {item.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.filterGroup}>
-                  <span className={styles.filterLabel}>Санаты</span>
-                  <div className={styles.filterChips}>
-                    {[{ code: '', name: 'Барлығы' }, ...(meta?.categories ?? [])].map((item) => (
-                      <button
-                        key={item.code || 'all'}
-                        type="button"
-                        className={`${styles.reason} ${category === item.code ? styles.reasonActive : ''}`}
-                        onClick={() => onCategory(item.code)}
-                      >
-                        {item.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
+      {searching ? (
+        <div className={styles.headRow}>
+          <div className={styles.search}>
+            <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.8} />
+            <input
+              ref={input}
+              type="search"
+              placeholder="Атауы, мәтіні немесе №"
+              aria-label="Іздеу"
+              value={query}
+              onChange={(event) => onQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') close()
+              }}
+            />
           </div>
-          <button
-            type="button"
-            className={`${styles.tool} ${searching ? styles.toolActive : ''}`}
-            aria-label="Іздеу"
-            aria-expanded={searching}
-            onClick={() => {
-              if (searching) onQuery('')
-              setSearching((value) => !value)
-            }}
-          >
-            <HugeiconsIcon icon={searching ? Cancel01Icon : Search01Icon} size={20} strokeWidth={1.8} />
+          <button type="button" className={styles.tool} aria-label="Іздеуді жабу" onClick={close}>
+            <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={1.8} />
           </button>
         </div>
-      </div>
-
-      {searching && (
-        <div className={styles.search}>
-          <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.8} />
-          <input
-            ref={input}
-            type="search"
-            placeholder="Атауы, мәтіні немесе №"
-            aria-label="Іздеу"
-            value={query}
-            onChange={(event) => onQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                onQuery('')
-                setSearching(false)
-              }
-            }}
-          />
+      ) : (
+        <div className={styles.headRow}>
+          <h1 className={styles.title}>{title}</h1>
+          {total !== undefined && !filtered && !query.trim() && <span className={styles.total}><span className="num">{total}</span></span>}
+          <div className={styles.tools}>
+            <div className={styles.filterAnchor} ref={popover}>
+              <button
+                type="button"
+                className={`${styles.tool} ${filtering || filtered ? styles.toolActive : ''}`}
+                aria-label="Сүзгі"
+                aria-expanded={filtering}
+                onClick={() => setFiltering((value) => !value)}
+              >
+                <HugeiconsIcon icon={FilterHorizontalIcon} size={20} strokeWidth={1.8} />
+                {filtered && <i className={styles.toolDot} />}
+              </button>
+              {filtering && (
+                <div className={styles.filters} role="dialog" aria-label="Сүзгі">
+                  <div className={styles.filterGroup}>
+                    <span className={styles.filterLabel}>Қауіптілігі</span>
+                    <div className={styles.filterChips}>
+                      {[{ code: '', name: 'Барлығы' }, ...[...(meta?.severities ?? [])].reverse()].map((item) => (
+                        <button
+                          key={item.code || 'all'}
+                          type="button"
+                          className={`${styles.reason} ${severity === item.code ? styles.reasonActive : ''}`}
+                          onClick={() => onSeverity(item.code)}
+                        >
+                          {item.code && <i className={styles.chipDot} style={{ background: SEVERITY_COLOR[item.code] }} />}
+                          {item.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className={styles.filterGroup}>
+                    <span className={styles.filterLabel}>Санаты</span>
+                    <div className={styles.filterChips}>
+                      {[{ code: '', name: 'Барлығы' }, ...(meta?.categories ?? [])].map((item) => (
+                        <button
+                          key={item.code || 'all'}
+                          type="button"
+                          className={`${styles.reason} ${category === item.code ? styles.reasonActive : ''}`}
+                          onClick={() => onCategory(item.code)}
+                        >
+                          {item.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              className={styles.tool}
+              aria-label="Іздеу"
+              onClick={() => {
+                setFiltering(false)
+                setSearching(true)
+              }}
+            >
+              <HugeiconsIcon icon={Search01Icon} size={20} strokeWidth={1.8} />
+            </button>
+          </div>
         </div>
       )}
-
     </div>
   )
 }
