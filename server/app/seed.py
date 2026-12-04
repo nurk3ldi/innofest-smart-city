@@ -7,7 +7,8 @@ from sqlalchemy import func, select
 
 from app.catalog import CATEGORIES, ORGANIZATIONS
 from app.db import SessionLocal, create_tables
-from app.models import Confirmation, Issue, Media, Notification, Organization, RepairReport, Report, ReportMedia, StatusEvent
+from app.config import settings
+from app.models import Confirmation, Issue, Media, Notification, User, Organization, RepairReport, Report, ReportMedia, StatusEvent
 from app.services import reports as report_service
 
 CENTER = (44.8528, 65.5089)
@@ -928,8 +929,27 @@ async def seed(with_demo_issues: bool = True) -> None:
             await lock.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": SEED_LOCK})
 
 
+async def seed_users(organizations: dict[str, Organization]) -> None:
+    from app.services.auth import hash_password, verify_password
+
+    accounts = [("moderator@snappo.test", "Демо бақылаушы", "moderator", None)] + [
+        (f"{slug}@snappo.test", f"{org.name} (демо)", "organization", org.id) for slug, org in organizations.items()
+    ]
+    async with SessionLocal() as session:
+        existing = {user.email: user for user in await session.scalars(select(User))}
+        for email, name, role, organization_id in accounts:
+            user = existing.get(email)
+            if user is None:
+                user = User(email=email, full_name=name, role=role, organization_id=organization_id, is_demo=True)
+                session.add(user)
+            if settings.demo_password and not (user.password_hash and verify_password(settings.demo_password, user.password_hash)):
+                user.password_hash = hash_password(settings.demo_password)
+        await session.commit()
+
+
 async def seed_all(with_demo_issues: bool) -> None:
     organizations = await seed_organizations()
+    await seed_users(organizations)
     if with_demo_issues:
         await seed_demo_issues(organizations)
         await seed_photo_demo(organizations)

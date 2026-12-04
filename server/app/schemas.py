@@ -289,3 +289,28 @@ class ModerationSummaryOut(BaseModel):
     disputed: int
     assigned: int
     in_progress: int
+
+
+class LoginIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class DemoLoginIn(BaseModel):
+    role: str = Field(pattern=r"^(moderator|organization)$")
+    organization_slug: str | None = None
+
+
+class MeOut(BaseModel):
+    id: int
+    email: str
+    full_name: str
+    role: str
+    organization: OrganizationOut | None
+    is_demo: bool
+
+
+class DemoAccountOut(BaseModel):
+    role: str
+    label: str
+    organization: OrganizationOut | None

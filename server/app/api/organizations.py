@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 
 from app.api.deps import Session
 from app.schemas import (
@@ -16,8 +16,9 @@ from app.schemas import (
 )
 from app.services import issues as service
 from app.services import reports
+from app.services.auth import require_organization
 
-router = APIRouter(prefix="/organizations/{slug}", tags=["organization"])
+router = APIRouter(prefix="/organizations/{slug}", tags=["organization"], dependencies=[Depends(require_organization)])
 
 
 @router.get("/issues", response_model=list[IssueOut])

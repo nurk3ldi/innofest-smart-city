@@ -1,14 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 
 from app.api.deps import Session
 from app.models import Issue
 from app.schemas import AssignIn, IssueDetail, IssueOut, ModerationSummaryOut, RejectIn
 from app.services import issues as service
+from app.services.auth import require_moderator
 
-router = APIRouter(prefix="/moderation", tags=["moderator"])
+router = APIRouter(prefix="/moderation", tags=["moderator"], dependencies=[Depends(require_moderator)])
 
 
 @router.get("/issues", response_model=list[IssueOut])

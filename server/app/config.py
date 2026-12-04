@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     duplicate_radius_m: float = 60.0
     warranty_radius_m: float = 40.0
     warranty_months_default: int = 36
+    session_days: int = 7
+    demo_password: str = ""
+    demo_login: bool = True
 
     @field_validator("database_url")
     @classmethod

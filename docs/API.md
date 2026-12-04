@@ -47,6 +47,20 @@ media: [Media]   // all photos/videos of all merged reports in upload order, no 
 
 `*_url` fields are relative paths (`/api/v1/media/{id}`), usable directly in `<img src>`.
 
+## Auth (staff only)
+
+Citizens are anonymous (`reporter_id`). Moderators and organization staff log in; the session is an HttpOnly cookie `snappo_session` (7 days, same origin, so `fetch` needs no extra options; with a separate `VITE_API_URL` use `credentials: "include"`).
+
+- `GET /auth/demo-accounts` → `[{role, label, organization: Organization|null}]` — buttons for the login page («Демо ретінде кіру»), moderator first. Empty when demo login is off.
+- `POST /auth/demo` `{role: "moderator"|"organization", organization_slug?}` → `Me` + cookie — no password, for judges.
+- `POST /auth/login` `{email, password}` → `Me` + cookie. 401 «Email немесе құпиясөз қате»; 429 after 5 failures in 5 min.
+- `POST /auth/logout` → 204, clears the cookie.
+- `GET /auth/me` → `Me` or 401 — call on load to know who is signed in.
+
+**Me** `{id, email, full_name, role: "moderator"|"organization"|"admin", organization: Organization|null, is_demo}`
+
+`/moderation/*` → 401 without a session, 403 unless `moderator`/`admin`. `/organizations/{slug}/*` → 401 / 403 unless the user belongs to that organization (`admin` passes). Everything else stays public. On 401 the web app sends the user to the login page.
+
 ## Health
 
 `GET /api/health` → `{"status": "ok"}` (no `/v1`)
