@@ -43,7 +43,7 @@
 
 ## 3. Idea (fixed 2026-12-04)
 
-Working name: _TBD_.
+**Name: Aiqala** (fixed 2026-12-04: AI + qala, Kazakh Latin "қала"). Written "Aiqala" in text; logo not chosen yet (variants in `design/logo/`).
 
 **Problem.** Residents see city problems (potholes, broken street lights, overflowing garbage, water leaks, open manholes…) but don't know whom to report them to or how to file a complaint with the responsible organization.
 

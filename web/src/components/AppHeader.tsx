@@ -41,7 +41,7 @@ export default function AppHeader() {
     <>
       <header className={styles.header}>
         <Link to="/home" className={styles.brand}>
-          Ақылды қала
+          Aiqala
         </Link>
 
         <nav className={styles.nav} aria-label="Негізгі мәзір">

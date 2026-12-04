@@ -30,7 +30,7 @@ export default function TopBar() {
     <>
       <header className={styles.bar}>
         <Link to="/home" className={styles.brand}>
-          Ақылды қала
+          Aiqala
         </Link>
 
         <nav className={styles.nav} aria-label="Негізгі мәзір">
