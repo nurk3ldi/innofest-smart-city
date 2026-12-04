@@ -13,6 +13,7 @@ import MediaViewer, { type MediaItem } from '../components/MediaViewer'
 import NearbyIssues from '../components/NearbyIssues'
 import MapControls, { type MapFilters } from '../components/MapControls'
 import TopBar from '../components/TopBar'
+import { useDarkRoot } from '../hooks/useDarkRoot'
 import { useReporterId } from '../hooks/useReporterId'
 import { CITY_CENTER } from '../hooks/useGeolocation'
 import styles from './HomePage.module.css'
@@ -152,14 +153,7 @@ export default function HomePage() {
   const [locating, setLocating] = useState(false)
   const [geoError, setGeoError] = useState(false)
 
-  useEffect(() => {
-    const root = document.documentElement
-    const previous = root.style.background
-    root.style.background = '#2e2c2e'
-    return () => {
-      root.style.background = previous
-    }
-  }, [])
+  useDarkRoot()
   const [detail, setDetail] = useState<IssueDetail | null>(null)
   const [viewerIndex, setViewerIndex] = useState<number | null>(null)
 
