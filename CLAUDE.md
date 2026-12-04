@@ -205,6 +205,7 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 - 2026-12-04 21:15 — server + web — Home side panel: «Қала бүгін» (AI city brief, `GET /stats/city`, model `claude-haiku-5-5` for this feature only, one shared text regenerated at most every 2 h) and «Жақын маңда» (3 nearest open issues). Seed: resolved pothole demo issue with real before/after photos.
 - 2026-12-05 00:37 — bot — Telegram citizen bot (submit: album 1–5 photos + required location + optional text; my issues; status notifications every 60 s), aiogram 3 polling, `bot/Dockerfile` for a separate Railway service (root `bot/`). Needs BOT_TOKEN + production API_URL.
 - 2026-12-05 01:03 — bot — Added: my issues as inline list + issue detail/photos, confirm/dispute a fix, typed address fallback (Telegram Desktop has no location button), bot description + `bot/assets/` avatar and description picture. Tested only against a no-AI local server. Pending, at deploy time: Railway service (root `bot/`, Volume `/data`), production API_URL, one real AI submission test, then stop the local bot.
+- 2026-12-05 01:30 — mobile — Expo SDK 58 + TypeScript skeleton in `mobile/` (citizen app): blank white App, `src/api` client + types (citizen endpoints from docs/API.md, multipart submit with file URIs, 90 s timeout), `src/reporter.ts` (UUID in AsyncStorage), `src/theme.ts` palette, `EXPO_PUBLIC_API_URL`. No screens/navigation yet (Expo Router planned).
 
 ## 10. Contribution log (for the "About the project" page)
 
@@ -225,3 +226,4 @@ _When you add a ready-made library, model or template, note it here._
 - 2026-12-04 18:20 — design — **Font: Montserrat only** (Google Fonts, weights 400–700) for the whole site, headings and body. Unbounded/Onest dropped: Unbounded lacks Kazakh letters (checked glyph by glyph; comparison in `design/font/`). Any new font must pass the Kazakh check: ӘәҒғҚқҢңӨөҰұҮүҺһІі.
 - **Photos:** login background `web/public/images/login-bg.jpg` — «Night at Esil District, Astana (P1190721).jpg», Wikimedia Commons (Matti Blume, CC BY-SA 4.0), 1600 px copy.
 - **Ready-made (bot):** aiogram 3 (Telegram Bot API framework), httpx, python-dotenv, SQLite.
+- **Ready-made (mobile):** Expo (blank-typescript template, MIT), React Native, AsyncStorage, expo-crypto.

@@ -1,0 +1,134 @@
+export type Severity = 'low' | 'medium' | 'high'
+
+export type Status = 'new' | 'assigned' | 'in_progress' | 'resolved' | 'rejected'
+
+export interface Organization {
+  id: number
+  slug: string
+  name: string
+  description: string
+  color: string
+}
+
+export interface IssueEvent {
+  status: Status
+  status_label: string
+  actor: 'citizen' | 'ai' | 'moderator' | 'organization'
+  note: string
+  created_at: string
+}
+
+export interface MediaFile {
+  url: string
+  kind: 'photo' | 'video'
+}
+
+export interface IssueReport {
+  id: number
+  text: string
+  photo_url: string | null
+  video_url: string | null
+  media: MediaFile[]
+  lat: number
+  lng: number
+  created_at: string
+}
+
+export interface Issue {
+  id: number
+  status: Status
+  status_label: string
+  category: string
+  category_label: string
+  severity: Severity
+  severity_label: string
+  title: string
+  summary: string
+  lat: number
+  lng: number
+  address: string
+  photo_url: string | null
+  after_photo_url: string | null
+  organization: Organization | null
+  reports_count: number
+  confirmations_count: number
+  priority: number
+  ai_flagged: boolean
+  ai_status: 'done' | 'failed' | 'pending'
+  citizen_feedback: 'confirmed' | 'disputed' | null
+  warranty_case: boolean
+  contractor: string | null
+  warranty_until: string | null
+  created_at: string
+  updated_at: string
+  resolved_at: string | null
+}
+
+export interface WarrantyCase {
+  previous_issue_id: number
+  previous_title: string
+  fixed_at: string | null
+  contractor: string | null
+  warranty_until: string | null
+  before_photo_url: string | null
+  after_photo_url: string | null
+  ai_confirmed: boolean | null
+  ai_comment: string | null
+}
+
+export interface IssueDetail extends Issue {
+  formal_text: string
+  video_url: string | null
+  suggested_organization: Organization | null
+  ai_confidence: number | null
+  ai_flag_reason: string | null
+  rejection_reason: string | null
+  resolution_note: string | null
+  fix_verified: boolean | null
+  fix_comment: string | null
+  warranty: WarrantyCase | null
+  events: IssueEvent[]
+  reports: IssueReport[]
+  media: MediaFile[]
+}
+
+export interface SubmitResult {
+  issue: IssueDetail
+  merged: boolean
+  ai_available: boolean
+}
+
+export interface AppNotification {
+  id: number
+  issue_id: number
+  message: string
+  is_read: boolean
+  created_at: string
+}
+
+export interface CityBrief {
+  available: boolean
+  text: string
+  open: number
+  resolved: number
+  avg_resolution_hours: number | null
+  generated_at: string | null
+}
+
+export interface MetaCategory {
+  code: string
+  name: string
+  organization_slug: string
+}
+
+export interface MetaLabel {
+  code: string
+  name: string
+}
+
+export interface Meta {
+  categories: MetaCategory[]
+  severities: MetaLabel[]
+  statuses: MetaLabel[]
+  organizations: Organization[]
+}
