@@ -104,15 +104,30 @@ def _image_block(data: bytes) -> dict:
     }
 
 
+PRICE_PER_MTOK = {
+    "claude-opus-5-5": (4.0, 20.0),
+    "claude-haiku-5-5": (0.10, 0.50),
+}
+
+
+def _log_usage(label: str, model: str, usage: object) -> None:
+    tokens_in = getattr(usage, "input_tokens", 0) or 0
+    tokens_out = getattr(usage, "output_tokens", 0) or 0
+    price_in, price_out = PRICE_PER_MTOK.get(model, (0.0, 0.0))
+    cost = (tokens_in * price_in + tokens_out * price_out) / 1_000_000
+    logger.info("AI %s [%s]: %d in / %d out = $%.4f", label, model, tokens_in, tokens_out, cost)
+
+
 async def _parse[T: BaseModel](
-    system: str, content: list[dict], output: type[T], max_tokens: int, model: str | None = None
+    system: str, content: list[dict], output: type[T], max_tokens: int, model: str | None = None, label: str = "call"
 ) -> T | None:
+    model = model or settings.ai_model
     client = _get_client()
     if client is None:
         return None
     try:
         response = await client.beta.messages.parse(
-            model=model or settings.ai_model,
+            model=model,
             max_tokens=max_tokens,
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
@@ -127,6 +142,7 @@ async def _parse[T: BaseModel](
     except anthropic.APIStatusError as error:
         logger.warning("AI API error %s: %s", error.status_code, error.message)
         return None
+    _log_usage(label, getattr(response, "model", model), response.usage)
     if response.stop_reason in ("refusal", "max_tokens"):
         logger.warning("AI stopped: %s", response.stop_reason)
         return None
@@ -153,7 +169,7 @@ async def analyze_issue(
             ),
         }
     )
-    return await _parse(ANALYSIS_SYSTEM, content, IssueAnalysis, 4000)
+    return await _parse(ANALYSIS_SYSTEM, content, IssueAnalysis, 4000, label=f"analyze {len(photos)} photo")
 
 
 async def verify_fix(before: bytes | None, after: bytes, title: str) -> FixVerification | None:
@@ -164,12 +180,12 @@ async def verify_fix(before: bytes | None, after: bytes, title: str) -> FixVerif
     content.append({"type": "text", "text": "«Кейін» суреті:"})
     content.append(_image_block(ai_image(after)))
     content.append({"type": "text", "text": f"Мәселе: {title}"})
-    return await _parse(VERIFY_SYSTEM, content, FixVerification, 2000)
+    return await _parse(VERIFY_SYSTEM, content, FixVerification, 2000, label="verify fix")
 
 
 async def write_digest(stats_text: str) -> Digest | None:
-    return await _parse(DIGEST_SYSTEM, [{"type": "text", "text": stats_text}], Digest, 3000)
+    return await _parse(DIGEST_SYSTEM, [{"type": "text", "text": stats_text}], Digest, 3000, label="digest")
 
 
 async def write_city_brief(stats_text: str) -> CityBrief | None:
-    return await _parse(CITY_BRIEF_SYSTEM, [{"type": "text", "text": stats_text}], CityBrief, 600, settings.ai_brief_model)
+    return await _parse(CITY_BRIEF_SYSTEM, [{"type": "text", "text": stats_text}], CityBrief, 600, settings.ai_brief_model, label="city brief")

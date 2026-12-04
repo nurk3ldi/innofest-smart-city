@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -10,6 +11,9 @@ from fastapi.staticfiles import StaticFiles
 from app.api.v1 import router as v1_router
 from app.config import settings
 from app.db import create_tables
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+logging.getLogger("httpx").setLevel(logging.WARNING)
 from app.seed import seed
 
 
