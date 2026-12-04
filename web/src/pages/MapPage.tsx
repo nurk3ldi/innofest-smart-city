@@ -1,6 +1,6 @@
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useState } from 'react'
-import { CircleMarker, MapContainer, TileLayer } from 'react-leaflet'
+import { AttributionControl, CircleMarker, MapContainer, TileLayer } from 'react-leaflet'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { Issue } from '../api/types'
@@ -50,11 +50,12 @@ export default function MapPage() {
           center={[CITY_CENTER.lat, CITY_CENTER.lng]}
           zoom={13}
           zoomControl={false}
-          attributionControl
+          attributionControl={false}
         >
+          <AttributionControl position="topright" prefix={false} />
           <TileLayer
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            attribution='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OSM</a>'
             maxZoom={19}
           />
           {issues.map((issue) => {
