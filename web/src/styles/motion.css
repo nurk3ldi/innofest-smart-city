@@ -1,0 +1,56 @@
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --dur-pop: 180ms;
+  --dur-enter: 240ms;
+  --dur-sheet: 380ms;
+}
+
+:where(button, a, input, textarea, select, label, [role='button']) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:where(button) {
+  transition: scale var(--dur-press) var(--ease-out);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:where(button:not(:disabled)):active {
+  scale: 0.97;
+  transition-duration: 60ms;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
+
+@media (max-width: 699px) {
+  :where(input:not([type='checkbox'], [type='radio'], [type='color'], [type='range']), textarea, select) {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-iteration-count: 1 !important;
+    animation-duration: 160ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  :where(button:not(:disabled)):active {
+    scale: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 160ms;
+  }
+}

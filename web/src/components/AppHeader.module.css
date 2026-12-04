@@ -32,7 +32,7 @@
   text-decoration: none;
   font-size: 15px;
   font-weight: 500;
-  transition: color 0.2s;
+  transition: color 0.2s, scale var(--dur-press) var(--ease-out);
 }
 
 .navLink:hover,
@@ -55,7 +55,7 @@
   background: none;
   color: var(--ink);
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, scale var(--dur-press) var(--ease-out);
 }
 
 .iconButton:hover {
@@ -128,7 +128,7 @@
     background: rgb(11 11 11 / 0.32);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.25s;
+    transition: opacity 0.25s, scale var(--dur-press) var(--ease-out);
   }
 
   .overlayOpen {
@@ -150,7 +150,7 @@
       calc(24px + env(safe-area-inset-bottom)) 20px;
     background: var(--surface);
     transform: translateX(100%);
-    transition: transform 0.28s ease;
+    transition: transform var(--dur-sheet) var(--ease-drawer), scale var(--dur-press) var(--ease-out);
   }
 
   .drawerOpen {
@@ -172,5 +172,11 @@
   .drawerNav .navLink {
     padding: 12px 0;
     font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    transition-duration: 1ms;
   }
 }

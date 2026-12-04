@@ -83,7 +83,7 @@
   color: #fff;
   font: inherit;
   font-size: 14px;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .field input:hover {

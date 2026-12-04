@@ -6,7 +6,7 @@
     max(20px, env(safe-area-inset-left));
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
-  transition: background 0.3s ease, backdrop-filter 0.3s ease, -webkit-backdrop-filter 0.3s ease;
+  transition: background 0.3s ease, backdrop-filter 0.3s ease, -webkit-backdrop-filter 0.3s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .scrolled {
@@ -59,7 +59,7 @@
   text-decoration: none;
   font-size: 15px;
   font-weight: 500;
-  transition: color 0.2s;
+  transition: color 0.2s, scale var(--dur-press) var(--ease-out);
 }
 
 .link:hover {
@@ -89,6 +89,8 @@
 
 .popover {
   display: grid;
+  transform-origin: top right;
+  animation: pop var(--dur-pop) var(--ease-out);
   position: fixed;
   z-index: 1001;
   width: 300px;
@@ -116,7 +118,7 @@
   background: #f0efed;
   color: #141315;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, scale var(--dur-press) var(--ease-out);
 }
 
 .round:hover {
@@ -191,7 +193,7 @@
     background: rgb(0 0 0 / 0.4);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.25s;
+    transition: opacity 0.25s, scale var(--dur-press) var(--ease-out);
   }
 
   .overlayOpen {
@@ -215,7 +217,7 @@
     border-radius: 28px;
     box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
     transform: translateX(calc(100% + 20px));
-    transition: transform 0.28s ease;
+    transition: transform var(--dur-sheet) var(--ease-drawer), scale var(--dur-press) var(--ease-out);
   }
 
   .drawerOpen {
@@ -251,5 +253,18 @@
 
   .drawerNav .link {
     font-size: 18px;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    transition-duration: 1ms;
   }
 }

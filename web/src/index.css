@@ -1,4 +1,5 @@
 @import './styles/tokens.css';
+@import './styles/motion.css';
 
 *,
 *::before,
@@ -46,12 +47,6 @@ textarea {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
-}
 
 .num {
   display: block;

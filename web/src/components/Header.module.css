@@ -30,7 +30,7 @@
   text-decoration: none;
   font-weight: 600;
   white-space: nowrap;
-  transition: transform 0.1s;
+  transition: transform 0.1s, scale var(--dur-press) var(--ease-out);
 }
 
 .actions {

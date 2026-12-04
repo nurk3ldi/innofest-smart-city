@@ -184,7 +184,7 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.2s ease, opacity 0.2s ease;
+  transition: background 0.2s ease, opacity 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .primary {
@@ -400,7 +400,7 @@
   background: rgb(255 255 255 / 0.12);
   color: #fff;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .tool:hover {
@@ -483,13 +483,13 @@
   background: var(--popup-solid);
   border: 1px solid rgb(255 255 255 / 0.14);
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
-  animation: drop 0.16s ease-out;
+  animation: drop var(--dur-pop) var(--ease-out);
 }
 
 @keyframes drop {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-6px) scale(0.97);
   }
 }
 

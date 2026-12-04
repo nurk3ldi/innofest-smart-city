@@ -65,7 +65,7 @@
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .chip i {

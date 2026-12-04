@@ -250,3 +250,30 @@
     grid-row: 2;
   }
 }
+
+.grid > .tile {
+  animation: enter var(--dur-enter) var(--ease-out) backwards;
+}
+
+.grid > .tile:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.grid > .tile:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.grid > .tile:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.grid > .tile:nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

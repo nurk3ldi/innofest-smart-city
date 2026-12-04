@@ -76,7 +76,7 @@ export default function TopBar() {
 
         <nav className={styles.nav} aria-label="Негізгі мәзір">
           {NAV_ITEMS.map((item) => (
-            <NavLink key={item.to} to={item.to} className={linkClass}>
+            <NavLink key={item.to} to={item.to} viewTransition className={linkClass}>
               {item.label}
             </NavLink>
           ))}
@@ -132,7 +132,7 @@ export default function TopBar() {
         </div>
         <nav className={styles.drawerNav} aria-label="Мәзір">
           {NAV_ITEMS.map((item) => (
-            <NavLink key={item.to} to={item.to} className={linkClass} onClick={() => setMenuOpen(false)}>
+            <NavLink key={item.to} to={item.to} viewTransition className={linkClass} onClick={() => setMenuOpen(false)}>
               {item.label}
             </NavLink>
           ))}

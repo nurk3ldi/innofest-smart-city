@@ -40,7 +40,10 @@ export function useTheme(): [Theme, (theme: Theme) => void] {
     } catch {
       return
     }
-    applyTheme(next)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const doc = document as Document & { startViewTransition?: (update: () => void) => unknown }
+    if (doc.startViewTransition && !reduce) doc.startViewTransition(() => applyTheme(next))
+    else applyTheme(next)
     setTheme(next)
   }
 

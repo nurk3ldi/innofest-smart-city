@@ -24,7 +24,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .tab:hover {
@@ -189,7 +189,7 @@
   line-height: 1.5;
   resize: vertical;
   outline: none;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .textarea::placeholder {
@@ -223,7 +223,7 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.2s ease, opacity 0.2s ease;
+  transition: background 0.2s ease, opacity 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .primary {

@@ -4,7 +4,7 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .tileButton:hover {
@@ -34,7 +34,7 @@
 
 button.orgRow {
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 button.orgRow:hover {

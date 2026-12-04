@@ -162,7 +162,7 @@
   font: inherit;
   font-size: 15px;
   outline: none;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .field input::placeholder,
@@ -235,7 +235,7 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.2s ease, opacity 0.2s ease;
+  transition: background 0.2s ease, opacity 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .primary {

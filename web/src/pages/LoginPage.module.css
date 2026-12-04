@@ -68,7 +68,7 @@
   font: inherit;
   font-size: 15px;
   outline: 0;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .input::placeholder {
@@ -152,7 +152,7 @@
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s ease, background 0.2s ease;
+  transition: opacity 0.2s ease, background 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .primary {

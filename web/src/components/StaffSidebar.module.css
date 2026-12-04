@@ -61,7 +61,7 @@
   background: transparent;
   color: #141315;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .item:hover {
@@ -112,7 +112,7 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease, scale var(--dur-press) var(--ease-out);
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
 }
 

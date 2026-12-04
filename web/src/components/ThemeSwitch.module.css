@@ -32,7 +32,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, scale var(--dur-press) var(--ease-out);
 }
 
 .option:hover {
