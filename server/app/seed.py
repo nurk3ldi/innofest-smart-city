@@ -7,11 +7,115 @@ from sqlalchemy import func, select
 
 from app.catalog import CATEGORIES, ORGANIZATIONS
 from app.db import SessionLocal, create_tables
-from app.models import Confirmation, Issue, Media, Organization, Report, StatusEvent
+from app.models import Confirmation, Issue, Media, Organization, Report, ReportMedia, StatusEvent
 
 CENTER = (44.8528, 65.5089)
 DEMO_MEDIA = Path(__file__).parent / "demo_media"
 PHOTO_DEMO_REPORTER = "demo-photo-pothole"
+DEMO_CITIZEN = "demo-citizen"
+
+CITIZEN_DEMO = [
+    {
+        "photos": ["manhole1.jpg"],
+        "category": "hazard",
+        "severity": "high",
+        "status": "new",
+        "hours_ago": 3,
+        "title": "Жол жиегіндегі люк ашық тұр",
+        "summary": "Көлік тұрағының қасындағы кәріз люгінің қақпағы алынып, жанына қойылған. Түнде адам құлап кетуі мүмкін.",
+        "point": (44.8461, 65.5011),
+        "confirmations": 2,
+    },
+    {
+        "photos": ["garbage2.jpg"],
+        "category": "waste",
+        "severity": "low",
+        "status": "new",
+        "hours_ago": 9,
+        "title": "Аялдамадағы қоқыс жәшігі толып кеткен",
+        "summary": "Аялдамадағы қоқыс жәшігі толып, стақандар мен қорап жерге түсіп жатыр.",
+        "point": (44.8549, 65.5203),
+        "confirmations": 0,
+    },
+    {
+        "photos": ["leak1.jpg", "leak2.jpg"],
+        "category": "water",
+        "severity": "high",
+        "status": "in_progress",
+        "hours_ago": 30,
+        "title": "Жол астынан су ағып жатыр",
+        "summary": "Жолдың шетінен таза су ағып, тротуар мен жолға жайылып жатыр. Құбыр жарылған сияқты.",
+        "point": (44.8395, 65.4936),
+        "confirmations": 5,
+    },
+    {
+        "photos": ["walk1.jpg", "walk2.jpg"],
+        "category": "road",
+        "severity": "medium",
+        "status": "assigned",
+        "hours_ago": 46,
+        "title": "Тротуар плиталары бұзылып жатыр",
+        "summary": "Ағаш тамыры тротуарды көтеріп, плиталар сынып, шұқырлар пайда болған. Жүру қауіпті.",
+        "point": (44.8577, 65.5112),
+        "confirmations": 3,
+    },
+    {
+        "photos": ["tree1.jpg"],
+        "category": "greenery",
+        "severity": "medium",
+        "status": "in_progress",
+        "hours_ago": 54,
+        "title": "Ағаш құлап тротуарды жауып тұр",
+        "summary": "Желден кейін ағаш түбімен құлап, тротуарды бөгеп тұр. Жаяу жүргіншілер көшеге шығып айналып өтеді.",
+        "point": (44.8502, 65.4987),
+        "confirmations": 1,
+    },
+    {
+        "photos": ["main1.jpg"],
+        "category": "water",
+        "severity": "high",
+        "status": "assigned",
+        "hours_ago": 70,
+        "title": "Су құбыры жарылып, көше суға толды",
+        "summary": "Көшенің ортасынан су атқылап, бүкіл жол бойымен ағып жатыр. Көліктер өте алмайды.",
+        "point": (44.8634, 65.5251),
+        "confirmations": 4,
+    },
+    {
+        "photos": ["light1.jpg"],
+        "category": "lighting",
+        "severity": "low",
+        "status": "assigned",
+        "hours_ago": 96,
+        "title": "Көше шамының бағанасы зақымдалған",
+        "summary": "Жарық бағанасы соққыдан майысып, скотчпен оралған. Шам кешке жанбайды.",
+        "point": (44.8478, 65.5146),
+        "confirmations": 0,
+    },
+    {
+        "photos": ["garbage1.jpg"],
+        "category": "waste",
+        "severity": "medium",
+        "status": "in_progress",
+        "hours_ago": 120,
+        "title": "Контейнер маңында қоқыс үйіліп қалған",
+        "summary": "Контейнер толып, айналасына қоқыс шашылып жатыр. Мал келіп қоқыс ақтарады, иіс шығады.",
+        "point": (44.8421, 65.5189),
+        "confirmations": 6,
+    },
+    {
+        "photos": ["dump1.jpg"],
+        "category": "waste",
+        "severity": "low",
+        "status": "rejected",
+        "hours_ago": 150,
+        "title": "Ескі тоңазытқыштар мен жиһаз тасталған",
+        "summary": "Ағаштар арасындағы соқпаққа ескі тоңазытқыш, жиһаз және тұрмыстық техника тасталған.",
+        "point": (44.8702, 65.4890),
+        "confirmations": 0,
+        "rejection": "Бұл жер жеке меншік аумақ. Иесіне хабарланды, қала қызметтері бұл жерді тазалай алмайды.",
+    },
+]
 
 TEMPLATES = {
     "road": [
@@ -229,11 +333,106 @@ async def seed_photo_demo(organizations: dict[str, Organization]) -> None:
         await session.commit()
 
 
+def formal_letter(organization: Organization, summary: str, lat: float, lng: float) -> str:
+    return (
+        f"{organization.name} басшылығына.\n\nҚызылорда қаласында ({lat:.5f}, {lng:.5f}) мына мәселе тіркелді: "
+        f"{summary} Тұрғындардың қауіпсіздігі мен жайлылығы үшін мәселені жақын арада шешуді сұраймыз."
+    )
+
+
+async def seed_citizen_demo(organizations: dict[str, Organization]) -> None:
+    async with SessionLocal() as session:
+        if await session.scalar(select(Report.id).where(Report.reporter_id == DEMO_CITIZEN).limit(1)):
+            return
+
+        now = datetime.now(timezone.utc)
+        for spec in CITIZEN_DEMO:
+            media = []
+            for name in spec["photos"]:
+                data = (DEMO_MEDIA / name).read_bytes()
+                item = Media(kind="photo", content_type="image/jpeg", size=len(data), data=data)
+                session.add(item)
+                media.append(item)
+            await session.flush()
+
+            category = spec["category"]
+            organization = organizations[CATEGORIES[category]["organization"]]
+            created = now - timedelta(hours=spec["hours_ago"])
+            lat, lng = spec["point"]
+            status = spec["status"]
+            routed = status in ("assigned", "in_progress")
+            issue = Issue(
+                status=status,
+                category=category,
+                severity=spec["severity"],
+                title=spec["title"],
+                summary=spec["summary"],
+                formal_text=formal_letter(organization, spec["summary"], lat, lng),
+                lat=lat,
+                lng=lng,
+                photo_id=media[0].id,
+                suggested_organization_id=organization.id,
+                organization_id=organization.id if routed else None,
+                ai_status="done",
+                ai_confidence=0.9,
+                reports_count=1,
+                confirmations_count=spec["confirmations"],
+                rejection_reason=spec.get("rejection"),
+                created_at=created,
+                updated_at=created,
+            )
+            session.add(issue)
+            await session.flush()
+            report = Report(
+                issue_id=issue.id,
+                reporter_id=DEMO_CITIZEN,
+                text=spec["summary"],
+                photo_id=media[0].id,
+                lat=lat,
+                lng=lng,
+                created_at=created,
+            )
+            session.add(report)
+            await session.flush()
+            for position, item in enumerate(media):
+                session.add(ReportMedia(report_id=report.id, media_id=item.id, kind="photo", position=position))
+            for n in range(spec["confirmations"]):
+                session.add(Confirmation(issue_id=issue.id, reporter_id=f"{DEMO_CITIZEN}-c{issue.id}-{n}"))
+
+            span = spec["hours_ago"]
+            events = [
+                ("new", "citizen", "Шағым қабылданды", 0),
+                ("new", "ai", f"ЖИ: {CATEGORIES[category]['name']}, ұсынылған мекеме — {organization.name}", 0.01),
+            ]
+            if status == "rejected":
+                events.append(("rejected", "moderator", spec["rejection"], span * 0.2))
+            if routed:
+                events.append(("assigned", "moderator", f"{organization.name} мекемесіне жіберілді", span * 0.15))
+            if status == "in_progress":
+                events.append(("in_progress", "organization", "Жұмыс басталды", span * 0.6))
+            for event_status, actor, note, hours in events:
+                session.add(
+                    StatusEvent(issue_id=issue.id, status=event_status, actor=actor, note=note, created_at=created + timedelta(hours=hours))
+                )
+            issue.updated_at = created + timedelta(hours=events[-1][3])
+
+        photo_issue = await session.scalar(
+            select(Report.issue_id).where(Report.reporter_id == PHOTO_DEMO_REPORTER).limit(1)
+        )
+        if photo_issue:
+            session.add(Confirmation(issue_id=photo_issue, reporter_id=DEMO_CITIZEN))
+            pothole = await session.get(Issue, photo_issue)
+            if pothole:
+                pothole.confirmations_count += 1
+        await session.commit()
+
+
 async def seed(with_demo_issues: bool = True) -> None:
     organizations = await seed_organizations()
     if with_demo_issues:
         await seed_demo_issues(organizations)
         await seed_photo_demo(organizations)
+        await seed_citizen_demo(organizations)
 
 
 async def reset_and_seed() -> None:
