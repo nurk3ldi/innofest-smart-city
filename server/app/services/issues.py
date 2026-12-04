@@ -1,0 +1,404 @@
+import math
+from datetime import datetime, timezone
+
+from fastapi import HTTPException, UploadFile
+from sqlalchemy import or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from app.catalog import CATEGORIES, SEVERITIES, SEVERITY_WEIGHT, STATUSES
+from app.config import settings
+from app.models import Confirmation, Issue, Media, Notification, Organization, Report, StatusEvent
+from app.schemas import EventOut, IssueDetail, IssueOut, OrganizationOut, ReportOut
+from app.services import ai
+from app.services.media import save_photo, save_video
+
+OPEN_STATUSES = ("new", "assigned", "in_progress")
+EARTH_RADIUS_M = 6_371_000
+
+
+def media_url(media_id: str | None) -> str | None:
+    return f"/api/v1/media/{media_id}" if media_id else None
+
+
+def organization_out(org: Organization | None) -> OrganizationOut | None:
+    if org is None:
+        return None
+    return OrganizationOut(id=org.id, slug=org.slug, name=org.name, description=org.description, color=org.color)
+
+
+def priority(issue: Issue) -> float:
+    votes = issue.reports_count + issue.confirmations_count
+    return round(SEVERITY_WEIGHT.get(issue.severity, 2.0) * (1 + math.log(max(votes, 1))), 2)
+
+
+def issue_out(issue: Issue) -> IssueOut:
+    return IssueOut(
+        id=issue.id,
+        status=issue.status,
+        status_label=STATUSES.get(issue.status, issue.status),
+        category=issue.category,
+        category_label=CATEGORIES.get(issue.category, CATEGORIES["other"])["name"],
+        severity=issue.severity,
+        severity_label=SEVERITIES.get(issue.severity, issue.severity),
+        title=issue.title,
+        summary=issue.summary,
+        lat=issue.lat,
+        lng=issue.lng,
+        photo_url=media_url(issue.photo_id),
+        after_photo_url=media_url(issue.after_photo_id),
+        organization=organization_out(issue.organization),
+        reports_count=issue.reports_count,
+        confirmations_count=issue.confirmations_count,
+        priority=priority(issue),
+        ai_flagged=issue.ai_flagged,
+        created_at=issue.created_at,
+        updated_at=issue.updated_at,
+        resolved_at=issue.resolved_at,
+    )
+
+
+def issue_detail(issue: Issue) -> IssueDetail:
+    return IssueDetail(
+        **issue_out(issue).model_dump(),
+        formal_text=issue.formal_text,
+        video_url=media_url(issue.video_id),
+        suggested_organization=organization_out(issue.suggested_organization),
+        ai_status=issue.ai_status,
+        ai_confidence=issue.ai_confidence,
+        ai_flag_reason=issue.ai_flag_reason,
+        rejection_reason=issue.rejection_reason,
+        resolution_note=issue.resolution_note,
+        fix_verified=issue.fix_verified,
+        fix_comment=issue.fix_comment,
+        citizen_feedback=issue.citizen_feedback,
+        events=[
+            EventOut(
+                status=event.status,
+                status_label=STATUSES.get(event.status, event.status),
+                actor=event.actor,
+                note=event.note,
+                created_at=event.created_at,
+            )
+            for event in issue.events
+        ],
+        reports=[
+            ReportOut(
+                id=report.id,
+                text=report.text,
+                photo_url=media_url(report.photo_id),
+                video_url=media_url(report.video_id),
+                lat=report.lat,
+                lng=report.lng,
+                created_at=report.created_at,
+            )
+            for report in issue.reports
+        ],
+    )
+
+
+async def get_issue(session: AsyncSession, issue_id: int) -> Issue:
+    result = await session.execute(
+        select(Issue)
+        .where(Issue.id == issue_id)
+        .options(selectinload(Issue.reports), selectinload(Issue.events))
+        .execution_options(populate_existing=True)
+    )
+    issue = result.scalar_one_or_none()
+    if issue is None:
+        raise HTTPException(status_code=404, detail="Мәселе табылмады")
+    return issue
+
+
+async def get_organization(session: AsyncSession, slug: str) -> Organization:
+    organization = await session.scalar(select(Organization).where(Organization.slug == slug))
+    if organization is None:
+        raise HTTPException(status_code=404, detail="Мекеме табылмады")
+    return organization
+
+
+def distance_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    d_phi = math.radians(lat2 - lat1)
+    d_lambda = math.radians(lng2 - lng1)
+    a = math.sin(d_phi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(d_lambda / 2) ** 2
+    return 2 * EARTH_RADIUS_M * math.asin(math.sqrt(a))
+
+
+async def find_duplicate(session: AsyncSession, category: str, lat: float, lng: float) -> Issue | None:
+    radius = settings.duplicate_radius_m
+    d_lat = radius / 111_320
+    d_lng = radius / (111_320 * max(math.cos(math.radians(lat)), 0.01))
+    candidates = await session.scalars(
+        select(Issue).where(
+            Issue.category == category,
+            Issue.status.in_(OPEN_STATUSES),
+            Issue.ai_flagged.is_(False),
+            Issue.lat.between(lat - d_lat, lat + d_lat),
+            Issue.lng.between(lng - d_lng, lng + d_lng),
+        )
+    )
+    best: tuple[float, Issue] | None = None
+    for candidate in candidates:
+        distance = distance_m(lat, lng, candidate.lat, candidate.lng)
+        if distance <= radius and (best is None or distance < best[0]):
+            best = (distance, candidate)
+    return best[1] if best else None
+
+
+def add_event(session: AsyncSession, issue: Issue, status: str, actor: str, note: str = "") -> None:
+    session.add(StatusEvent(issue_id=issue.id, status=status, actor=actor, note=note))
+
+
+async def reporter_ids(session: AsyncSession, issue_id: int) -> set[str]:
+    reports = await session.scalars(select(Report.reporter_id).where(Report.issue_id == issue_id))
+    confirmations = await session.scalars(select(Confirmation.reporter_id).where(Confirmation.issue_id == issue_id))
+    return set(reports) | set(confirmations)
+
+
+async def notify(session: AsyncSession, issue: Issue, message: str) -> None:
+    for reporter_id in await reporter_ids(session, issue.id):
+        session.add(Notification(reporter_id=reporter_id, issue_id=issue.id, message=message))
+
+
+def validate_coordinates(lat: float, lng: float) -> None:
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        raise HTTPException(status_code=422, detail="Координаталар қате")
+
+
+async def submit(
+    session: AsyncSession,
+    reporter_id: str,
+    text: str,
+    lat: float,
+    lng: float,
+    photo: UploadFile | None,
+    video: UploadFile | None,
+) -> tuple[Issue, bool, bool]:
+    validate_coordinates(lat, lng)
+    if photo is None and video is None and not text.strip():
+        raise HTTPException(status_code=422, detail="Сурет, видео немесе мәтін қажет")
+
+    photo_media = await save_photo(session, photo) if photo is not None else None
+    video_media = await save_video(session, video) if video is not None else None
+
+    analysis = await ai.analyze_issue(photo_media.data if photo_media else None, text, lat, lng)
+    category = analysis.category if analysis else "other"
+
+    duplicate = None
+    if analysis is None or analysis.is_valid_problem:
+        duplicate = await find_duplicate(session, category, lat, lng)
+
+    if duplicate is not None:
+        session.add(
+            Report(
+                issue_id=duplicate.id,
+                reporter_id=reporter_id,
+                text=text,
+                photo_id=photo_media.id if photo_media else None,
+                video_id=video_media.id if video_media else None,
+                lat=lat,
+                lng=lng,
+            )
+        )
+        duplicate.reports_count += 1
+        if duplicate.photo_id is None and photo_media is not None:
+            duplicate.photo_id = photo_media.id
+        add_event(session, duplicate, duplicate.status, "ai", f"Жаңа шағым біріктірілді, барлығы {duplicate.reports_count} шағым")
+        await session.commit()
+        return await get_issue(session, duplicate.id), True, analysis is not None
+
+    suggested_slug = CATEGORIES[category]["organization"]
+    suggested = await get_organization(session, suggested_slug)
+    fallback_title = (text.strip()[:60] or "Жаңа шағым")
+
+    issue = Issue(
+        status="new",
+        category=category,
+        severity=analysis.severity if analysis else "medium",
+        title=analysis.title if analysis else fallback_title,
+        summary=analysis.summary if analysis else text.strip(),
+        formal_text=analysis.formal_text if analysis else text.strip(),
+        lat=lat,
+        lng=lng,
+        suggested_organization_id=suggested.id,
+        photo_id=photo_media.id if photo_media else None,
+        video_id=video_media.id if video_media else None,
+        ai_status="done" if analysis else "failed",
+        ai_confidence=analysis.confidence if analysis else None,
+        ai_flagged=bool(analysis and not analysis.is_valid_problem),
+        ai_flag_reason=(analysis.invalid_reason or None) if analysis and not analysis.is_valid_problem else None,
+    )
+    session.add(issue)
+    await session.flush()
+    session.add(
+        Report(
+            issue_id=issue.id,
+            reporter_id=reporter_id,
+            text=text,
+            photo_id=issue.photo_id,
+            video_id=issue.video_id,
+            lat=lat,
+            lng=lng,
+        )
+    )
+    add_event(session, issue, "new", "citizen", "Шағым қабылданды")
+    if analysis:
+        note = f"ЖИ: {CATEGORIES[category]['name']}, ұсынылған мекеме — {suggested.name}"
+        if issue.ai_flagged:
+            note = f"ЖИ: шағым күмәнді — {issue.ai_flag_reason or 'мәселе анықталмады'}"
+        add_event(session, issue, "new", "ai", note)
+    await session.commit()
+    return await get_issue(session, issue.id), False, analysis is not None
+
+
+async def confirm(session: AsyncSession, issue_id: int, reporter_id: str) -> Issue:
+    issue = await get_issue(session, issue_id)
+    if issue.status not in OPEN_STATUSES:
+        raise HTTPException(status_code=409, detail="Бұл мәселе жабылған")
+    if reporter_id in await reporter_ids(session, issue_id):
+        raise HTTPException(status_code=409, detail="Сіз бұл мәселені растап қойғансыз")
+    session.add(Confirmation(issue_id=issue_id, reporter_id=reporter_id))
+    issue.confirmations_count += 1
+    await session.commit()
+    return await get_issue(session, issue_id)
+
+
+async def assign(
+    session: AsyncSession, issue_id: int, organization_slug: str, category: str | None, severity: str | None, note: str
+) -> Issue:
+    issue = await get_issue(session, issue_id)
+    if issue.status not in ("new", "assigned"):
+        raise HTTPException(status_code=409, detail="Бұл кезеңде мекемеге жіберуге болмайды")
+    if category is not None:
+        if category not in CATEGORIES:
+            raise HTTPException(status_code=422, detail="Санат қате")
+        issue.category = category
+    if severity is not None:
+        if severity not in SEVERITIES:
+            raise HTTPException(status_code=422, detail="Қауіп деңгейі қате")
+        issue.severity = severity
+    organization = await get_organization(session, organization_slug)
+    issue.organization_id = organization.id
+    issue.status = "assigned"
+    issue.ai_flagged = False
+    add_event(session, issue, "assigned", "moderator", note or f"{organization.name} мекемесіне жіберілді")
+    await notify(session, issue, f"«{issue.title}» шағымыңыз {organization.name} мекемесіне жіберілді.")
+    await session.commit()
+    return await get_issue(session, issue_id)
+
+
+async def reject(session: AsyncSession, issue_id: int, reason: str) -> Issue:
+    issue = await get_issue(session, issue_id)
+    if issue.status not in ("new", "assigned"):
+        raise HTTPException(status_code=409, detail="Бұл кезеңде қабылдамауға болмайды")
+    issue.status = "rejected"
+    issue.rejection_reason = reason
+    add_event(session, issue, "rejected", "moderator", reason)
+    await notify(session, issue, f"«{issue.title}» шағымыңыз қабылданбады: {reason}")
+    await session.commit()
+    return await get_issue(session, issue_id)
+
+
+async def start(session: AsyncSession, issue_id: int, organization_slug: str, note: str) -> Issue:
+    issue = await get_issue(session, issue_id)
+    ensure_owner(issue, organization_slug)
+    if issue.status != "assigned":
+        raise HTTPException(status_code=409, detail="Жұмысты тек жіберілген мәселе бойынша бастауға болады")
+    issue.status = "in_progress"
+    add_event(session, issue, "in_progress", "organization", note or "Жұмыс басталды")
+    await notify(session, issue, f"«{issue.title}» бойынша жұмыс басталды.")
+    await session.commit()
+    return await get_issue(session, issue_id)
+
+
+def ensure_owner(issue: Issue, organization_slug: str) -> None:
+    if issue.organization is None or issue.organization.slug != organization_slug:
+        raise HTTPException(status_code=403, detail="Бұл мәселе басқа мекемеге жіберілген")
+
+
+async def media_bytes(session: AsyncSession, media_id: str | None) -> bytes | None:
+    if media_id is None:
+        return None
+    return await session.scalar(select(Media.data).where(Media.id == media_id))
+
+
+async def resolve(
+    session: AsyncSession, issue_id: int, organization_slug: str, after_photo: UploadFile, note: str
+) -> tuple[Issue, bool, ai.FixVerification | None]:
+    issue = await get_issue(session, issue_id)
+    ensure_owner(issue, organization_slug)
+    if issue.status not in ("assigned", "in_progress"):
+        raise HTTPException(status_code=409, detail="Бұл мәселені қазір жабуға болмайды")
+
+    after = await save_photo(session, after_photo)
+    before = await media_bytes(session, issue.photo_id)
+    verification = await ai.verify_fix(before, after.data, issue.title)
+
+    if verification is not None and not verification.is_fixed:
+        add_event(session, issue, issue.status, "ai", f"ЖИ тексерісі: мәселе әлі шешілмеген — {verification.comment}")
+        await session.commit()
+        return await get_issue(session, issue_id), False, verification
+
+    issue.status = "resolved"
+    issue.after_photo_id = after.id
+    issue.resolution_note = note or None
+    issue.resolved_at = datetime.now(timezone.utc)
+    issue.fix_verified = verification.is_fixed if verification else None
+    issue.fix_comment = verification.comment if verification else None
+    issue.citizen_feedback = None
+    add_event(session, issue, "resolved", "organization", note or "Мәселе шешілді")
+    if verification:
+        add_event(session, issue, "resolved", "ai", f"ЖИ тексерісі: расталды — {verification.comment}")
+    await notify(session, issue, f"«{issue.title}» мәселесі шешілді! Расымен шешілгенін растаңыз.")
+    await session.commit()
+    return await get_issue(session, issue_id), True, verification
+
+
+async def feedback(session: AsyncSession, issue_id: int, reporter_id: str, fixed: bool, comment: str) -> Issue:
+    issue = await get_issue(session, issue_id)
+    if issue.status != "resolved":
+        raise HTTPException(status_code=409, detail="Мәселе әлі шешілмеген")
+    if reporter_id not in await reporter_ids(session, issue_id):
+        raise HTTPException(status_code=403, detail="Тек шағым иесі растай алады")
+    if fixed:
+        issue.citizen_feedback = "confirmed"
+        add_event(session, issue, "resolved", "citizen", comment or "Тұрғын шешілгенін растады")
+    else:
+        issue.citizen_feedback = "disputed"
+        issue.status = "assigned"
+        issue.resolved_at = None
+        add_event(session, issue, "assigned", "citizen", comment or "Тұрғын: мәселе шешілмеген, қайта ашылды")
+    await session.commit()
+    return await get_issue(session, issue_id)
+
+
+async def list_issues(
+    session: AsyncSession,
+    statuses: list[str] | None = None,
+    category: str | None = None,
+    organization_slug: str | None = None,
+    include_flagged: bool = False,
+    limit: int = 500,
+) -> list[Issue]:
+    query = select(Issue)
+    if statuses:
+        query = query.where(Issue.status.in_(statuses))
+    if category:
+        query = query.where(Issue.category == category)
+    if organization_slug:
+        organization = await get_organization(session, organization_slug)
+        query = query.where(Issue.organization_id == organization.id)
+    if not include_flagged:
+        query = query.where(or_(Issue.ai_flagged.is_(False), Issue.status != "new"))
+    query = query.order_by(Issue.created_at.desc()).limit(limit)
+    return list(await session.scalars(query))
+
+
+async def issues_of_reporter(session: AsyncSession, reporter_id: str) -> list[Issue]:
+    reported = select(Report.issue_id).where(Report.reporter_id == reporter_id)
+    confirmed = select(Confirmation.issue_id).where(Confirmation.reporter_id == reporter_id)
+    result = await session.scalars(
+        select(Issue).where(or_(Issue.id.in_(reported), Issue.id.in_(confirmed))).order_by(Issue.updated_at.desc())
+    )
+    return list(result)

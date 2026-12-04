@@ -1,3 +1,5 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -7,8 +9,18 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.v1 import router as v1_router
 from app.config import settings
+from app.db import create_tables
+from app.seed import seed
 
-app = FastAPI(title="Smart City API")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    await create_tables()
+    await seed(with_demo_issues=settings.seed_on_start)
+    yield
+
+
+app = FastAPI(title="Smart City API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
