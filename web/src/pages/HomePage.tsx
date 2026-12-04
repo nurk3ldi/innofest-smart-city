@@ -12,7 +12,6 @@ import { CATEGORY_ICON, CATEGORY_TINT } from '../components/issueVisuals'
 import MediaViewer, { type MediaItem } from '../components/MediaViewer'
 import NearbyIssues from '../components/NearbyIssues'
 import MapControls, { type MapFilters } from '../components/MapControls'
-import LatestReport from '../components/LatestReport'
 import TopBar from '../components/TopBar'
 import { useReporterId } from '../hooks/useReporterId'
 import { CITY_CENTER } from '../hooks/useGeolocation'
@@ -390,16 +389,6 @@ export default function HomePage() {
         </section>
 
         <aside className={styles.side}>
-          <section className={`${styles.card} ${styles.latest}`}>
-            <LatestReport
-              issues={mine}
-              onSelect={(issue) => {
-                if (issue.status === 'resolved') setFilters((current) => ({ ...current, resolved: true }))
-                setSelected(issue)
-                window.scrollTo({ top: 0, behavior: 'smooth' })
-              }}
-            />
-          </section>
           <section className={styles.card}>
             <CityBrief version={version} />
           </section>
