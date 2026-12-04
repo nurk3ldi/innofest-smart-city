@@ -79,6 +79,61 @@
   border-color: rgb(255 255 255 / 0.45);
 }
 
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.passwordWrap {
+  position: relative;
+}
+
+.passwordInput {
+  padding-right: 52px;
+}
+
+.eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgb(255 255 255 / 0.7);
+  cursor: pointer;
+}
+
+.eye:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.eye:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+}
+
+.invalid,
+.invalid:focus {
+  border-color: rgb(255 92 92 / 0.8);
+}
+
+.hint {
+  padding-left: 4px;
+  font-size: 13px;
+  color: #ffb3b3;
+}
+
+.input::-ms-reveal {
+  display: none;
+}
+
 .error {
   margin: 0;
   padding: 10px 14px;

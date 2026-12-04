@@ -1,3 +1,5 @@
+import { ViewIcon, ViewOffSlashIcon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../api/client'
@@ -5,6 +7,8 @@ import type { DemoAccount, Me } from '../api/types'
 import Logo from '../components/Logo'
 import { useDarkRoot } from '../hooks/useDarkRoot'
 import styles from './LoginPage.module.css'
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function homeOf(me: Me): string {
   return me.role === 'organization' ? '/organization' : '/moderator'
@@ -17,6 +21,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [touched, setTouched] = useState({ email: false, password: false })
   const [demo, setDemo] = useState<DemoAccount[]>([])
 
   useEffect(() => {
@@ -35,12 +41,19 @@ export default function LoginPage() {
     }
   }
 
+  const emailError = !email.trim()
+    ? 'Email енгізіңіз'
+    : !EMAIL_PATTERN.test(email.trim())
+      ? 'Email дұрыс емес, мысалы: name@mail.kz'
+      : ''
+  const passwordError = !password ? 'Құпиясөзді енгізіңіз' : password.length < 6 ? 'Құпиясөз кемінде 6 таңба' : ''
+  const showEmailError = touched.email && emailError
+  const showPasswordError = touched.password && passwordError
+
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
-    if (!email.trim() || !password) {
-      setError('Email мен құпиясөзді енгізіңіз')
-      return
-    }
+    setTouched({ email: true, password: true })
+    if (emailError || passwordError) return
     enter(() => api.login(email.trim(), password))
   }
 
@@ -56,24 +69,62 @@ export default function LoginPage() {
         </Link>
 
         <form className={styles.form} onSubmit={onSubmit} noValidate>
-          <input
-            className={styles.input}
-            type="email"
-            autoComplete="username"
-            placeholder="Email"
-            aria-label="Email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-          <input
-            className={styles.input}
-            type="password"
-            autoComplete="current-password"
-            placeholder="Құпиясөз"
-            aria-label="Құпиясөз"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
+          <div className={styles.field}>
+            <input
+              className={`${styles.input} ${showEmailError ? styles.invalid : ''}`}
+              type="email"
+              inputMode="email"
+              autoComplete="username"
+              placeholder="Email"
+              aria-label="Email"
+              aria-invalid={Boolean(showEmailError)}
+              aria-describedby={showEmailError ? 'email-error' : undefined}
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value)
+                setError('')
+              }}
+              onBlur={() => email && setTouched((current) => ({ ...current, email: true }))}
+            />
+            {showEmailError && (
+              <span className={styles.hint} id="email-error">
+                {emailError}
+              </span>
+            )}
+          </div>
+          <div className={styles.field}>
+            <div className={styles.passwordWrap}>
+              <input
+                className={`${styles.input} ${styles.passwordInput} ${showPasswordError ? styles.invalid : ''}`}
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                placeholder="Құпиясөз"
+                aria-label="Құпиясөз"
+                aria-invalid={Boolean(showPasswordError)}
+                aria-describedby={showPasswordError ? 'password-error' : undefined}
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  setError('')
+                }}
+                onBlur={() => password && setTouched((current) => ({ ...current, password: true }))}
+              />
+              <button
+                className={styles.eye}
+                type="button"
+                aria-label={showPassword ? 'Құпиясөзді жасыру' : 'Құпиясөзді көрсету'}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((value) => !value)}
+              >
+                <HugeiconsIcon icon={showPassword ? ViewOffSlashIcon : ViewIcon} size={20} strokeWidth={1.8} />
+              </button>
+            </div>
+            {showPasswordError && (
+              <span className={styles.hint} id="password-error">
+                {passwordError}
+              </span>
+            )}
+          </div>
           {error && (
             <p className={styles.error} role="alert">
               {error}
