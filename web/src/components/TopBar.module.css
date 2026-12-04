@@ -1,10 +1,16 @@
-.bar {
+.shell {
   position: sticky;
-  top: calc(16px + env(safe-area-inset-top));
+  top: 0;
   z-index: 1000;
+  padding: calc(16px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 0
+    max(20px, env(safe-area-inset-left));
+  background: rgb(46 44 46 / 0.45);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.bar {
   height: 60px;
-  width: calc(100% - 40px);
-  margin: calc(16px + env(safe-area-inset-top)) auto 0;
   padding: 0 10px 0 24px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -118,11 +124,13 @@
 }
 
 @media (max-width: 699px) {
+  .shell {
+    padding: calc(10px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0
+      max(10px, env(safe-area-inset-left));
+  }
+
   .bar {
     height: 60px;
-    width: calc(100% - 20px);
-    top: calc(10px + env(safe-area-inset-top));
-    margin-top: calc(10px + env(safe-area-inset-top));
     padding: 0 10px 0 20px;
     grid-template-columns: 1fr auto;
     border-radius: 20px;

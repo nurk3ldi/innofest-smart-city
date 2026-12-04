@@ -29,6 +29,7 @@ export default function TopBar() {
 
   return (
     <>
+      <div className={styles.shell}>
       <header className={styles.bar}>
         <Link to="/home" className={styles.brand}>
           <Logo className={styles.logo} />
@@ -61,6 +62,7 @@ export default function TopBar() {
           </button>
         </div>
       </header>
+      </div>
 
       <div
         className={`${styles.overlay} ${menuOpen ? styles.overlayOpen : ''}`}
