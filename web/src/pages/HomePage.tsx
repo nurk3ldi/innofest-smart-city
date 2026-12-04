@@ -1,4 +1,4 @@
-import { Alert02Icon, Cancel01Icon, Clock01Icon } from '@hugeicons/core-free-icons'
+import { Alert02Icon, Cancel01Icon, Clock01Icon, Tick02Icon, ViewIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useMemo, useState } from 'react'
@@ -31,6 +31,21 @@ const STATUS_COLOR: Record<string, string> = {
   rejected: '#9a9698',
 }
 
+const MONTHS = [
+  'қаңтар',
+  'ақпан',
+  'наурыз',
+  'сәуір',
+  'мамыр',
+  'маусым',
+  'шілде',
+  'тамыз',
+  'қыркүйек',
+  'қазан',
+  'қараша',
+  'желтоқсан',
+]
+
 function formatTime(value: string): string {
   const date = new Date(value)
   const minutes = Math.round((Date.now() - date.getTime()) / 60000)
@@ -40,7 +55,39 @@ function formatTime(value: string): string {
   if (hours < 24) return `${hours} сағат бұрын`
   const days = Math.round(hours / 24)
   if (days < 7) return `${days} күн бұрын`
-  return date.toLocaleDateString('kk-KZ', { day: 'numeric', month: 'long' })
+  return `${date.getDate()} ${MONTHS[date.getMonth()]}`
+}
+
+function ConfirmButton({ issue, reporterId, onDone }: { issue: Issue; reporterId: string; onDone: () => void }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
+  const [message, setMessage] = useState('')
+
+  if (issue.status === 'resolved' || issue.status === 'rejected') return null
+
+  const confirm = async () => {
+    setState('busy')
+    try {
+      await api.confirm(issue.id, reporterId)
+      setState('done')
+      onDone()
+    } catch (caught) {
+      setState('error')
+      setMessage(caught instanceof Error ? caught.message : 'Қате орын алды')
+    }
+  }
+
+  return (
+    <button
+      className={`${styles.seen} ${state === 'done' ? styles.seenDone : ''}`}
+      type="button"
+      disabled={state === 'busy' || state === 'done'}
+      title={state === 'error' ? message : undefined}
+      onClick={confirm}
+    >
+      <HugeiconsIcon icon={state === 'done' ? Tick02Icon : ViewIcon} size={16} strokeWidth={2} />
+      {state === 'done' ? 'Расталды' : state === 'error' ? 'Болмады' : 'Мен де көрдім'}
+    </button>
+  )
 }
 
 function FlyToSelected({ issue }: { issue: Issue | null }) {
@@ -184,17 +231,25 @@ export default function HomePage() {
                     <HugeiconsIcon icon={CATEGORY_ICON[selected.category] ?? Alert02Icon} size={44} strokeWidth={1.5} />
                   </div>
                 )}
+                <span className={`${styles.chip} ${styles.chipOnPhoto}`}>
+                  <i style={{ background: STATUS_COLOR[selected.status] ?? '#fff' }} />
+                  {selected.status_label}
+                </span>
                 <div className={styles.issueBody}>
-                  <span className={styles.chip}>
-                    <i style={{ background: STATUS_COLOR[selected.status] ?? '#fff' }} />
-                    {selected.status_label}
-                  </span>
                   <h2>{selected.title}</h2>
                   <p>{selected.summary}</p>
-                  <time className={styles.time} dateTime={selected.created_at}>
-                    <HugeiconsIcon icon={Clock01Icon} size={16} strokeWidth={1.8} />
-                    {formatTime(selected.created_at)}
-                  </time>
+                  <div className={styles.footer}>
+                    <time className={styles.time} dateTime={selected.created_at}>
+                      <HugeiconsIcon icon={Clock01Icon} size={16} strokeWidth={1.8} />
+                      {formatTime(selected.created_at)}
+                    </time>
+                    <ConfirmButton
+                      key={selected.id}
+                      issue={selected}
+                      reporterId={reporterId}
+                      onDone={() => setVersion((value) => value + 1)}
+                    />
+                  </div>
                 </div>
               </article>
             )}

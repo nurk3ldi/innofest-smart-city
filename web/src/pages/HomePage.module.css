@@ -196,15 +196,64 @@
   color: rgb(255 255 255 / 0.75);
 }
 
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+
 .time {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding-top: 12px;
-  width: 100%;
-  border-top: 1px solid rgb(255 255 255 / 0.1);
   font-size: 13px;
   color: rgb(255 255 255 / 0.7);
+}
+
+.seen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: #141315;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.seen:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.seen:disabled {
+  cursor: default;
+}
+
+.seenDone {
+  background: rgb(61 214 140 / 0.18);
+  color: #3dd68c;
+}
+
+.issue .chipOnPhoto {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  height: 32px;
+  padding: 0 12px;
+  background: rgb(20 19 21 / 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .chip {
@@ -229,6 +278,12 @@
 @media (max-width: 899px) {
   .issue {
     width: calc(100% - 20px);
+  }
+}
+
+@media (max-width: 699px) {
+  .issueBody p {
+    display: none;
   }
 }
 

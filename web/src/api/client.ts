@@ -47,6 +47,12 @@ export const api = {
   listIssues: (includeResolved = false) =>
     request<Issue[]>(`/api/v1/issues${includeResolved ? '?include_resolved=true' : ''}`),
   getIssue: (id: number) => request<IssueDetail>(`/api/v1/issues/${id}`),
+  confirm: (id: number, reporterId: string) =>
+    request<IssueDetail>(`/api/v1/issues/${id}/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reporter_id: reporterId }),
+    }),
   feedback: (id: number, reporterId: string, fixed: boolean) =>
     request<IssueDetail>(`/api/v1/issues/${id}/feedback`, {
       method: 'POST',
