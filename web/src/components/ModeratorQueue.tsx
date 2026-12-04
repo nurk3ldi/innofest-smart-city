@@ -1,6 +1,13 @@
-import { ArrowLeft01Icon, FullScreenIcon, PlayIcon } from '@hugeicons/core-free-icons'
+import {
+  ArrowLeft01Icon,
+  Cancel01Icon,
+  FilterHorizontalIcon,
+  FullScreenIcon,
+  PlayIcon,
+  Search01Icon,
+} from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { Issue, IssueDetail, IssueEvent, Meta, ModerationQuery } from '../api/types'
@@ -466,7 +473,137 @@ function Detail({
   )
 }
 
-export default function ModeratorQueue({ section, onChanged }: { section: QueueSection; onChanged: () => void }) {
+function ListHead({
+  title,
+  total,
+  meta,
+  query,
+  onQuery,
+  severity,
+  onSeverity,
+  category,
+  onCategory,
+}: {
+  title: string
+  total: number | undefined
+  meta: Meta | null
+  query: string
+  onQuery: (value: string) => void
+  severity: string
+  onSeverity: (value: string) => void
+  category: string
+  onCategory: (value: string) => void
+}) {
+  const [searching, setSearching] = useState(false)
+  const [filtering, setFiltering] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  const filtered = Boolean(severity || category)
+
+  useEffect(() => {
+    if (searching) input.current?.focus()
+  }, [searching])
+
+  return (
+    <div className={styles.listHead}>
+      <div className={styles.headRow}>
+        <h1 className={styles.title}>{title}</h1>
+        {total !== undefined && <span className={styles.total}>{total}</span>}
+        <div className={styles.tools}>
+          <button
+            type="button"
+            className={`${styles.tool} ${filtering || filtered ? styles.toolActive : ''}`}
+            aria-label="Сүзгі"
+            aria-expanded={filtering}
+            onClick={() => setFiltering((value) => !value)}
+          >
+            <HugeiconsIcon icon={FilterHorizontalIcon} size={20} strokeWidth={1.8} />
+            {filtered && <i className={styles.toolDot} />}
+          </button>
+          <button
+            type="button"
+            className={`${styles.tool} ${searching ? styles.toolActive : ''}`}
+            aria-label="Іздеу"
+            aria-expanded={searching}
+            onClick={() => {
+              if (searching) onQuery('')
+              setSearching((value) => !value)
+            }}
+          >
+            <HugeiconsIcon icon={searching ? Cancel01Icon : Search01Icon} size={20} strokeWidth={1.8} />
+          </button>
+        </div>
+      </div>
+
+      {searching && (
+        <div className={styles.search}>
+          <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.8} />
+          <input
+            ref={input}
+            type="search"
+            placeholder="Атауы, мәтіні немесе №"
+            aria-label="Іздеу"
+            value={query}
+            onChange={(event) => onQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                onQuery('')
+                setSearching(false)
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {filtering && (
+        <div className={styles.filters}>
+          <div className={styles.filterGroup}>
+            <span className={styles.filterLabel}>Қауіптілігі</span>
+            <div className={styles.filterChips}>
+              {[{ code: '', name: 'Барлығы' }, ...[...(meta?.severities ?? [])].reverse()].map((item) => (
+                <button
+                  key={item.code || 'all'}
+                  type="button"
+                  className={`${styles.reason} ${severity === item.code ? styles.reasonActive : ''}`}
+                  onClick={() => onSeverity(item.code)}
+                >
+                  {item.code && <i className={styles.chipDot} style={{ background: SEVERITY_COLOR[item.code] }} />}
+                  {item.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className={styles.filterGroup}>
+            <span className={styles.filterLabel}>Санаты</span>
+            <div className={styles.filterChips}>
+              {[{ code: '', name: 'Барлығы' }, ...(meta?.categories ?? [])].map((item) => (
+                <button
+                  key={item.code || 'all'}
+                  type="button"
+                  className={`${styles.reason} ${category === item.code ? styles.reasonActive : ''}`}
+                  onClick={() => onCategory(item.code)}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function ModeratorQueue({
+  section,
+  title,
+  total,
+  onChanged,
+}: {
+  section: QueueSection
+  title: string
+  total: number | undefined
+  onChanged: () => void
+}) {
   const desktop = useDesktop()
   const [params, setParams] = useSearchParams()
   const [issues, setIssues] = useState<Issue[] | null>(null)
@@ -476,9 +613,25 @@ export default function ModeratorQueue({ section, onChanged }: { section: QueueS
   const [detailError, setDetailError] = useState(false)
   const [toast, setToast] = useState('')
   const [version, setVersion] = useState(0)
+  const [query, setQuery] = useState('')
+  const [severity, setSeverity] = useState('')
+  const [category, setCategory] = useState('')
+
+  const visible = useMemo(() => {
+    if (!issues) return null
+    const needle = query.trim().toLowerCase().replace(/^№/, '')
+    return issues.filter(
+      (issue) =>
+        (!severity || issue.severity === severity) &&
+        (!category || issue.category === category) &&
+        (!needle ||
+          String(issue.id) === needle ||
+          `${issue.title} ${issue.category_label} ${issue.address}`.toLowerCase().includes(needle)),
+    )
+  }, [issues, query, severity, category])
 
   const paramId = Number(params.get('id')) || null
-  const selectedId = paramId ?? (desktop ? issues?.[0]?.id ?? null : null)
+  const selectedId = paramId ?? (desktop ? visible?.[0]?.id ?? null : null)
 
   const select = useCallback(
     (id: number | null) => {
@@ -558,7 +711,18 @@ export default function ModeratorQueue({ section, onChanged }: { section: QueueS
   return (
     <div className={`${styles.layout} ${selectedId !== null ? shared.detailOpen : ''}`}>
       {showList && (
-        <section className={`${shared.card} ${styles.listCard}`} aria-label="Шағымдар кезегі">
+        <section className={`${shared.card} ${styles.full} ${styles.listCard}`} aria-label="Шағымдар кезегі">
+          <ListHead
+            title={title}
+            total={total}
+            meta={meta}
+            query={query}
+            onQuery={setQuery}
+            severity={severity}
+            onSeverity={setSeverity}
+            category={category}
+            onCategory={setCategory}
+          />
           {listError ? (
             <div className={shared.empty}>
               <p>Кезекті жүктеу мүмкін болмады</p>
@@ -576,9 +740,13 @@ export default function ModeratorQueue({ section, onChanged }: { section: QueueS
             <div className={shared.empty}>
               <p>{EMPTY[section]}</p>
             </div>
+          ) : visible!.length === 0 ? (
+            <div className={shared.empty}>
+              <p>Ештеңе табылмады</p>
+            </div>
           ) : (
             <ul className={shared.list}>
-              {issues.map((issue) => (
+              {visible!.map((issue) => (
                 <li key={issue.id}>
                   <Row issue={issue} active={issue.id === selectedId} onClick={() => select(issue.id)} />
                 </li>
@@ -589,7 +757,7 @@ export default function ModeratorQueue({ section, onChanged }: { section: QueueS
       )}
 
       {showDetail && (
-        <section className={`${shared.card} ${shared.detailCard}`}>
+        <section className={`${shared.card} ${styles.full} ${shared.detailCard}`}>
           {selectedId === null ? (
             <div className={shared.empty}>{issues?.length ? <p>Шағымды таңдаңыз</p> : null}</div>
           ) : detailError ? (

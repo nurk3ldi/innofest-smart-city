@@ -71,16 +71,21 @@ export default function ModeratorPage() {
         onProfile={() => setParams({ q: 'profile' })}
       />
       <main className={styles.main}>
-        <header className={styles.head}>
-          <h1 className={styles.title}>{LABELS[section]}</h1>
-          {summary && section in summary && (
-            <span className={styles.total}>{summary[section as keyof ModerationSummary]}</span>
-          )}
-        </header>
         {section === 'profile' ? (
-          <ProfileView me={me} onLogout={logout} />
+          <>
+            <header className={styles.head}>
+              <h1 className={styles.title}>{LABELS[section]}</h1>
+            </header>
+            <ProfileView me={me} onLogout={logout} />
+          </>
         ) : (
-          <ModeratorQueue key={section} section={section} onChanged={() => setTick((value) => value + 1)} />
+          <ModeratorQueue
+            key={section}
+            section={section}
+            title={LABELS[section]}
+            total={summary?.[section]}
+            onChanged={() => setTick((value) => value + 1)}
+          />
         )}
       </main>
     </div>
