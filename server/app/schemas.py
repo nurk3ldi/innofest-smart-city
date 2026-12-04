@@ -37,11 +37,17 @@ class EventOut(BaseModel):
     created_at: datetime
 
 
+class MediaOut(BaseModel):
+    url: str
+    kind: str
+
+
 class ReportOut(BaseModel):
     id: int
     text: str
     photo_url: str | None
     video_url: str | None
+    media: list[MediaOut]
     lat: float
     lng: float
     created_at: datetime
@@ -86,6 +92,7 @@ class IssueDetail(IssueOut):
     citizen_feedback: str | None
     events: list[EventOut]
     reports: list[ReportOut]
+    media: list[MediaOut]
 
 
 class SubmitResult(BaseModel):

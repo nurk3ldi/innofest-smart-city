@@ -103,6 +103,17 @@ class Report(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     issue: Mapped[Issue] = relationship(back_populates="reports")
+    media: Mapped[list["ReportMedia"]] = relationship(order_by="ReportMedia.position", lazy="selectin")
+
+
+class ReportMedia(Base):
+    __tablename__ = "report_media"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    report_id: Mapped[int] = mapped_column(ForeignKey("reports.id", ondelete="CASCADE"), index=True)
+    media_id: Mapped[str] = mapped_column(ForeignKey("media.id"))
+    kind: Mapped[str] = mapped_column(String(16))
+    position: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class Confirmation(Base):

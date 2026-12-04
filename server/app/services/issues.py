@@ -8,10 +8,10 @@ from sqlalchemy.orm import selectinload
 
 from app.catalog import CATEGORIES, SEVERITIES, SEVERITY_WEIGHT, STATUSES
 from app.config import settings
-from app.models import Confirmation, Issue, Media, Notification, Organization, Report, StatusEvent
-from app.schemas import EventOut, IssueDetail, IssueOut, OrganizationOut, ReportOut
+from app.models import Confirmation, Issue, Media, Notification, Organization, Report, ReportMedia, StatusEvent
+from app.schemas import EventOut, IssueDetail, IssueOut, MediaOut, OrganizationOut, ReportOut
 from app.services import ai
-from app.services.media import save_photo, save_video
+from app.services.media import is_video, save_photo, save_video
 
 OPEN_STATUSES = ("new", "assigned", "in_progress")
 EARTH_RADIUS_M = 6_371_000
@@ -59,6 +59,28 @@ def issue_out(issue: Issue) -> IssueOut:
     )
 
 
+def report_media(report: Report) -> list[MediaOut]:
+    if report.media:
+        return [MediaOut(url=media_url(item.media_id) or "", kind=item.kind) for item in report.media]
+    items = []
+    if report.photo_id:
+        items.append(MediaOut(url=media_url(report.photo_id) or "", kind="photo"))
+    if report.video_id:
+        items.append(MediaOut(url=media_url(report.video_id) or "", kind="video"))
+    return items
+
+
+def issue_media(issue: Issue) -> list[MediaOut]:
+    seen: set[str] = set()
+    items: list[MediaOut] = []
+    cover = [MediaOut(url=media_url(issue.photo_id) or "", kind="photo")] if issue.photo_id else []
+    for item in cover + [item for report in issue.reports for item in report_media(report)]:
+        if item.url not in seen:
+            seen.add(item.url)
+            items.append(item)
+    return items
+
+
 def issue_detail(issue: Issue) -> IssueDetail:
     return IssueDetail(
         **issue_out(issue).model_dump(),
@@ -89,12 +111,14 @@ def issue_detail(issue: Issue) -> IssueDetail:
                 text=report.text,
                 photo_url=media_url(report.photo_id),
                 video_url=media_url(report.video_id),
+                media=report_media(report),
                 lat=report.lat,
                 lng=report.lng,
                 created_at=report.created_at,
             )
             for report in issue.reports
         ],
+        media=issue_media(issue),
     )
 
 
@@ -167,25 +191,44 @@ def validate_coordinates(lat: float, lng: float) -> None:
         raise HTTPException(status_code=422, detail="Координаталар қате")
 
 
+async def save_uploads(session: AsyncSession, uploads: list[UploadFile]) -> list[Media]:
+    if len(uploads) > settings.max_media_files:
+        raise HTTPException(status_code=422, detail=f"Ең көбі {settings.max_media_files} фото немесе видео")
+    if sum(upload.size or 0 for upload in uploads) > settings.max_upload_bytes:
+        raise HTTPException(status_code=413, detail="Файлдардың жалпы көлемі 50 МБ-тан аспауы керек")
+    saved = []
+    for upload in uploads:
+        saved.append(await save_video(session, upload) if is_video(upload) else await save_photo(session, upload))
+    return saved
+
+
+def attach_media(session: AsyncSession, report: Report, media: list[Media]) -> None:
+    for position, item in enumerate(media):
+        session.add(ReportMedia(report_id=report.id, media_id=item.id, kind=item.kind, position=position))
+
+
 async def submit(
     session: AsyncSession,
     reporter_id: str,
     text: str,
     lat: float,
     lng: float,
-    photo: UploadFile | None,
-    video: UploadFile | None,
+    uploads: list[UploadFile],
     address: str = "",
 ) -> tuple[Issue, bool, bool]:
     address = address.strip()
     validate_coordinates(lat, lng)
-    if photo is None and video is None and not text.strip():
+    uploads = [upload for upload in uploads if upload.filename or upload.size]
+    if not uploads and not text.strip():
         raise HTTPException(status_code=422, detail="Сурет, видео немесе мәтін қажет")
 
-    photo_media = await save_photo(session, photo) if photo is not None else None
-    video_media = await save_video(session, video) if video is not None else None
+    media = await save_uploads(session, uploads)
+    photos = [item for item in media if item.kind == "photo"]
+    videos = [item for item in media if item.kind == "video"]
+    first_photo = photos[0] if photos else None
+    first_video = videos[0] if videos else None
 
-    analysis = await ai.analyze_issue(photo_media.data if photo_media else None, text, lat, lng, address)
+    analysis = await ai.analyze_issue([item.data for item in photos], text, lat, lng, address, len(videos))
     category = analysis.category if analysis else "other"
 
     duplicate = None
@@ -193,20 +236,23 @@ async def submit(
         duplicate = await find_duplicate(session, category, lat, lng)
 
     if duplicate is not None:
-        session.add(
-            Report(
-                issue_id=duplicate.id,
-                reporter_id=reporter_id,
-                text=text,
-                photo_id=photo_media.id if photo_media else None,
-                video_id=video_media.id if video_media else None,
-                lat=lat,
-                lng=lng,
-            )
+        report = Report(
+            issue_id=duplicate.id,
+            reporter_id=reporter_id,
+            text=text,
+            photo_id=first_photo.id if first_photo else None,
+            video_id=first_video.id if first_video else None,
+            lat=lat,
+            lng=lng,
         )
+        session.add(report)
+        await session.flush()
+        attach_media(session, report, media)
         duplicate.reports_count += 1
-        if duplicate.photo_id is None and photo_media is not None:
-            duplicate.photo_id = photo_media.id
+        if duplicate.photo_id is None and first_photo is not None:
+            duplicate.photo_id = first_photo.id
+        if duplicate.video_id is None and first_video is not None:
+            duplicate.video_id = first_video.id
         add_event(session, duplicate, duplicate.status, "ai", f"Жаңа шағым біріктірілді, барлығы {duplicate.reports_count} шағым")
         await session.commit()
         return await get_issue(session, duplicate.id), True, analysis is not None
@@ -226,8 +272,8 @@ async def submit(
         lng=lng,
         address_hint=address,
         suggested_organization_id=suggested.id,
-        photo_id=photo_media.id if photo_media else None,
-        video_id=video_media.id if video_media else None,
+        photo_id=first_photo.id if first_photo else None,
+        video_id=first_video.id if first_video else None,
         ai_status="done" if analysis else "failed",
         ai_confidence=analysis.confidence if analysis else None,
         ai_flagged=bool(analysis and not analysis.is_valid_problem),
@@ -235,17 +281,18 @@ async def submit(
     )
     session.add(issue)
     await session.flush()
-    session.add(
-        Report(
-            issue_id=issue.id,
-            reporter_id=reporter_id,
-            text=text,
-            photo_id=issue.photo_id,
-            video_id=issue.video_id,
-            lat=lat,
-            lng=lng,
-        )
+    report = Report(
+        issue_id=issue.id,
+        reporter_id=reporter_id,
+        text=text,
+        photo_id=issue.photo_id,
+        video_id=issue.video_id,
+        lat=lat,
+        lng=lng,
     )
+    session.add(report)
+    await session.flush()
+    attach_media(session, report, media)
     add_event(session, issue, "new", "citizen", "Шағым қабылданды")
     if analysis:
         note = f"ЖИ: {CATEGORIES[category]['name']}, ұсынылған мекеме — {suggested.name}"

@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from app.catalog import CATEGORIES, ORGANIZATIONS
 from app.config import settings
+from app.services.media import ai_image
 
 logger = logging.getLogger(__name__)
 
@@ -133,18 +134,22 @@ async def _parse[T: BaseModel](
 
 
 async def analyze_issue(
-    photo: bytes | None, text: str, lat: float, lng: float, address: str = ""
+    photos: list[bytes], text: str, lat: float, lng: float, address: str = "", videos: int = 0
 ) -> IssueAnalysis | None:
     content: list[dict] = []
-    if photo:
-        content.append(_image_block(photo))
+    for index, photo in enumerate(photos, start=1):
+        if len(photos) > 1:
+            content.append({"type": "text", "text": f"Сурет {index}:"})
+        content.append(_image_block(ai_image(photo)))
     content.append(
         {
             "type": "text",
             "text": (
                 f"Тұрғын мәтіні: {text or '(мәтін жоқ)'}\n"
                 + (f"Мекенжай (тұрғын жазған): {address}\n" if address else f"Координаталар: {lat:.6f}, {lng:.6f}\n")
-                + f"Сурет: {'бар' if photo else 'жоқ'}"
+                + f"Суреттер: {len(photos) or 'жоқ'}"
+                + (f", видео: {videos} (талданбайды)" if videos else "")
+                + ("\nБарлық суреттер бір мәселені әр қырынан көрсетеді." if len(photos) > 1 else "")
             ),
         }
     )
@@ -155,9 +160,9 @@ async def verify_fix(before: bytes | None, after: bytes, title: str) -> FixVerif
     content: list[dict] = []
     if before:
         content.append({"type": "text", "text": "«Бұрын» суреті:"})
-        content.append(_image_block(before))
+        content.append(_image_block(ai_image(before)))
     content.append({"type": "text", "text": "«Кейін» суреті:"})
-    content.append(_image_block(after))
+    content.append(_image_block(ai_image(after)))
     content.append({"type": "text", "text": f"Мәселе: {title}"})
     return await _parse(VERIFY_SYSTEM, content, FixVerification, 2000)
 

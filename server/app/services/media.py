@@ -24,6 +24,23 @@ def normalize_image(raw: bytes) -> bytes:
     return output.getvalue()
 
 
+AI_MAX_SIDE = 1024
+
+
+def ai_image(data: bytes) -> bytes:
+    image = Image.open(io.BytesIO(data))
+    if max(image.size) <= AI_MAX_SIDE:
+        return data
+    image.thumbnail((AI_MAX_SIDE, AI_MAX_SIDE))
+    output = io.BytesIO()
+    image.convert("RGB").save(output, format="JPEG", quality=80)
+    return output.getvalue()
+
+
+def is_video(upload: UploadFile) -> bool:
+    return (upload.content_type or "").lower().startswith("video/")
+
+
 async def save_photo(session: AsyncSession, upload: UploadFile) -> Media:
     raw = await upload.read()
     if not raw:

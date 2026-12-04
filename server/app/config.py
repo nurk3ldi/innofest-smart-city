@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     web_dist: str = ""
     max_photo_bytes: int = 10 * 1024 * 1024
     max_video_bytes: int = 20 * 1024 * 1024
+    max_media_files: int = 5
+    max_upload_bytes: int = 50 * 1024 * 1024
     duplicate_radius_m: float = 60.0
 
     @field_validator("database_url")
