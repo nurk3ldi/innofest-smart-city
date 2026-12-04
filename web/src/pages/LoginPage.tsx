@@ -54,7 +54,6 @@ export default function LoginPage() {
           <Logo className={styles.logo} />
           Snappo
         </Link>
-        <p className={styles.sub}>Бақылаушы мен мекеме қызметкерлеріне</p>
 
         <form className={styles.form} onSubmit={onSubmit} noValidate>
           <input
