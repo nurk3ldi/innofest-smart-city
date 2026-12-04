@@ -292,9 +292,9 @@ export default function HomePage() {
                     radius={isSelected ? 10 : issue.warranty_case ? 8 : 7}
                     pathOptions={{
                       color: isSelected ? '#FFFFFF' : issue.warranty_case ? WARRANTY_COLOR : colorOf(issue),
-                      weight: isSelected ? 3 : issue.warranty_case ? 4 : 6,
+                      weight: isSelected ? 3 : issue.warranty_case ? 5 : 6,
                       opacity: isSelected || issue.warranty_case ? 1 : 0.28,
-                      fillColor: colorOf(issue),
+                      fillColor: issue.warranty_case && !isSelected ? '#FFFFFF' : colorOf(issue),
                       fillOpacity: 1,
                     }}
                     eventHandlers={{
