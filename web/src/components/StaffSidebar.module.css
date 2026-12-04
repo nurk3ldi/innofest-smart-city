@@ -122,50 +122,213 @@
   transform: translate(0, -50%);
 }
 
+.bar,
+.overlay,
+.drawer {
+  display: none;
+}
+
 @media (max-width: 899px) {
   .rail {
-    position: fixed;
-    top: auto;
-    left: 10px;
-    right: 10px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    width: auto;
-    height: 64px;
-    flex-direction: row;
-    padding: 0 8px;
-    border-radius: 22px;
-    z-index: 900;
-  }
-
-  .brand,
-  .tip {
     display: none;
   }
 
-  .nav {
-    flex-direction: row;
-    justify-content: space-around;
-    margin: 0;
-    gap: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
+  .bar {
+    position: sticky;
+    top: max(10px, env(safe-area-inset-top));
+    z-index: 900;
+    height: 60px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+    padding: 0 10px 0 18px;
+    border-radius: 20px;
+    background: #fff;
+    color: #141315;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
   }
 
-  .item {
-    width: 46px;
-    height: 46px;
+  .barBrand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
-  .group {
-    flex-direction: row;
+  .barLogo {
+    width: 34px;
+    height: 19px;
+    flex: none;
+  }
+
+  .barSection {
+    justify-self: end;
+    overflow: hidden;
+    color: #6b686a;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .menuButton {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: #f0efed;
+    color: #141315;
+    cursor: pointer;
+    transition: background 0.2s ease, scale var(--dur-press) var(--ease-out);
+  }
+
+  .menuDot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff8a3d;
+    box-shadow: 0 0 0 2px #f0efed;
+  }
+
+  .overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    background: rgb(0 0 0 / 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-sheet) var(--ease-out);
+  }
+
+  .overlayOpen {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 20px;
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 1002;
+    width: min(320px, 84vw);
+    padding: 10px 10px 16px;
+    border-radius: 28px;
+    background: #fff;
+    color: #141315;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+    transform: translateX(calc(100% + 20px));
+    transition: transform var(--dur-sheet) var(--ease-drawer);
+  }
+
+  .drawerOpen {
+    transform: translateX(0);
+  }
+
+  .drawerTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 8px;
+  }
+
+  .drawerNav {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .drawerGroup {
+    display: grid;
     gap: 2px;
   }
 
-  .group + .group {
-    margin-left: 6px;
-    padding: 0 0 0 6px;
-    border-top: 0;
-    border-left: 1px solid rgb(20 19 21 / 0.1);
+  .drawerGroup + .drawerGroup {
+    padding-top: 12px;
+    border-top: 1px solid rgb(20 19 21 / 0.1);
+  }
+
+  .row {
+    height: 50px;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: #141315;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, scale var(--dur-press) var(--ease-out);
+  }
+
+  .row:hover {
+    background: #f0efed;
+  }
+
+  .rowActive,
+  .rowActive:hover {
+    background: #141315;
+    color: #fff;
+  }
+
+  .rowLabel {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .rowCount {
+    min-width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    padding: 0 7px;
+    border-radius: 9px;
+    background: #141315;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .rowActive .rowCount {
+    background: #fff;
+    color: #141315;
+  }
+
+  .row:focus-visible,
+  .menuButton:focus-visible {
+    outline: 2px solid #141315;
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+  .drawer {
+    transition-duration: 1ms;
   }
 }
 
@@ -209,4 +372,59 @@
   background: #141315;
   color: #fff;
   box-shadow: 0 0 0 2px #fff;
+}
+
+@media (max-width: 899px) {
+  :global(:root[data-theme='black']) .bar,
+  :global(:root[data-theme='black']) .drawer {
+    background: #151416;
+    color: #fff;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+
+  :global(:root[data-theme='black']) .barSection {
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  :global(:root[data-theme='black']) .menuButton {
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+  }
+
+  :global(:root[data-theme='black']) .menuDot {
+    box-shadow: 0 0 0 2px #2a292b;
+  }
+
+  :global(:root[data-theme='black']) .row {
+    color: #fff;
+  }
+
+  :global(:root[data-theme='black']) .row:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  :global(:root[data-theme='black']) .rowActive,
+  :global(:root[data-theme='black']) .rowActive:hover {
+    background: #fff;
+    color: #141315;
+  }
+
+  :global(:root[data-theme='black']) .rowCount {
+    background: #fff;
+    color: #141315;
+  }
+
+  :global(:root[data-theme='black']) .rowActive .rowCount {
+    background: #141315;
+    color: #fff;
+  }
+
+  :global(:root[data-theme='black']) .drawerGroup + .drawerGroup {
+    border-color: rgb(255 255 255 / 0.1);
+  }
+
+  :global(:root[data-theme='black']) .row:focus-visible,
+  :global(:root[data-theme='black']) .menuButton:focus-visible {
+    outline-color: #fff;
+  }
 }

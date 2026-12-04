@@ -49,8 +49,10 @@
 @media (max-width: 899px) {
   .page {
     grid-template-columns: minmax(0, 1fr);
-    padding: 10px max(10px, env(safe-area-inset-right)) calc(94px + env(safe-area-inset-bottom))
-      max(10px, env(safe-area-inset-left));
+    align-content: start;
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      calc(16px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
 }
 
