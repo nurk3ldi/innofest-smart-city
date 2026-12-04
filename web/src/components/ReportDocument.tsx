@@ -18,7 +18,7 @@ function quantity(value: number): string {
 }
 
 const STAMP: Record<RepairReport['status'], string> = {
-  pending: 'Алдын ала көрініс',
+  pending: '',
   draft: 'Жоба · қол қойылмаған',
   signed: 'Расталды',
 }
@@ -38,10 +38,12 @@ export default function ReportDocument({ report }: { report: RepairReport }) {
 
   return (
     <article className={styles.paper}>
-      <div className={`${styles.stamp} ${styles[report.status]}`}>
-        {STAMP[report.status]}
-        {report.status === 'signed' && report.signed_at ? ` · ${formatDay(report.signed_at)}` : ''}
-      </div>
+      {report.status !== 'pending' && (
+        <div className={`${styles.stamp} ${styles[report.status]}`}>
+          {STAMP[report.status]}
+          {report.status === 'signed' && report.signed_at ? ` · ${formatDay(report.signed_at)}` : ''}
+        </div>
+      )}
 
       <header className={styles.top}>
         <p className={styles.kicker}>Орындалған жұмыстар актісіне қосымша фото-есеп</p>
