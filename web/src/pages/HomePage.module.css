@@ -11,16 +11,16 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 420px;
+  grid-template-columns: 300px minmax(0, 1fr);
+  align-items: start;
   gap: 16px;
-  height: calc(100svh - 92px - env(safe-area-inset-top));
   padding: 16px max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom))
     max(20px, env(safe-area-inset-left));
 }
 
 .mapCard {
   position: relative;
-  min-height: 0;
+  height: max(460px, calc(100svh - 300px));
 }
 
 .mapFrame {
@@ -81,9 +81,9 @@
   bottom: 20px;
   z-index: 600;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  padding: 20px 28px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px 16px;
+  padding: 16px 18px;
   border-radius: 24px;
   background: rgb(90 86 88 / 0.45);
   border: 1px solid rgb(255 255 255 / 0.12);
@@ -98,7 +98,7 @@
 }
 
 .stat b {
-  font-size: 40px;
+  font-size: 28px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -244,6 +244,10 @@
     grid-template-columns: 1fr;
   }
 
+  .mapCard {
+    width: 300px;
+  }
+
   .side {
     display: none;
   }
@@ -251,22 +255,27 @@
 
 @media (max-width: 699px) {
   .layout {
-    height: calc(100svh - 70px - env(safe-area-inset-top));
+    gap: 10px;
     padding: 10px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
       max(10px, env(safe-area-inset-left));
   }
 
+  .mapCard {
+    width: 100%;
+    height: auto;
+    display: grid;
+    gap: 10px;
+  }
+
+  .mapFrame {
+    height: 320px;
+  }
+
   .stats {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
+    position: static;
     grid-template-columns: repeat(2, 1fr);
     gap: 14px 16px;
     padding: 16px 18px;
-  }
-
-  .stat b {
-    font-size: 28px;
   }
 
   .issue {

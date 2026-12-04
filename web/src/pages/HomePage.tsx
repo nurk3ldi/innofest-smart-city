@@ -2,7 +2,7 @@ import { Alert02Icon, Cancel01Icon, CheckmarkCircle02Icon, Location01Icon, UserM
 import { HugeiconsIcon } from '@hugeicons/react'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useMemo, useState } from 'react'
-import { AttributionControl, CircleMarker, MapContainer, TileLayer } from 'react-leaflet'
+import { AttributionControl, CircleMarker, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import { api } from '../api/client'
 import type { Issue } from '../api/types'
 import TopBar from '../components/TopBar'
@@ -18,6 +18,16 @@ const SEVERITY_COLOR = {
 const RESOLVED_COLOR = '#3DD68C'
 
 const colorOf = (issue: Issue) => (issue.status === 'resolved' ? RESOLVED_COLOR : SEVERITY_COLOR[issue.severity])
+
+function FitToContainer() {
+  const map = useMap()
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize())
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
+  }, [map])
+  return null
+}
 
 export default function HomePage() {
   const [issues, setIssues] = useState<Issue[]>([])
@@ -65,6 +75,7 @@ export default function HomePage() {
               zoomControl={false}
               attributionControl={false}
             >
+              <FitToContainer />
               <AttributionControl position="topright" prefix={false} />
               <TileLayer
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
