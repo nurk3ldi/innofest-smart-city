@@ -12,7 +12,7 @@ import {
   MoreHorizontalIcon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api/client'
 import { CATEGORY_ICON, CATEGORY_TINT } from './issueVisuals'
 import type { Issue, Severity } from '../api/types'
@@ -81,7 +81,9 @@ function TableFilter({
   categories: FilterOption[]
 }) {
   const [open, setOpen] = useState(false)
+  const [up, setUp] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -95,6 +97,15 @@ function TableFilter({
       document.removeEventListener('pointerdown', onPointer)
       document.removeEventListener('keydown', onKey)
     }
+  }, [open])
+
+  useLayoutEffect(() => {
+    if (!open || !ref.current || !dropdownRef.current) return
+    const trigger = ref.current.getBoundingClientRect()
+    const page = ref.current.closest('main')?.getBoundingClientRect()
+    const limit = page ? page.bottom : window.innerHeight
+    const height = dropdownRef.current.offsetHeight
+    setUp(trigger.bottom + 8 + height > limit && trigger.top - 8 - height > 80)
   }, [open])
 
   const active = Object.values(value).filter((item) => item !== 'all').length
@@ -127,7 +138,12 @@ function TableFilter({
         <HugeiconsIcon className={styles.chevron} icon={ArrowDown01Icon} size={18} strokeWidth={2} />
       </button>
       {open && (
-        <div className={styles.dropdown} role="dialog" aria-label="Сүзгі">
+        <div
+          ref={dropdownRef}
+          className={`${styles.dropdown} ${up ? styles.dropdownUp : ''}`}
+          role="dialog"
+          aria-label="Сүзгі"
+        >
           {sections.map((section) => (
             <div key={section.key} className={styles.section}>
               <span className={styles.sectionTitle}>{section.title}</span>

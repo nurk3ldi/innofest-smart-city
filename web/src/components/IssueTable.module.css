@@ -218,6 +218,11 @@
   animation: menuIn 0.16s ease;
 }
 
+.dropdownUp {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
 .menuItem.selected {
   background: rgb(255 255 255 / 0.12);
 }
