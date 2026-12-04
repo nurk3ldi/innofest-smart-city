@@ -141,3 +141,28 @@ export interface ModerationSummary {
   assigned: number
   in_progress: number
 }
+
+export interface MetaCategory {
+  code: string
+  name: string
+  organization_slug: string
+}
+
+export interface MetaLabel {
+  code: string
+  name: string
+}
+
+export interface Meta {
+  categories: MetaCategory[]
+  severities: MetaLabel[]
+  statuses: MetaLabel[]
+  organizations: Organization[]
+}
+
+export interface ModerationQuery {
+  status?: string[]
+  warranty?: boolean
+  flagged?: boolean
+  disputed?: boolean
+}

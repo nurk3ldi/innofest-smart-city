@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { ModerationSummary } from '../api/types'
+import ModeratorQueue from '../components/ModeratorQueue'
 import ProfileView from '../components/ProfileView'
 import StaffSidebar, { type SidebarItem } from '../components/StaffSidebar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
@@ -45,10 +46,12 @@ export default function ModeratorPage() {
   const raw = params.get('q') as Section | null
   const section: Section = raw && raw in LABELS ? raw : 'new'
 
+  const [tick, setTick] = useState(0)
+
   useEffect(() => {
     if (!me) return
     api.moderationSummary().then(setSummary).catch(() => setSummary(null))
-  }, [me])
+  }, [me, tick])
 
   if (!me) return <div className={styles.boot} aria-busy="true" />
 
@@ -74,7 +77,11 @@ export default function ModeratorPage() {
             <span className={styles.total}>{summary[section as keyof ModerationSummary]}</span>
           )}
         </header>
-        {section === 'profile' && <ProfileView me={me} onLogout={logout} />}
+        {section === 'profile' ? (
+          <ProfileView me={me} onLogout={logout} />
+        ) : (
+          <ModeratorQueue key={section} section={section} onChanged={() => setTick((value) => value + 1)} />
+        )}
       </main>
     </div>
   )

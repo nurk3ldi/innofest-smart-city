@@ -5,6 +5,8 @@ import type {
   Issue,
   IssueDetail,
   Me,
+  Meta,
+  ModerationQuery,
   ModerationSummary,
   SubmitResult,
 } from './types'
@@ -64,6 +66,27 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ role, organization_slug: organizationSlug ?? null }),
+    }),
+  meta: () => request<Meta>('/api/v1/meta'),
+  moderationIssues: (query: ModerationQuery) => {
+    const params = new URLSearchParams()
+    for (const status of query.status ?? []) params.append('status', status)
+    if (query.warranty !== undefined) params.set('warranty', String(query.warranty))
+    if (query.flagged !== undefined) params.set('flagged', String(query.flagged))
+    if (query.disputed !== undefined) params.set('disputed', String(query.disputed))
+    return request<Issue[]>(`/api/v1/moderation/issues?${params}`)
+  },
+  assign: (id: number, body: { organization_slug: string; category?: string; severity?: string; note?: string }) =>
+    request<IssueDetail>(`/api/v1/moderation/issues/${id}/assign`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  reject: (id: number, reason: string) =>
+    request<IssueDetail>(`/api/v1/moderation/issues/${id}/reject`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason }),
     }),
   moderationSummary: () => request<ModerationSummary>('/api/v1/moderation/summary'),
   logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
