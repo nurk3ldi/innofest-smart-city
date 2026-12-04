@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--bg);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
   padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
 }
