@@ -1,4 +1,4 @@
-import { ViewIcon, ViewOffSlashIcon } from '@hugeicons/core-free-icons'
+import { ArrowLeft01Icon, ViewIcon, ViewOffSlashIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -65,6 +65,14 @@ export default function LoginPage() {
 
   return (
     <div className={styles.page}>
+      <button
+        type="button"
+        className={styles.back}
+        onClick={() => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate('/'))}
+      >
+        <HugeiconsIcon icon={ArrowLeft01Icon} size={20} strokeWidth={2} />
+        Артқа
+      </button>
       <main className={styles.card}>
         <Link to="/" className={styles.brand} aria-label="Snappo, басты бет">
           <Logo className={styles.logo} />
