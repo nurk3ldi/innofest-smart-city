@@ -5,7 +5,7 @@ export default function Header() {
   return (
     <header className={styles.header}>
       <Link to="/" className={styles.brand}>
-        Aiqala
+        Snappo
       </Link>
       <Link to="/home" className={styles.action}>
         Жалғастыру

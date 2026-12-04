@@ -41,7 +41,7 @@ export default function TopBar() {
       <header className={styles.bar}>
         <Link to="/home" className={styles.brand}>
           <Logo className={styles.logo} />
-          Aiqala
+          Snappo
         </Link>
 
         <nav className={styles.nav} aria-label="Негізгі мәзір">

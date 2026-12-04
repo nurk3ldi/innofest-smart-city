@@ -11,7 +11,7 @@ export default function Robot({ className }: { className?: string }) {
   const id = useId().replace(/:/g, '')
   const url = (name: string) => `url(#${id}${name})`
   return (
-    <svg className={className} viewBox="60 20 1040 1020" role="img" aria-label="Aiqala ЖИ">
+    <svg className={className} viewBox="60 20 1040 1020" role="img" aria-label="Snappo ЖИ">
       <defs>
         <filter id={`${id}plastic`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
           <feGaussianBlur in="SourceAlpha" stdDeviation="22" result="blur" />
