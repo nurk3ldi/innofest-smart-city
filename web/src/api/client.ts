@@ -1,13 +1,57 @@
+import type { SubmitResult } from './types'
+
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
+export class ApiError extends Error {
+  status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, init)
+  let response: Response
+  try {
+    response = await fetch(`${API_URL}${path}`, init)
+  } catch {
+    throw new ApiError(0, 'Интернет байланысы жоқ')
+  }
   if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`)
+    let message = 'Қате орын алды, қайталап көріңіз'
+    try {
+      const body = await response.json()
+      if (typeof body?.detail === 'string') message = body.detail
+    } catch {
+      message = `Сервер қатесі (${response.status})`
+    }
+    throw new ApiError(response.status, message)
   }
   return response.json() as Promise<T>
 }
 
+export interface SubmitIssueInput {
+  reporterId: string
+  lat: number
+  lng: number
+  text: string
+  address: string
+  file: Blob
+  fileName: string
+  isVideo: boolean
+}
+
 export const api = {
   health: () => request<{ status: string }>('/api/health'),
+  submitIssue: (input: SubmitIssueInput) => {
+    const form = new FormData()
+    form.append('reporter_id', input.reporterId)
+    form.append('lat', String(input.lat))
+    form.append('lng', String(input.lng))
+    form.append('text', input.text)
+    if (input.address) form.append('address', input.address)
+    form.append(input.isVideo ? 'video' : 'photo', input.file, input.fileName)
+    return request<SubmitResult>('/api/v1/issues', { method: 'POST', body: form })
+  },
 }

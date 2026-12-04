@@ -1,0 +1,76 @@
+export type Severity = 'low' | 'medium' | 'high'
+
+export type Status = 'new' | 'assigned' | 'in_progress' | 'resolved' | 'rejected'
+
+export interface Organization {
+  id: number
+  slug: string
+  name: string
+  description: string
+  color: string
+}
+
+export interface IssueEvent {
+  status: Status
+  status_label: string
+  actor: 'citizen' | 'ai' | 'moderator' | 'organization'
+  note: string
+  created_at: string
+}
+
+export interface IssueReport {
+  id: number
+  text: string
+  photo_url: string | null
+  video_url: string | null
+  lat: number
+  lng: number
+  created_at: string
+}
+
+export interface Issue {
+  id: number
+  status: Status
+  status_label: string
+  category: string
+  category_label: string
+  severity: Severity
+  severity_label: string
+  title: string
+  summary: string
+  lat: number
+  lng: number
+  address: string
+  photo_url: string | null
+  after_photo_url: string | null
+  organization: Organization | null
+  reports_count: number
+  confirmations_count: number
+  priority: number
+  ai_flagged: boolean
+  created_at: string
+  updated_at: string
+  resolved_at: string | null
+}
+
+export interface IssueDetail extends Issue {
+  formal_text: string
+  video_url: string | null
+  suggested_organization: Organization | null
+  ai_status: 'done' | 'failed' | 'pending'
+  ai_confidence: number | null
+  ai_flag_reason: string | null
+  rejection_reason: string | null
+  resolution_note: string | null
+  fix_verified: boolean | null
+  fix_comment: string | null
+  citizen_feedback: 'confirmed' | 'disputed' | null
+  events: IssueEvent[]
+  reports: IssueReport[]
+}
+
+export interface SubmitResult {
+  issue: IssueDetail
+  merged: boolean
+  ai_available: boolean
+}

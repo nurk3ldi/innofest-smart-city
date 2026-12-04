@@ -1,10 +1,13 @@
-import { useEffect } from 'react'
-import { api } from './api/client'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import ReportPage from './pages/ReportPage'
 
 export default function App() {
-  useEffect(() => {
-    api.health().catch(() => undefined)
-  }, [])
-
-  return <div />
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/report" element={<ReportPage />} />
+        <Route path="*" element={<Navigate to="/report" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
 }
