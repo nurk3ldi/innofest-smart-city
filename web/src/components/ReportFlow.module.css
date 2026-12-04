@@ -186,6 +186,10 @@
   gap: 10px;
 }
 
+.actionsEnd {
+  justify-content: flex-end;
+}
+
 .primary,
 .ghost {
   height: 48px;
@@ -229,30 +233,40 @@
 
 .workGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
   gap: 16px;
 }
 
 .previewCol {
-  position: sticky;
-  top: 20px;
-  display: grid;
-  gap: 12px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 28px;
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .previewCol > button {
-  height: 520px;
+  flex: 1;
+  height: auto;
+  min-height: 420px;
 }
 
 .previewEmpty {
-  height: 520px;
+  flex: 1;
+  min-height: 300px;
   display: grid;
   place-content: center;
   justify-items: center;
   gap: 8px;
   padding: 24px;
-  border: 1.5px dashed rgb(255 255 255 / 0.22);
+  border: 1.5px dashed rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.04);
   border-radius: 20px;
   text-align: center;
   color: rgb(255 255 255 / 0.6);
@@ -384,28 +398,103 @@
 .field select,
 .field textarea {
   width: 100%;
-  min-height: 46px;
-  padding: 0 12px;
-  border: 1px solid rgb(255 255 255 / 0.16);
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid transparent;
   border-radius: 14px;
-  background: #2b292b;
+  background: rgb(255 255 255 / 0.08);
   color: #fff;
   font: inherit;
   font-size: 14px;
   color-scheme: dark;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.field select {
+  appearance: none;
+  padding-right: 42px;
+  cursor: pointer;
+}
+
+.field select option {
+  background: #2b292b;
 }
 
 .field textarea {
-  padding: 12px;
-  resize: vertical;
+  padding: 13px 14px;
+  resize: none;
   line-height: 1.5;
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  background: rgb(255 255 255 / 0.11);
 }
 
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
   outline: none;
-  border-color: rgb(255 255 255 / 0.5);
+  background: rgb(255 255 255 / 0.11);
+  border-color: rgb(255 255 255 / 0.45);
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: rgb(255 255 255 / 0.38);
+}
+
+.control {
+  position: relative;
+  display: block;
+}
+
+.controlIcon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgb(255 255 255 / 0.7);
+  pointer-events: none;
+}
+
+.control input {
+  padding-right: 48px;
+}
+
+.controlButton {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgb(255 255 255 / 0.7);
+  cursor: pointer;
+}
+
+.controlButton:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+
+.picker {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px !important;
+  min-height: 0 !important;
+  height: 1px;
+  padding: 0 !important;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .field input:disabled {
@@ -558,18 +647,17 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .previewCol {
-    position: static;
-  }
-
   .previewCol > button,
   .previewEmpty {
+    flex: none;
+    min-height: 0;
     height: 300px;
   }
 }
 
 @media (max-width: 560px) {
-  .panel {
+  .panel,
+  .previewCol {
     padding: 20px 14px;
   }
 

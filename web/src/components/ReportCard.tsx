@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { useEffect, useState } from 'react'
 import { ApiError, api } from '../api/client'
 import type { RepairReport } from '../api/types'
+import { DateField } from './Fields'
 import { money } from './ReportDocument'
 import styles from './ReportFlow.module.css'
 import ReportPreview, { ReportViewer } from './ReportPreview'
@@ -164,7 +165,7 @@ function Editor({
         </label>
         <label className={`${styles.field} ${styles.wide}`}>
           <span>Шарт күні</span>
-          <input type="date" value={contractDate} onChange={(event) => setContractDate(event.target.value)} />
+          <DateField label="Шарт күні" value={contractDate} onChange={setContractDate} />
         </label>
         <label className={`${styles.field} ${styles.wide}`}>
           <span>Жұмыстың сипаттамасы</span>

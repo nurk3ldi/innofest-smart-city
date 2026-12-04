@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 import { ApiError, api } from '../api/client'
 import type { IssueDetail, OrganizationProfile, RepairReport } from '../api/types'
 import { compressImage } from '../lib/image'
+import { DateField, SelectField } from './Fields'
 import ReportPreview from './ReportPreview'
 import { formatDay, money } from './ReportDocument'
 import styles from './ReportFlow.module.css'
@@ -97,7 +98,7 @@ function RequisitesStep({
           </dd>
         </div>
       </dl>
-      <div className={styles.actions}>
+      <div className={`${styles.actions} ${styles.actionsEnd}`}>
         <button type="button" className={styles.primary} onClick={onNext}>
           Келесі
         </button>
@@ -300,13 +301,12 @@ function WorkStep({
           </label>
           <label className={styles.field}>
             <span>Кепілдік мерзімі</span>
-            <select value={form.warrantyMonths} onChange={(event) => update({ warrantyMonths: Number(event.target.value) })}>
-              {WARRANTY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <SelectField
+              label="Кепілдік мерзімі"
+              value={form.warrantyMonths}
+              options={WARRANTY_OPTIONS}
+              onChange={(warrantyMonths) => update({ warrantyMonths })}
+            />
           </label>
           <label className={styles.field}>
             <span>Шарт №</span>
@@ -318,7 +318,7 @@ function WorkStep({
           </label>
           <label className={styles.field}>
             <span>Шарт күні</span>
-            <input type="date" value={form.contractDate} onChange={(event) => update({ contractDate: event.target.value })} />
+            <DateField label="Шарт күні" value={form.contractDate} onChange={(contractDate) => update({ contractDate })} />
           </label>
           <label className={`${styles.field} ${styles.wide}`}>
             <span>Не істелді (міндетті емес)</span>
@@ -339,7 +339,7 @@ function WorkStep({
         )}
         {error && <p className={styles.error}>{error}</p>}
 
-        <div className={styles.actions}>
+        <div className={`${styles.actions} ${styles.actionsEnd}`}>
           {report && !dirty ? (
             <button type="button" className={styles.primary} onClick={onNext}>
               Келесі
@@ -408,7 +408,7 @@ function ConfirmStep({
           өзгертіп, бағаларын толтырып, соңында қол қоясыз.
         </p>
         {error && <p className={styles.error}>{error}</p>}
-        <div className={styles.actions}>
+        <div className={`${styles.actions} ${styles.actionsEnd}`}>
           <button type="button" className={styles.primary} disabled={busy} onClick={submit}>
             {busy ? 'Жіберілуде…' : 'Растау'}
           </button>
