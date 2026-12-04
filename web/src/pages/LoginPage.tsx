@@ -61,6 +61,7 @@ export default function LoginPage() {
   const moderator = demo.find((account) => account.role === 'moderator')
   const organization = demo.find((account) => account.role === 'organization')
   const akimat = demo.find((account) => account.role === 'akimat')
+  const admin = demo.find((account) => account.role === 'admin')
 
   return (
     <div className={styles.page}>
@@ -137,7 +138,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {(moderator || organization || akimat) && (
+        {(moderator || organization || akimat || admin) && (
           <>
             <p className={styles.or}>Демо ретінде</p>
             <div className={styles.demo}>
@@ -162,6 +163,16 @@ export default function LoginPage() {
                 </button>
               )}
             </div>
+            {admin && (
+              <button
+                className={`${styles.secondary} ${styles.full}`}
+                type="button"
+                disabled={busy}
+                onClick={() => enter(() => api.demoLogin('admin'))}
+              >
+                Әкімші
+              </button>
+            )}
           </>
         )}
       </main>

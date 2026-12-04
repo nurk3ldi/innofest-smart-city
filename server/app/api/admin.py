@@ -40,8 +40,10 @@ async def create_user(body: AdminUserIn, request: Request, session: Session) -> 
 @router.patch("/users/{user_id}", response_model=AdminUserOut)
 async def update_user(user_id: int, body: AdminUserPatch, request: Request, session: Session, actor: Admin) -> AdminUserOut:
     updated = await admin.update_user(session, user_id, body, actor)
-    changes = ", ".join(f"{key}={value}" for key, value in body.model_dump(exclude_unset=True).items())
-    request.state.audit_detail = f"{updated.email}: {changes}"
+    role_label = {"admin": "әкімші", "akimat": "әкімдік", "moderator": "бақылаушы", "organization": "мекеме"}
+    status = "белсенді" if updated.is_active else "бұғатталды"
+    organization = f" ({updated.organization.name})" if updated.organization else ""
+    request.state.audit_detail = f"{updated.full_name} · {updated.email} · {role_label.get(updated.role, updated.role)}{organization} · {status}"
     return updated
 
 

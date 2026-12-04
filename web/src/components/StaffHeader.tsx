@@ -1,6 +1,7 @@
-import { ArrowLeft01Icon, Logout01Icon, Mail01Icon, UserIcon } from '@hugeicons/core-free-icons'
+import { ArrowLeft01Icon, Logout01Icon, Mail01Icon, UserGroupIcon, UserIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { api } from '../api/client'
 import type { Me, StaffNotifications } from '../api/types'
 import styles from './StaffHeader.module.css'
@@ -118,6 +119,8 @@ function Inbox({ onOpenIssue }: { onOpenIssue: (id: number) => void }) {
 function Account({ me, onProfile, onLogout }: { me: Me; onProfile: () => void; onLogout: () => void }) {
   const [open, setOpen] = useState(false)
   const ref = useDismiss(open, () => setOpen(false))
+  const navigate = useNavigate()
+  const location = useLocation()
   const name = me.full_name || me.email
 
   return (
@@ -149,6 +152,20 @@ function Account({ me, onProfile, onLogout }: { me: Me; onProfile: () => void; o
             <HugeiconsIcon icon={UserIcon} size={18} strokeWidth={1.8} />
             Профиль
           </button>
+          {me.role === 'admin' && location.pathname !== '/admin' && (
+            <button
+              type="button"
+              role="menuitem"
+              className={styles.menuItem}
+              onClick={() => {
+                setOpen(false)
+                navigate('/admin')
+              }}
+            >
+              <HugeiconsIcon icon={UserGroupIcon} size={18} strokeWidth={1.8} />
+              Әкімші панелі
+            </button>
+          )}
           <button type="button" role="menuitem" className={`${styles.menuItem} ${styles.danger}`} onClick={onLogout}>
             <HugeiconsIcon icon={Logout01Icon} size={18} strokeWidth={1.8} />
             Шығу

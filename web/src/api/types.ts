@@ -128,7 +128,7 @@ export interface Me {
 }
 
 export interface DemoAccount {
-  role: 'moderator' | 'organization' | 'akimat'
+  role: 'moderator' | 'organization' | 'akimat' | 'admin'
   label: string
   organization: Organization | null
 }
@@ -385,4 +385,67 @@ export interface AkimatIssueQuery {
   organization?: string
   overdue?: boolean
   disputed?: boolean
+}
+
+export interface AdminUser {
+  id: number
+  email: string
+  full_name: string
+  role: StaffRole
+  organization: Organization | null
+  is_active: boolean
+  is_demo: boolean
+  created_at: string
+  last_login_at: string | null
+}
+
+export interface AdminUserInput {
+  email: string
+  full_name: string
+  role: StaffRole
+  organization_slug?: string
+  password: string
+}
+
+export interface AdminUserPatch {
+  full_name?: string
+  role?: StaffRole
+  organization_slug?: string
+  is_active?: boolean
+}
+
+export interface AdminOrganization {
+  id: number
+  slug: string
+  name: string
+  description: string
+  color: string
+  users: number
+  open_issues: number
+  categories: string[]
+}
+
+export interface AdminOrganizationInput {
+  slug: string
+  name: string
+  description: string
+  color: string
+}
+
+export interface CategoryRoute {
+  code: string
+  name: string
+  organization_slug: string
+}
+
+export type AuditRole = StaffRole | 'citizen' | 'guest'
+
+export interface AuditEntry {
+  id: number
+  created_at: string
+  actor_name: string
+  actor_role: AuditRole
+  action: string
+  issue_id: number | null
+  detail: string
 }

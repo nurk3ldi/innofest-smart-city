@@ -6,6 +6,7 @@ import type { Me, StaffRole } from '../api/types'
 export function staffHome(role: StaffRole): string {
   if (role === 'organization') return '/organization'
   if (role === 'akimat') return '/akimat'
+  if (role === 'admin') return '/admin'
   return '/moderator'
 }
 

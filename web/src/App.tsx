@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import AdminPage from './pages/AdminPage'
 import AkimatPage from './pages/AkimatPage'
 import LandingPage from './pages/LandingPage'
 import HomePage from './pages/HomePage'
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/moderator" element={<ModeratorPage />} />
         <Route path="/organization" element={<OrganizationPage />} />
         <Route path="/akimat" element={<AkimatPage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="/map" element={<Navigate to="/home" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -1,4 +1,12 @@
 import type {
+  AdminOrganization,
+  AdminOrganizationInput,
+  AdminUser,
+  AdminUserInput,
+  AdminUserPatch,
+  AuditEntry,
+  AuditRole,
+  CategoryRoute,
   AkimatIssueQuery,
   AkimatOverview,
   AkimatSummary,
@@ -169,6 +177,53 @@ export const api = {
   staffNotifications: () => request<StaffNotifications>('/api/v1/auth/notifications'),
   readStaffNotifications: () => request<void>('/api/v1/auth/notifications/read', { method: 'POST' }),
   moderationSummary: () => request<ModerationSummary>('/api/v1/moderation/summary'),
+  adminUsers: () => request<AdminUser[]>('/api/v1/admin/users'),
+  createUser: (body: AdminUserInput) =>
+    request<AdminUser>('/api/v1/admin/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  updateUser: (id: number, body: AdminUserPatch) =>
+    request<AdminUser>(`/api/v1/admin/users/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  setUserPassword: (id: number, password: string) =>
+    request<void>(`/api/v1/admin/users/${id}/password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    }),
+  adminOrganizations: () => request<AdminOrganization[]>('/api/v1/admin/organizations'),
+  createOrganization: (body: AdminOrganizationInput) =>
+    request<AdminOrganization>('/api/v1/admin/organizations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  updateOrganization: (slug: string, body: Partial<Omit<AdminOrganizationInput, 'slug'>>) =>
+    request<AdminOrganization>(`/api/v1/admin/organizations/${slug}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  categoryRoutes: () => request<CategoryRoute[]>('/api/v1/admin/categories'),
+  setCategoryRoute: (code: string, organizationSlug: string) =>
+    request<CategoryRoute>(`/api/v1/admin/categories/${code}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ organization_slug: organizationSlug }),
+    }),
+  auditLog: (query: { role?: AuditRole; q?: string; beforeId?: number }) => {
+    const params = new URLSearchParams({ limit: '100' })
+    if (query.role) params.set('role', query.role)
+    if (query.q?.trim()) params.set('q', query.q.trim())
+    if (query.beforeId) params.set('before_id', String(query.beforeId))
+    return request<AuditEntry[]>(`/api/v1/admin/audit?${params}`)
+  },
+  resetDemo: () => request<{ issues: number }>('/api/v1/admin/demo/reset', { method: 'POST' }),
   akimatOverview: () => request<AkimatOverview>('/api/v1/akimat/overview'),
   akimatSummary: () => request<AkimatSummary>('/api/v1/akimat/summary'),
   akimatIssues: (query: AkimatIssueQuery) => {
