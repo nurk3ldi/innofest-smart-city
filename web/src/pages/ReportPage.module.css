@@ -274,8 +274,12 @@
 
 @media (max-width: 699px) {
   .page {
+    padding-top: 0;
     padding-left: 0;
     padding-right: 0;
+    min-height: calc(100svh - 57px - env(safe-area-inset-top));
+    background: var(--surface);
+    align-content: start;
   }
 
   .card {
@@ -294,7 +298,7 @@
     right: max(16px, env(safe-area-inset-right));
     bottom: calc(16px + env(safe-area-inset-bottom));
     z-index: 2;
-    box-shadow: 0 0 0 16px var(--bg);
+    box-shadow: 0 0 0 16px var(--surface);
   }
 }
 
