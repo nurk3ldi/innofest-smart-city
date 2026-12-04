@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Басты бет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#">Ақылды қала</a>
+  <nav class="nav">
+    <a class="active" href="#">Басты бет</a>
+    <a href="../report/index.html">Шағым жіберу</a>
+  </nav>
+  <button class="avatar" type="button" aria-label="Профиль">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.4-3 4-4.5 7-4.5s5.6 1.5 7 4.5"/></svg>
+  </button>
+  <button class="menu" type="button" aria-label="Мәзір">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+</header>
+
+<main class="home">
+  <section class="map-wrap">
+    <div id="map" class="map"></div>
+
+    <article class="issue" id="issue" hidden>
+      <button class="close" id="close" type="button" aria-label="Жабу">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="issue-photo" id="issuePhoto"></div>
+      <div class="issue-body">
+        <span class="status" id="issueStatus"></span>
+        <h2 id="issueTitle"></h2>
+        <dl class="facts">
+          <div><dt>Қауіптілігі</dt><dd><i class="dot" id="issueDot"></i><span id="issueSeverity"></span></dd></div>
+          <div><dt>Мекеме</dt><dd id="issueOrg"></dd></div>
+          <div><dt>Растады</dt><dd id="issueVotes"></dd></div>
+        </dl>
+        <div class="issue-actions">
+          <button class="btn ghost" id="seen" type="button">Мен де көрдім</button>
+          <button class="btn dark" type="button">Толығырақ</button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <aside class="quick">
+    <a class="action primary" href="../report/index.html">
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+      <span class="text"><b>Шағым жіберу</b><small>Фото түсіріп жіберу</small></span>
+    </a>
+    <a class="action" href="#">
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span>
+      <span class="text"><b>Шағымдарым</b><small>3 шағым</small></span>
+    </a>
+    <a class="action" href="#">
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
+      <span class="text"><b>Хабарламалар</b><small>2 жаңа</small></span>
+      <span class="badge">2</span>
+    </a>
+    <button class="action" id="resolvedToggle" type="button" aria-pressed="false">
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+      <span class="text"><b>Шешілгендер</b><small>Картада көрсету</small></span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+  </aside>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
