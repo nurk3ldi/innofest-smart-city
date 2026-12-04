@@ -8,6 +8,7 @@ import styles from './TopBar.module.css'
 const NAV_ITEMS = [
   { to: '/home', label: 'Басты бет' },
   { to: '/report', label: 'Шағым жіберу' },
+  { to: '/my', label: 'Менің шағымдарым' },
 ]
 
 export default function TopBar() {

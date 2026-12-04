@@ -30,3 +30,17 @@ export const CATEGORY_TINT: Record<string, string> = {
   transport: '#5a5f86',
   hazard: '#86504f',
 }
+
+export const SEVERITY_COLOR: Record<string, string> = {
+  high: '#FF5C5C',
+  medium: '#FF9F43',
+  low: '#F5D547',
+}
+
+export const STATUS_COLOR: Record<string, string> = {
+  new: '#FFFFFF',
+  assigned: '#FF9F43',
+  in_progress: '#F5D547',
+  resolved: '#3DD68C',
+  rejected: '#9a9698',
+}

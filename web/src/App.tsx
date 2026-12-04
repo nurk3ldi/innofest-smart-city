@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import LandingPage from './pages/LandingPage'
 import HomePage from './pages/HomePage'
+import MyIssuesPage from './pages/MyIssuesPage'
 import ReportPage from './pages/ReportPage'
 
 export default function App() {
@@ -10,6 +11,8 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/report" element={<ReportPage />} />
+        <Route path="/my" element={<MyIssuesPage />} />
+        <Route path="/my/:id" element={<MyIssuesPage />} />
         <Route path="/map" element={<Navigate to="/home" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
