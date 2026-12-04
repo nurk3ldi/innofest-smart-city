@@ -7,7 +7,7 @@ import {
   Search01Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { Issue, IssueDetail, IssueEvent, Meta, ModerationQuery } from '../api/types'
@@ -19,6 +19,8 @@ import { CATEGORY_ICON, CATEGORY_TINT, SEVERITY_COLOR, STATUS_COLOR } from './is
 import styles from './ModeratorQueue.module.css'
 
 export type QueueSection = 'new' | 'warranty' | 'flagged' | 'ai_failed' | 'disputed' | 'assigned' | 'in_progress'
+
+export type QueueAction = (issue: IssueDetail, onDone: (message: string) => void) => ReactNode
 
 const QUERIES: Record<QueueSection, ModerationQuery> = {
   new: { status: ['new'] },
@@ -87,18 +89,28 @@ function Thumb({ issue }: { issue: Issue }) {
   )
 }
 
-function Badges({ issue }: { issue: Issue }) {
+function Badges({ issue, moderation = true }: { issue: Issue; moderation?: boolean }) {
   return (
     <>
       {issue.warranty_case && <span className={`${styles.badge} ${styles.warranty}`}>Кепілдік</span>}
-      {issue.ai_flagged && <span className={`${styles.badge} ${styles.flagged}`}>Күмәнді</span>}
-      {issue.ai_status === 'failed' && <span className={styles.badge}>ЖИ жоқ</span>}
+      {moderation && issue.ai_flagged && <span className={`${styles.badge} ${styles.flagged}`}>Күмәнді</span>}
+      {moderation && issue.ai_status === 'failed' && <span className={styles.badge}>ЖИ жоқ</span>}
       {issue.citizen_feedback === 'disputed' && <span className={`${styles.badge} ${styles.disputed}`}>Даулы</span>}
     </>
   )
 }
 
-function Row({ issue, active, onClick }: { issue: Issue; active: boolean; onClick: () => void }) {
+function Row({
+  issue,
+  active,
+  moderation,
+  onClick,
+}: {
+  issue: Issue
+  active: boolean
+  moderation: boolean
+  onClick: () => void
+}) {
   return (
     <button className={`${shared.row} ${active ? shared.rowActive : ''}`} type="button" onClick={onClick} aria-current={active}>
       <Thumb issue={issue} />
@@ -109,7 +121,7 @@ function Row({ issue, active, onClick }: { issue: Issue; active: boolean; onClic
             <i style={{ background: SEVERITY_COLOR[issue.severity] }} />
             {issue.severity_label}
           </span>
-          <Badges issue={issue} />
+          <Badges issue={issue} moderation={moderation} />
           <span className={shared.ago}>
             {issue.reports_count + issue.confirmations_count} адам · {ago(issue.created_at)}
           </span>
@@ -380,14 +392,59 @@ function Decision({ issue, meta, onDone }: DecisionProps) {
   )
 }
 
+function Repair({ issue }: { issue: IssueDetail }) {
+  if (issue.status !== 'resolved') return null
+  return (
+    <section className={shared.block}>
+      <h3 className={shared.blockTitle}>Жөндеу</h3>
+      <dl className={shared.facts}>
+        {issue.resolved_at && (
+          <div>
+            <dt>Шешілді</dt>
+            <dd>{formatDate(issue.resolved_at)}</dd>
+          </div>
+        )}
+        {issue.warranty_until && (
+          <div>
+            <dt>Кепілдік</dt>
+            <dd>{formatDate(issue.warranty_until).split(' ·')[0]} дейін</dd>
+          </div>
+        )}
+        {issue.contractor && (
+          <div className={styles.wideFact}>
+            <dt>Мердігер</dt>
+            <dd>{issue.contractor}</dd>
+          </div>
+        )}
+        {issue.fix_comment && (
+          <div className={styles.wideFact}>
+            <dt>{issue.fix_verified ? 'ЖИ растады' : 'ЖИ тексерісі'}</dt>
+            <dd>{issue.fix_comment}</dd>
+          </div>
+        )}
+        {issue.resolution_note && (
+          <div className={styles.wideFact}>
+            <dt>Мекеме жазбасы</dt>
+            <dd>{issue.resolution_note}</dd>
+          </div>
+        )}
+      </dl>
+    </section>
+  )
+}
+
 function Detail({
   issue,
   meta,
+  action,
+  disputeNote,
   onBack,
   onDone,
 }: {
   issue: IssueDetail
   meta: Meta | null
+  action?: QueueAction
+  disputeNote: string
   onBack: () => void
   onDone: (message: string) => void
 }) {
@@ -412,7 +469,7 @@ function Detail({
             <i style={{ background: STATUS_COLOR[issue.status] }} />
             {issue.status_label}
           </span>
-          <Badges issue={issue} />
+          <Badges issue={issue} moderation={!action} />
         </div>
         <h2 className={shared.detailTitle}>{issue.title || 'Шағым'}</h2>
         <p className={shared.date}>
@@ -420,21 +477,27 @@ function Detail({
         </p>
       </header>
 
-      {issue.ai_flagged && issue.ai_flag_reason && (
+      {!action && issue.ai_flagged && issue.ai_flag_reason && (
         <p className={styles.flagNote}>
           <b>ЖИ күмәнданды:</b> {issue.ai_flag_reason}
         </p>
       )}
-      {issue.ai_status === 'failed' && <p className={styles.note}>ЖИ бұл шағымды талдай алмады — санат пен мекемені өзіңіз таңдаңыз.</p>}
+      {!action && issue.ai_status === 'failed' && <p className={styles.note}>ЖИ бұл шағымды талдай алмады — санат пен мекемені өзіңіз таңдаңыз.</p>}
       {issue.citizen_feedback === 'disputed' && (
-        <p className={styles.disputeNote}>Тұрғын мәселе шешілмеген деп қайта ашты. Мекемеге қайта жіберіңіз немесе басқа мекемені таңдаңыз.</p>
+        <p className={styles.disputeNote}>{disputeNote}</p>
       )}
 
-      {canDecide && (
-        <div className={styles.pad}>
-          <Decision key={issue.id} issue={issue} meta={meta} onDone={onDone} />
-        </div>
+      {action ? (
+        action(issue, onDone)
+      ) : (
+        canDecide && (
+          <div className={styles.pad}>
+            <Decision key={issue.id} issue={issue} meta={meta} onDone={onDone} />
+          </div>
+        )
       )}
+
+      <Repair issue={issue} />
 
       {issue.warranty && (
         <div className={styles.pad}>
@@ -623,11 +686,19 @@ export default function ModeratorQueue({
   title,
   total,
   onChanged,
+  load,
+  empty,
+  action,
+  disputeNote = 'Тұрғын мәселе шешілмеген деп қайта ашты. Мекемеге қайта жіберіңіз немесе басқа мекемені таңдаңыз.',
 }: {
-  section: QueueSection
+  section: string
   title: string
   total: number | undefined
   onChanged: () => void
+  load?: () => Promise<Issue[]>
+  empty?: string
+  action?: QueueAction
+  disputeNote?: string
 }) {
   const desktop = useDesktop()
   const [params, setParams] = useSearchParams()
@@ -684,8 +755,7 @@ export default function ModeratorQueue({
   useEffect(() => {
     let active = true
     setListError(false)
-    api
-      .moderationIssues(QUERIES[section])
+    ;(load ? load() : api.moderationIssues(QUERIES[section as QueueSection]))
       .then((items) => {
         if (!active) return
         setIssues(section === 'ai_failed' ? items.filter((item) => item.ai_status === 'failed') : items)
@@ -775,7 +845,7 @@ export default function ModeratorQueue({
             </div>
           ) : issues.length === 0 ? (
             <div className={shared.empty}>
-              <p>{EMPTY[section]}</p>
+              <p>{empty ?? EMPTY[section as QueueSection]}</p>
             </div>
           ) : visible!.length === 0 ? (
             <div className={shared.empty}>
@@ -785,7 +855,7 @@ export default function ModeratorQueue({
             <ul className={shared.list}>
               {visible!.map((issue) => (
                 <li key={issue.id}>
-                  <Row issue={issue} active={issue.id === selectedId} onClick={() => select(issue.id)} />
+                  <Row issue={issue} active={issue.id === selectedId} moderation={!action} onClick={() => select(issue.id)} />
                 </li>
               ))}
             </ul>
@@ -808,7 +878,15 @@ export default function ModeratorQueue({
           ) : !current ? (
             <div className={shared.loading} aria-busy="true" />
           ) : (
-            <Detail key={current.id} issue={current} meta={meta} onBack={() => select(null)} onDone={onDone} />
+            <Detail
+              key={current.id}
+              issue={current}
+              meta={meta}
+              action={action}
+              disputeNote={disputeNote}
+              onBack={() => select(null)}
+              onDone={onDone}
+            />
           )}
         </section>
       )}

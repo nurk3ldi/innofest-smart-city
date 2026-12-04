@@ -9,6 +9,8 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { Issue } from '../api/types'
+import ModeratorQueue from '../components/ModeratorQueue'
+import OrganizationAction from '../components/OrganizationAction'
 import ProfileView from '../components/ProfileView'
 import StaffSidebar, { type SidebarItem } from '../components/StaffSidebar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
@@ -28,6 +30,12 @@ const PAPERS: { key: Section; label: string; icon: SidebarItem['icon'] }[] = [
   { key: 'reports', label: 'Жөндеу есептері', icon: DocumentValidationIcon },
   { key: 'requisites', label: 'Деректемелер', icon: LicenseDraftIcon },
 ]
+
+const EMPTY: Record<WorkSection, string> = {
+  assigned: 'Жаңа тапсырма жоқ',
+  in_progress: 'Жұмыстағы шағым жоқ',
+  resolved: 'Әзірге шешілген шағым жоқ',
+}
 
 const LABELS = {
   ...Object.fromEntries([...WORK, ...PAPERS].map((item) => [item.key, item.label])),
@@ -79,11 +87,28 @@ export default function OrganizationPage() {
         onProfile={() => setParams({ q: 'profile' })}
       />
       <main className={styles.main}>
-        <header className={styles.head}>
-          <h1 className={styles.title}>{LABELS[section]}</h1>
-          {total !== undefined && <span className={styles.total}><span className="num">{total}</span></span>}
-        </header>
-        {section === 'profile' && <ProfileView me={me} onLogout={logout} />}
+        {section === 'assigned' || section === 'in_progress' || section === 'resolved' ? (
+          slug ? (
+            <ModeratorQueue
+              key={section}
+              section={section}
+              title={LABELS[section]}
+              total={total}
+              empty={EMPTY[section]}
+              disputeNote="Тұрғын жұмыс сапасыз деп қайта ашты. Жұмысты қайта тексеріңіз."
+              load={() => api.organizationIssues(slug).then((items) => items.filter((item) => item.status === section))}
+              action={(issue, onDone) => <OrganizationAction key={issue.id} slug={slug} issue={issue} onDone={onDone} />}
+              onChanged={() => setTick((value) => value + 1)}
+            />
+          ) : null
+        ) : (
+          <>
+            <header className={styles.head}>
+              <h1 className={styles.title}>{LABELS[section]}</h1>
+            </header>
+            {section === 'profile' && <ProfileView me={me} onLogout={logout} />}
+          </>
+        )}
       </main>
     </div>
   )

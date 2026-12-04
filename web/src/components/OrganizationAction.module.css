@@ -1,0 +1,126 @@
+.hidden {
+  display: none;
+}
+
+.lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.pick {
+  min-height: 150px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 20px;
+  border: 1.5px dashed rgb(255 255 255 / 0.3);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.04);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pick:hover {
+  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.5);
+}
+
+.pick span {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pick small {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.preview {
+  position: relative;
+  height: 220px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #1c1b1d;
+}
+
+.preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.previewLabel {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: #141315;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.remove {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(20 19 21 / 0.8);
+  color: #fff;
+  cursor: pointer;
+}
+
+.input {
+  height: 46px;
+  width: 100%;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 14px;
+  background: #2b292b;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  color-scheme: dark;
+}
+
+.input:focus {
+  outline: none;
+  border-color: rgb(255 255 255 / 0.5);
+}
+
+.input:disabled {
+  opacity: 0.7;
+}
+
+.invalid {
+  border-color: #ff5c5c;
+}
+
+.hint {
+  font-size: 12px;
+  color: #ffb27a;
+}
+
+.rejected {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgb(255 92 92 / 0.14);
+  font-size: 14px;
+  line-height: 1.5;
+}

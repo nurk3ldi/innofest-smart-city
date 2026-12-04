@@ -192,3 +192,20 @@ export interface ContractorStat {
   return_rate: number
   active_warranties: number
 }
+
+export interface ResolveInput {
+  afterPhoto: Blob
+  note: string
+  contractor: string
+  warrantyMonths: number
+  contractorBin: string
+  contractNumber: string
+  contractDate: string
+}
+
+export interface ResolveResult {
+  issue: IssueDetail
+  accepted: boolean
+  verification: { is_fixed: boolean; confidence: number; comment: string } | null
+  report_available: boolean
+}

@@ -10,6 +10,8 @@ import type {
   Meta,
   ModerationQuery,
   ModerationSummary,
+  ResolveInput,
+  ResolveResult,
   SubmitResult,
 } from './types'
 
@@ -90,6 +92,23 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reason }),
     }),
+  startWork: (slug: string, id: number) =>
+    request<IssueDetail>(`/api/v1/organizations/${slug}/issues/${id}/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    }),
+  resolveIssue: (slug: string, id: number, input: ResolveInput) => {
+    const form = new FormData()
+    form.append('after_photo', input.afterPhoto, 'after.jpg')
+    if (input.note.trim()) form.set('note', input.note.trim())
+    if (input.contractor.trim()) form.set('contractor', input.contractor.trim())
+    form.set('warranty_months', String(input.warrantyMonths))
+    if (input.contractorBin.trim()) form.set('contractor_bin', input.contractorBin.trim())
+    if (input.contractNumber.trim()) form.set('contract_number', input.contractNumber.trim())
+    if (input.contractDate) form.set('contract_date', input.contractDate)
+    return request<ResolveResult>(`/api/v1/organizations/${slug}/issues/${id}/resolve`, { method: 'POST', body: form })
+  },
   organizationIssues: (slug: string) => request<Issue[]>(`/api/v1/organizations/${slug}/issues`),
   moderationSummary: () => request<ModerationSummary>('/api/v1/moderation/summary'),
   logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
