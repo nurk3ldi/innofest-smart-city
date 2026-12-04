@@ -2,10 +2,10 @@
   position: sticky;
   top: calc(16px + env(safe-area-inset-top));
   z-index: 1000;
-  height: 68px;
+  height: 60px;
   width: calc(100% - 40px);
   margin: calc(16px + env(safe-area-inset-top)) auto 0;
-  padding: 0 13px 0 26px;
+  padding: 0 10px 0 24px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -33,7 +33,7 @@
 }
 
 .link {
-  height: 42px;
+  height: 40px;
   padding: 0 18px;
   display: inline-flex;
   align-items: center;
@@ -66,8 +66,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 14px;
@@ -87,8 +87,8 @@
 
 .dot {
   position: absolute;
-  top: 9px;
-  right: 10px;
+  top: 8px;
+  right: 9px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -118,7 +118,7 @@
     width: calc(100% - 20px);
     top: calc(10px + env(safe-area-inset-top));
     margin-top: calc(10px + env(safe-area-inset-top));
-    padding: 0 9px 0 20px;
+    padding: 0 10px 0 20px;
     grid-template-columns: 1fr auto;
     border-radius: 24px;
   }
@@ -134,11 +134,6 @@
 
   .menu {
     display: grid;
-  }
-
-  .round {
-    width: 40px;
-    height: 40px;
   }
 
   .overlay {
