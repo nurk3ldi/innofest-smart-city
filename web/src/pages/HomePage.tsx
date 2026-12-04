@@ -2,11 +2,13 @@ import { Alert02Icon, Cancel01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useMemo, useState } from 'react'
+import type { Map as LeafletMap } from 'leaflet'
 import { AttributionControl, CircleMarker, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import { api } from '../api/client'
 import type { Issue } from '../api/types'
 import IssueTable from '../components/IssueTable'
 import { CATEGORY_ICON, CATEGORY_TINT } from '../components/issueVisuals'
+import MapControls, { type MapFilters } from '../components/MapControls'
 import QuickActions from '../components/QuickActions'
 import TopBar from '../components/TopBar'
 import { useReporterId } from '../hooks/useReporterId'
@@ -121,7 +123,43 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState<Issue | null>(null)
-  const [showResolved, setShowResolved] = useState(false)
+  const [filters, setFilters] = useState<MapFilters>({
+    mine: true,
+    high: true,
+    medium: true,
+    low: true,
+    resolved: false,
+  })
+  const showResolved = filters.resolved
+  const [map, setMap] = useState<LeafletMap | null>(null)
+  const [me, setMe] = useState<[number, number] | null>(null)
+  const [locating, setLocating] = useState(false)
+  const [geoError, setGeoError] = useState(false)
+
+  useEffect(() => {
+    if (!geoError) return
+    const timer = window.setTimeout(() => setGeoError(false), 2600)
+    return () => window.clearTimeout(timer)
+  }, [geoError])
+
+  const locate = () => {
+    if (!('geolocation' in navigator)) return setGeoError(true)
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const point: [number, number] = [position.coords.latitude, position.coords.longitude]
+        setMe(point)
+        setLocating(false)
+        setSelected(null)
+        map?.flyTo(point, 16, { duration: 0.9 })
+      },
+      () => {
+        setLocating(false)
+        setGeoError(true)
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+    )
+  }
   const [version, setVersion] = useState(0)
   const reporterId = useReporterId()
   const [mine, setMine] = useState<Issue[]>([])
@@ -158,10 +196,14 @@ export default function HomePage() {
     }
   }, [version])
 
-  const visibleIssues = useMemo(
-    () => (showResolved ? issues : issues.filter((issue) => issue.status !== 'resolved')),
-    [issues, showResolved],
-  )
+  const visibleIssues = useMemo(() => {
+    const mineIds = new Set(myRequests.map((issue) => issue.id))
+    return issues.filter((issue) => {
+      if (mineIds.has(issue.id)) return filters.mine && (issue.status !== 'resolved' || filters.resolved)
+      if (issue.status === 'resolved') return filters.resolved
+      return filters[issue.severity]
+    })
+  }, [issues, myRequests, filters])
 
 
   return (
@@ -177,10 +219,11 @@ export default function HomePage() {
               zoom={13}
               zoomControl={false}
               attributionControl={false}
+              ref={setMap}
             >
               <FitToContainer />
             <FlyToSelected issue={selected} />
-              <AttributionControl position="topright" prefix={false} />
+              <AttributionControl position="bottomleft" prefix={false} />
               <TileLayer
                 className={styles.tiles}
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -210,7 +253,26 @@ export default function HomePage() {
                   />
                 )
               })}
+              {me && (
+                <CircleMarker
+                  center={me}
+                  radius={8}
+                  pathOptions={{ color: '#FF6B1A', weight: 8, opacity: 0.3, fillColor: '#FFFFFF', fillOpacity: 1 }}
+                  interactive={false}
+                />
+              )}
             </MapContainer>
+            <MapControls
+              map={map}
+              filters={filters}
+              onToggle={(key) => {
+                setFilters((current) => ({ ...current, [key]: !current[key] }))
+                setSelected(null)
+              }}
+              onLocate={locate}
+              locating={locating}
+            />
+            {geoError && <div className={`${styles.status} ${styles.error}`}>Орныңызды анықтау мүмкін болмады</div>}
 
             {loading && <div className={styles.status}>Жүктелуде…</div>}
             {error && <div className={`${styles.status} ${styles.error}`}>{error}</div>}
@@ -259,7 +321,7 @@ export default function HomePage() {
             <QuickActions
               showResolved={showResolved}
               onToggleResolved={() => {
-                setShowResolved((value) => !value)
+                setFilters((current) => ({ ...current, resolved: !current.resolved }))
                 setSelected(null)
               }}
             />
