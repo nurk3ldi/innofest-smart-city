@@ -46,6 +46,13 @@ async def confirm_issue(issue_id: int, body: ReporterIn, session: Session) -> Is
     return service.issue_detail(await service.confirm(session, issue_id, body.reporter_id))
 
 
+@router.delete("/issues/{issue_id}/confirm", response_model=IssueDetail)
+async def unconfirm_issue(
+    issue_id: int, session: Session, reporter_id: Annotated[str, Query(min_length=8, max_length=64)]
+) -> IssueDetail:
+    return service.issue_detail(await service.unconfirm(session, issue_id, reporter_id))
+
+
 @router.post("/issues/{issue_id}/feedback", response_model=IssueDetail)
 async def issue_feedback(issue_id: int, body: FeedbackIn, session: Session) -> IssueDetail:
     issue = await service.feedback(session, issue_id, body.reporter_id, body.fixed, body.comment)

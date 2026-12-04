@@ -56,6 +56,7 @@ reports: [{id, text, photo_url, video_url, lat, lng, created_at}]
   Fields: `reporter_id` (8–64 chars, required), `lat`, `lng` (required), `text` (≤2000), `address` (≤300, optional: typed by the citizen when GPS is unavailable; send the city center as lat/lng then — such submissions are not merged as duplicates), `photo` (image, ≤10 MB), `video` (mp4/mov/webm/3gp, ≤20 MB). At least one of photo / video / text.
   The AI analyses the photo + text synchronously (**can take ~5–20 s** — show a loading state). If a matching open issue of the same category exists within 60 m, the submission is merged into it: `merged=true`, `issue` is the existing issue. `ai_available=false` means AI was unavailable and the issue went to the moderator unclassified.
 - `POST /issues/{id}/confirm` `{reporter_id}` → `IssueDetail` — "I saw it too". 409 if closed or already confirmed/reported by this reporter.
+- `DELETE /issues/{id}/confirm?reporter_id=...` → `IssueDetail` — undo "I saw it too". 409 if closed or not confirmed by this reporter (a reporter of the issue cannot undo).
 - `POST /issues/{id}/feedback` `{reporter_id, fixed: bool, comment?}` → `IssueDetail` — only for `resolved`, only by a reporter of the issue. `fixed=false` reopens it (status → `assigned`).
 - `GET /my/issues?reporter_id=...` → `[IssueOut]` — issues the citizen reported or confirmed.
 - `GET /notifications?reporter_id=...` → `[{id, issue_id, message, is_read, created_at}]` newest first

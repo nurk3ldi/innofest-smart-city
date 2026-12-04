@@ -268,6 +268,21 @@ async def confirm(session: AsyncSession, issue_id: int, reporter_id: str) -> Iss
     return await get_issue(session, issue_id)
 
 
+async def unconfirm(session: AsyncSession, issue_id: int, reporter_id: str) -> Issue:
+    issue = await get_issue(session, issue_id)
+    if issue.status not in OPEN_STATUSES:
+        raise HTTPException(status_code=409, detail="Бұл мәселе жабылған")
+    confirmation = await session.scalar(
+        select(Confirmation).where(Confirmation.issue_id == issue_id, Confirmation.reporter_id == reporter_id)
+    )
+    if confirmation is None:
+        raise HTTPException(status_code=409, detail="Сіз бұл мәселені растамағансыз")
+    await session.delete(confirmation)
+    issue.confirmations_count = max(0, issue.confirmations_count - 1)
+    await session.commit()
+    return await get_issue(session, issue_id)
+
+
 async def assign(
     session: AsyncSession, issue_id: int, organization_slug: str, category: str | None, severity: str | None, note: str
 ) -> Issue:
