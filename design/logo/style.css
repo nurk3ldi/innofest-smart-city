@@ -1,0 +1,18 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font:15px/1.45 Montserrat,sans-serif;background:radial-gradient(60% 50% at 70% 25%,rgb(255 120 40/.35),transparent 70%),radial-gradient(50% 50% at 15% 90%,rgb(140 110 170/.25),transparent 70%),linear-gradient(160deg,#5e5a5c,#3e3b3d 60%,#2e2c2e);background-attachment:fixed}
+main{display:grid;gap:36px;padding:36px;max-width:1200px;margin:0 auto}
+h2{margin:0 0 16px;font-size:14px;font-weight:600;color:rgb(255 255 255/.75)}
+.marks{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+figure{margin:0;display:grid;gap:14px;justify-items:center;padding:28px 16px 22px;border-radius:24px;background:rgb(255 255 255/.1);border:1px solid rgb(255 255 255/.1);text-align:center}
+figcaption{display:grid;gap:4px;font-size:13px;color:rgb(255 255 255/.75)}
+figcaption b{color:#fff;font-size:15px;font-weight:600}
+.tile{display:grid;place-items:center;width:96px;height:96px;border-radius:28px;background:#141315;color:#fff;box-shadow:0 8px 20px rgb(0 0 0/.25)}
+.tile svg{width:62%;height:62%}
+.tile.sm{width:56px;height:56px;border-radius:18px;flex:none}
+.tile.xs{width:36px;height:36px;border-radius:11px;flex:none}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.name{display:flex;align-items:center;gap:16px;padding:16px;border-radius:24px;background:rgb(255 255 255/.1);border:1px solid rgb(255 255 255/.1)}
+.name b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.name small{color:rgb(255 255 255/.75);font-size:13px}
+.bar{display:flex;align-items:center;gap:12px;height:60px;padding:0 24px 0 12px;margin-bottom:12px;border-radius:20px;background:#fff;color:#141315;max-width:420px}
+.bar b{font-size:18px;font-weight:700;letter-spacing:-.02em}
