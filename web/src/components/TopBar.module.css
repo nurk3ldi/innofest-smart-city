@@ -80,8 +80,8 @@
   border-radius: 50%;
 }
 
-.bell,
-.bell:hover {
+.plain,
+.plain:hover {
   background: none;
 }
 
@@ -128,7 +128,8 @@
   }
 
   .nav,
-  .avatar {
+  .avatar,
+  .plain:first-child {
     display: none;
   }
 

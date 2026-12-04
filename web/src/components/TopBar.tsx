@@ -1,4 +1,4 @@
-import { Cancel01Icon, Menu01Icon, Notification01Icon, UserIcon } from '@hugeicons/core-free-icons'
+import { Cancel01Icon, Mail02Icon, Menu01Icon, Notification01Icon, UserIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router'
@@ -42,7 +42,10 @@ export default function TopBar() {
         </nav>
 
         <div className={styles.actions}>
-          <button className={`${styles.round} ${styles.bell}`} type="button" aria-label="Хабарламалар">
+          <button className={`${styles.round} ${styles.plain}`} type="button" aria-label="Хаттар">
+            <HugeiconsIcon icon={Mail02Icon} size={21} strokeWidth={1.8} />
+          </button>
+          <button className={`${styles.round} ${styles.plain}`} type="button" aria-label="Хабарламалар">
             <HugeiconsIcon icon={Notification01Icon} size={21} strokeWidth={1.8} />
             <i className={styles.dot} />
           </button>
