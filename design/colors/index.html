@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Түстер палитрасы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Түстер палитрасы</h1>
+</header>
+
+<main class="wrap">
+  <section class="list" id="list" role="radiogroup" aria-label="Палитралар"></section>
+
+  <section class="stage" id="stage">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="bat"></span></div>
+      <div class="appbar">
+        <div class="brand"><span class="logo"></span>Ақылды қала</div>
+        <div class="role">Азамат<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+      </div>
+      <div class="filters">
+        <span class="chip on">Барлығы</span>
+        <span class="chip">Жол</span>
+        <span class="chip">Жарық</span>
+        <span class="chip">Қоқыс</span>
+      </div>
+      <div class="map">
+        <svg viewBox="0 0 320 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="320" height="300" class="m-ground"/>
+          <path class="m-park" d="M190 30h90v70h-90z"/>
+          <path class="m-park" d="M20 200h70v60H20z"/>
+          <path class="m-river" d="M-10 250C60 230 110 270 170 245S270 200 330 215"/>
+          <g class="m-road">
+            <path d="M0 120H320"/><path d="M0 60H320"/><path d="M0 180H320"/>
+            <path d="M60 0V300"/><path d="M150 0V300"/><path d="M250 0V300"/>
+          </g>
+          <g class="m-road thin">
+            <path d="M0 90H320"/><path d="M0 150H320"/><path d="M105 0V300"/><path d="M200 0V300"/>
+          </g>
+          <g id="pins"></g>
+        </svg>
+        <div class="fab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div>
+      </div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="row">
+          <span class="sev" style="--c:var(--sev-high)"><i></i>Жоғары</span>
+          <span class="st">Қаралуда</span>
+        </div>
+        <div class="title">Жолдағы терең шұңқыр</div>
+        <div class="meta">Жол басқармасы · Абай даңғылы, 12</div>
+        <div class="foot">
+          <span class="people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg>7 адам растады</span>
+          <span class="link">Толығырақ</span>
+        </div>
+      </div>
+      <div class="cta-wrap"><button class="cta" type="button" tabindex="-1">
+        <svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Мәселені хабарлау
+      </button></div>
+      <nav class="tabs">
+        <span class="tab on"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Карта</span>
+        <span class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Өтініштерім</span>
+        <span class="tab"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Хабарлама</span>
+      </nav>
+    </div>
+
+    <div class="side">
+      <div class="ai">
+        <div class="ai-head">
+          <span class="badge"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>AI талдауы</span>
+          <span class="conf">94%</span>
+        </div>
+        <dl>
+          <div><dt>Түрі</dt><dd>Жол жамылғысының ақауы</dd></div>
+          <div><dt>Қауіптілігі</dt><dd><span class="sev" style="--c:var(--sev-high)"><i></i>Жоғары</span></dd></div>
+          <div><dt>Мекеме</dt><dd>Қалалық жол басқармасы</dd></div>
+        </dl>
+        <div class="bar"><span style="width:94%"></span></div>
+        <div class="ai-actions">
+          <span class="btn ghost">Түзету</span>
+          <span class="btn solid">Растау</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="tokens" id="tokens"></div>
+      </div>
+
+      <div class="panel">
+        <div class="sevs" id="sevs"></div>
+      </div>
+
+      <button class="copy" id="copy" type="button">CSS көшіру</button>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

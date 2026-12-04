@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F3EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Шағым жіберу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <h1>Шағым жіберу</h1>
+
+  <form class="card" id="form" novalidate>
+    <label class="photo" id="photo" for="file">
+      <input id="file" type="file" accept="image/*,video/*" capture="environment">
+      <span class="photo-empty">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Фото қосу</span>
+      </span>
+      <span class="photo-media" id="media"></span>
+    </label>
+
+    <div class="fields">
+    <div class="field">
+      <span class="label">Орны</span>
+      <div class="loc">
+        <span id="loc">Анықталуда…</span>
+        <button type="button" class="link" id="locBtn">Өзгерту</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="text">Сипаттама</label>
+      <textarea id="text" rows="3" placeholder="Не болды? Қысқаша жазыңыз"></textarea>
+    </div>
+
+    <button class="submit" id="submit" type="submit" disabled>Жіберу</button>
+    </div>
+  </form>
+
+  <section class="card done" id="done" hidden>
+    <div class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+    <h2>Жіберілді</h2>
+    <dl class="result">
+      <div><dt>Түрі</dt><dd>Жолдағы шұңқыр</dd></div>
+      <div><dt>Қауіптілігі</dt><dd><i class="dot"></i>Жоғары</dd></div>
+      <div><dt>Мекеме</dt><dd>Қалалық жол басқармасы</dd></div>
+    </dl>
+    <button class="submit" id="again" type="button">Дайын</button>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
