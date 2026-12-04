@@ -29,7 +29,8 @@ def organization_out(org: Organization | None) -> OrganizationOut | None:
 
 def priority(issue: Issue) -> float:
     votes = issue.reports_count + issue.confirmations_count
-    return round(SEVERITY_WEIGHT.get(issue.severity, 2.0) * (1 + math.log(max(votes, 1))), 2)
+    boost = 1.5 if issue.warranty_of_id is not None else 1.0
+    return round(SEVERITY_WEIGHT.get(issue.severity, 2.0) * (1 + math.log(max(votes, 1))) * boost, 2)
 
 
 def issue_out(issue: Issue) -> IssueOut:
@@ -53,6 +54,8 @@ def issue_out(issue: Issue) -> IssueOut:
         confirmations_count=issue.confirmations_count,
         priority=priority(issue),
         ai_flagged=issue.ai_flagged,
+        ai_status=issue.ai_status,
+        citizen_feedback=issue.citizen_feedback,
         warranty_case=issue.warranty_of_id is not None,
         contractor=issue.contractor,
         warranty_until=issue.warranty_until,
@@ -109,14 +112,12 @@ def issue_detail(issue: Issue) -> IssueDetail:
         formal_text=issue.formal_text,
         video_url=media_url(issue.video_id),
         suggested_organization=organization_out(issue.suggested_organization),
-        ai_status=issue.ai_status,
         ai_confidence=issue.ai_confidence,
         ai_flag_reason=issue.ai_flag_reason,
         rejection_reason=issue.rejection_reason,
         resolution_note=issue.resolution_note,
         fix_verified=issue.fix_verified,
         fix_comment=issue.fix_comment,
-        citizen_feedback=issue.citizen_feedback,
         warranty=warranty_out(issue),
         events=[
             EventOut(
@@ -452,7 +453,11 @@ async def assign(
     issue.organization_id = organization.id
     issue.status = "assigned"
     issue.ai_flagged = False
-    add_event(session, issue, "assigned", "moderator", note or f"{organization.name} мекемесіне жіберілді")
+    default_note = f"{organization.name} мекемесіне жіберілді"
+    if issue.warranty_of is not None:
+        contractor = issue.warranty_of.contractor or "мердігер"
+        default_note = f"{organization.name} мекемесіне кепілдік бойынша жіберілді: жөндеу {contractor} есебінен"
+    add_event(session, issue, "assigned", "moderator", note or default_note)
     await notify(session, issue, f"«{issue.title}» шағымыңыз {organization.name} мекемесіне жіберілді.")
     await session.commit()
     return await get_issue(session, issue_id)
@@ -560,8 +565,17 @@ async def list_issues(
     organization_slug: str | None = None,
     include_flagged: bool = False,
     limit: int = 500,
+    warranty: bool | None = None,
+    flagged: bool | None = None,
+    disputed: bool | None = None,
 ) -> list[Issue]:
     query = select(Issue)
+    if warranty is not None:
+        query = query.where(Issue.warranty_of_id.is_not(None) if warranty else Issue.warranty_of_id.is_(None))
+    if flagged is not None:
+        query = query.where(Issue.ai_flagged.is_(flagged))
+    if disputed is not None:
+        query = query.where((Issue.citizen_feedback == "disputed") if disputed else or_(Issue.citizen_feedback.is_(None), Issue.citizen_feedback != "disputed"))
     if statuses:
         query = query.where(Issue.status.in_(statuses))
     if category:

@@ -54,6 +54,8 @@ export interface Issue {
   confirmations_count: number
   priority: number
   ai_flagged: boolean
+  ai_status: 'done' | 'failed' | 'pending'
+  citizen_feedback: 'confirmed' | 'disputed' | null
   warranty_case: boolean
   contractor: string | null
   warranty_until: string | null
@@ -78,14 +80,12 @@ export interface IssueDetail extends Issue {
   formal_text: string
   video_url: string | null
   suggested_organization: Organization | null
-  ai_status: 'done' | 'failed' | 'pending'
   ai_confidence: number | null
   ai_flag_reason: string | null
   rejection_reason: string | null
   resolution_note: string | null
   fix_verified: boolean | null
   fix_comment: string | null
-  citizen_feedback: 'confirmed' | 'disputed' | null
   warranty: WarrantyCase | null
   events: IssueEvent[]
   reports: IssueReport[]

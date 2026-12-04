@@ -790,7 +790,145 @@ async def seed_citizen_notifications() -> None:
         await session.commit()
 
 
+MODERATION_DEMO = "demo-moderation"
+
+
+async def seed_moderation_demo(organizations: dict[str, Organization]) -> None:
+    async with SessionLocal() as session:
+        if await session.scalar(select(Report.id).where(Report.reporter_id.like(f"{MODERATION_DEMO}%")).limit(1)):
+            return
+        now = datetime.now(timezone.utc)
+        roads = organizations["roads"]
+        city = organizations[CATEGORIES["other"]["organization"]]
+
+        def media(name: str) -> Media:
+            data = (DEMO_MEDIA / name).read_bytes()
+            item = Media(kind="photo", content_type="image/jpeg", size=len(data), data=data)
+            session.add(item)
+            return item
+
+        specs = [
+            {
+                "key": "spam",
+                "status": "new",
+                "category": "other",
+                "severity": "low",
+                "title": "Мәселе анықталмады",
+                "summary": "Мәтінде нақты қалалық мәселе жоқ.",
+                "text": "сәлем тест тест",
+                "point": (44.8489, 65.5007),
+                "hours": 1,
+                "photo": None,
+                "ai_flagged": True,
+                "ai_flag_reason": "Мәтінде қалалық мәселе сипатталмаған, сурет жоқ",
+                "ai_status": "done",
+                "events": [("new", "citizen", "Шағым қабылданды"), ("new", "ai", "ЖИ: шағым күмәнді — мәтінде қалалық мәселе сипатталмаған")],
+            },
+            {
+                "key": "failed",
+                "status": "new",
+                "category": "other",
+                "severity": "medium",
+                "title": "Аулада орындық сынған",
+                "summary": "Аулада орындық сынған, отыруға болмайды.",
+                "text": "Аулада орындық сынған, отыруға болмайды",
+                "point": (44.8441, 65.4987),
+                "hours": 2,
+                "photo": "bench1.jpg",
+                "ai_flagged": False,
+                "ai_flag_reason": None,
+                "ai_status": "failed",
+                "events": [("new", "citizen", "Шағым қабылданды")],
+            },
+            {
+                "key": "disputed",
+                "status": "assigned",
+                "category": "road",
+                "severity": "medium",
+                "title": "Жол жиегіндегі ор жабылмаған",
+                "summary": "Жөндеу жұмысынан кейін қазылған ор жабылмай қалған.",
+                "text": "Жөндеуден кейін ор жабылмай қалды",
+                "point": (44.8578, 65.5176),
+                "hours": 70,
+                "photo": "trench1.jpg",
+                "ai_flagged": False,
+                "ai_flag_reason": None,
+                "ai_status": "done",
+                "citizen_feedback": "disputed",
+                "events": [
+                    ("new", "citizen", "Шағым қабылданды"),
+                    ("new", "ai", "ЖИ: Жол және тротуар, ұсынылған мекеме — Жол қызметі"),
+                    ("assigned", "moderator", "Жол қызметі мекемесіне жіберілді"),
+                    ("in_progress", "organization", "Жұмыс басталды"),
+                    ("resolved", "organization", "Мәселе шешілді"),
+                    ("assigned", "citizen", "Тұрғын: мәселе шешілмеген, ор әлі ашық тұр"),
+                ],
+            },
+        ]
+        for spec in specs:
+            created = now - timedelta(hours=spec["hours"])
+            lat, lng = spec["point"]
+            photo = media(spec["photo"]) if spec["photo"] else None
+            await session.flush()
+            organization = roads if spec["category"] == "road" else city
+            issue = Issue(
+                status=spec["status"],
+                category=spec["category"],
+                severity=spec["severity"],
+                title=spec["title"],
+                summary=spec["summary"],
+                formal_text=formal_letter(organization, spec["summary"], lat, lng) if spec["ai_status"] == "done" and not spec["ai_flagged"] else spec["text"],
+                lat=lat,
+                lng=lng,
+                photo_id=photo.id if photo else None,
+                suggested_organization_id=organization.id,
+                organization_id=organization.id if spec["status"] == "assigned" else None,
+                ai_status=spec["ai_status"],
+                ai_confidence=0.35 if spec["ai_flagged"] else (0.88 if spec["ai_status"] == "done" else None),
+                ai_flagged=spec["ai_flagged"],
+                ai_flag_reason=spec["ai_flag_reason"],
+                citizen_feedback=spec.get("citizen_feedback"),
+                created_at=created,
+                updated_at=created,
+            )
+            session.add(issue)
+            await session.flush()
+            session.add(
+                Report(
+                    issue_id=issue.id,
+                    reporter_id=f"{MODERATION_DEMO}-{spec['key']}",
+                    text=spec["text"],
+                    photo_id=issue.photo_id,
+                    lat=lat,
+                    lng=lng,
+                    created_at=created,
+                )
+            )
+            step = timedelta(hours=spec["hours"] / (len(spec["events"]) + 1))
+            for index, (status, actor, note) in enumerate(spec["events"]):
+                moment = created + step * index + timedelta(seconds=index)
+                session.add(StatusEvent(issue_id=issue.id, status=status, actor=actor, note=note, created_at=moment))
+                issue.updated_at = moment
+        await session.commit()
+
+
+SEED_LOCK = 704_2026
+
+
 async def seed(with_demo_issues: bool = True) -> None:
+    from sqlalchemy import text
+
+    from app.db import engine
+
+    async with engine.connect() as lock:
+        await lock.execute(text("SELECT pg_advisory_lock(:key)"), {"key": SEED_LOCK})
+        try:
+            await seed_all(with_demo_issues)
+        finally:
+            await lock.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": SEED_LOCK})
+
+
+async def seed_all(with_demo_issues: bool) -> None:
     organizations = await seed_organizations()
     if with_demo_issues:
         await seed_demo_issues(organizations)
@@ -800,6 +938,7 @@ async def seed(with_demo_issues: bool = True) -> None:
         await seed_warranty_demo(organizations)
         await seed_reports()
         await seed_citizen_notifications()
+        await seed_moderation_demo(organizations)
 
 
 async def reset_and_seed() -> None:

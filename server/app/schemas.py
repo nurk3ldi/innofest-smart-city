@@ -73,6 +73,8 @@ class IssueOut(BaseModel):
     confirmations_count: int
     priority: float
     ai_flagged: bool
+    ai_status: str
+    citizen_feedback: str | None
     warranty_case: bool
     contractor: str | None
     warranty_until: datetime | None
@@ -105,14 +107,12 @@ class IssueDetail(IssueOut):
     formal_text: str
     video_url: str | None
     suggested_organization: OrganizationOut | None
-    ai_status: str
     ai_confidence: float | None
     ai_flag_reason: str | None
     rejection_reason: str | None
     resolution_note: str | None
     fix_verified: bool | None
     fix_comment: str | None
-    citizen_feedback: str | None
     warranty: WarrantyCaseOut | None
     events: list[EventOut]
     reports: list[ReportOut]
@@ -279,3 +279,13 @@ class RepairReportOut(BaseModel):
     warranty_until: datetime | None
     created_at: datetime
     signed_at: datetime | None
+
+
+class ModerationSummaryOut(BaseModel):
+    new: int
+    flagged: int
+    warranty: int
+    ai_failed: int
+    disputed: int
+    assigned: int
+    in_progress: int

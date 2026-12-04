@@ -24,6 +24,7 @@ Labels for all of them come from `GET /meta`; every issue also carries `status_l
 id, status, status_label, category, category_label, severity, severity_label,
 title, summary, lat, lng, address, photo_url, after_photo_url, organization: Organization|null,
 reports_count, confirmations_count, priority, ai_flagged,
+ai_status ("done"|"failed"), citizen_feedback,   // also in lists (moderator queue badges)
 warranty_case (bool),             // new report at a spot fixed earlier, still under warranty
 contractor, warranty_until,       // set when an organization resolves the issue (null otherwise)
 created_at, updated_at, resolved_at
@@ -32,8 +33,8 @@ created_at, updated_at, resolved_at
 **IssueDetail** = IssueOut +
 ```
 formal_text, video_url, suggested_organization: Organization|null,
-ai_status ("done"|"failed"), ai_confidence, ai_flag_reason,
-rejection_reason, resolution_note, fix_verified (bool|null), fix_comment, citizen_feedback,
+ai_confidence, ai_flag_reason,
+rejection_reason, resolution_note, fix_verified (bool|null), fix_comment,
 warranty: Warranty|null,
 events: [{status, status_label, actor, note, created_at}],   // timeline, oldest first
 reports: [{id, text, photo_url, video_url, media: [Media], lat, lng, created_at}],
@@ -72,8 +73,9 @@ media: [Media]   // all photos/videos of all merged reports in upload order, no 
 
 ## Moderator
 
-- `GET /moderation/issues` → `[IssueOut]` sorted by `priority` desc. Default `status=new`, includes AI-flagged ones (`ai_flagged=true`). `status=...` repeatable.
-- `POST /moderation/issues/{id}/assign` `{organization_slug, category?, severity?, note?}` → `IssueDetail` — from `new` or `assigned`. Notifies reporters.
+- `GET /moderation/summary` → `{new, flagged, warranty, ai_failed, disputed, assigned, in_progress}` — tab counters. `flagged`, `warranty`, `ai_failed` count only `new` issues; `disputed` = `assigned` issues a citizen reopened.
+- `GET /moderation/issues` → `[IssueOut]` sorted by `priority` desc (warranty cases ×1.5). Default `status=new`, includes AI-flagged ones (`ai_flagged=true`). `status=...` repeatable. Filters: `category`, `warranty=true|false`, `flagged=true|false`, `disputed=true|false`.
+- `POST /moderation/issues/{id}/assign` `{organization_slug, category?, severity?, note?}` → `IssueDetail` — from `new` or `assigned`. Notifies reporters. Clears `ai_flagged`. For a warranty case the default timeline note says it is sent under warranty at the contractor's cost. Prefill the form from `suggested_organization`, `category`, `severity` (AI suggestion).
 - `POST /moderation/issues/{id}/reject` `{reason}` → `IssueDetail` — from `new` or `assigned`. Notifies reporters.
 
 ## Organization
