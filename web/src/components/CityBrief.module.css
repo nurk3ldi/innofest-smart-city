@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 38%;
   gap: 12px;
-  min-height: 290px;
+  min-height: 200px;
   height: 100%;
   padding: 12px;
 }
@@ -10,9 +10,9 @@
 .info {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding: 10px 4px 10px 10px;
+  padding: 8px 4px 6px 10px;
 }
 
 .head {
@@ -83,44 +83,60 @@
   display: grid;
   place-items: center;
   min-height: 0;
-  border-radius: 24px;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  background:
-    radial-gradient(70% 60% at 50% 45%, rgb(255 255 255 / 0.26), transparent 70%),
-    linear-gradient(170deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04));
-  overflow: hidden;
+  overflow: visible;
 }
 
 .robot {
-  width: min(180px, 80%);
+  width: min(160px, 86%);
   height: auto;
-  filter: drop-shadow(0 16px 20px rgb(0 0 0 / 0.32));
-  animation: float 4s ease-in-out infinite;
+  filter: drop-shadow(0 16px 20px rgb(0 0 0 / 0.3));
+}
+
+.robot [data-eyes] {
+  animation: look 7s ease-in-out infinite;
 }
 
 .robot [data-eye] {
   transform-box: fill-box;
   transform-origin: center;
-  animation: blink 5s infinite;
+  animation: blink 7s infinite;
 }
 
-@keyframes float {
+@keyframes look {
   0%,
-  100% {
-    transform: translateY(-4px);
+  12% {
+    transform: translateX(0);
   }
-  50% {
-    transform: translateY(4px);
+  20%,
+  36% {
+    transform: translateX(-48px);
+  }
+  44%,
+  56% {
+    transform: translateX(0);
+  }
+  64%,
+  80% {
+    transform: translateX(48px);
+  }
+  88%,
+  100% {
+    transform: translateX(0);
   }
 }
 
 @keyframes blink {
   0%,
-  92%,
+  6%,
+  9%,
+  48%,
+  51%,
+  90%,
   100% {
     transform: scaleY(1);
   }
-  95% {
+  7.5%,
+  49.5% {
     transform: scaleY(0.1);
   }
 }
@@ -128,7 +144,7 @@
 @media (max-width: 699px) {
   .wrap {
     grid-template-columns: minmax(0, 1fr) 118px;
-    min-height: 240px;
+    min-height: 170px;
   }
 
   .big {
@@ -141,7 +157,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .robot,
+  .robot [data-eyes],
   .robot [data-eye] {
     animation: none;
   }
