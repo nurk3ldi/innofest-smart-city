@@ -53,6 +53,10 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reporter_id: reporterId }),
     }),
+  unconfirm: (id: number, reporterId: string) =>
+    request<IssueDetail>(`/api/v1/issues/${id}/confirm?reporter_id=${encodeURIComponent(reporterId)}`, {
+      method: 'DELETE',
+    }),
   feedback: (id: number, reporterId: string, fixed: boolean) =>
     request<IssueDetail>(`/api/v1/issues/${id}/feedback`, {
       method: 'POST',

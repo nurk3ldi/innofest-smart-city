@@ -249,7 +249,13 @@
 }
 
 .seen:disabled {
-  cursor: default;
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.seenDone:hover:not(:disabled) {
+  opacity: 1;
+  background: rgb(61 214 140 / 0.26);
 }
 
 .seenDone {

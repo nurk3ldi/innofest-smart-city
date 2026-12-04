@@ -60,33 +60,48 @@ function formatTime(value: string): string {
   return `${date.getDate()} ${MONTHS[date.getMonth()]}`
 }
 
-function ConfirmButton({ issue, reporterId, onDone }: { issue: Issue; reporterId: string; onDone: () => void }) {
-  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
-  const [message, setMessage] = useState('')
+function ConfirmButton({
+  issue,
+  reporterId,
+  initiallyConfirmed,
+  onDone,
+}: {
+  issue: Issue
+  reporterId: string
+  initiallyConfirmed: boolean
+  onDone: () => void
+}) {
+  const [confirmed, setConfirmed] = useState(initiallyConfirmed)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
 
   if (issue.status === 'resolved' || issue.status === 'rejected') return null
 
-  const confirm = async () => {
-    setState('busy')
+  const toggle = async () => {
+    setBusy(true)
+    setFailed(null)
     try {
-      await api.confirm(issue.id, reporterId)
-      setState('done')
+      if (confirmed) await api.unconfirm(issue.id, reporterId)
+      else await api.confirm(issue.id, reporterId)
+      setConfirmed(!confirmed)
       onDone()
     } catch (caught) {
-      setState('error')
-      setMessage(caught instanceof Error ? caught.message : 'Қате орын алды')
+      setFailed(caught instanceof Error ? caught.message : 'Қате орын алды')
+    } finally {
+      setBusy(false)
     }
   }
 
   return (
     <button
-      className={`${styles.seen} ${state === 'done' ? styles.seenDone : ''}`}
+      className={`${styles.seen} ${confirmed ? styles.seenDone : ''}`}
       type="button"
-      disabled={state === 'busy' || state === 'done'}
-      title={state === 'error' ? message : undefined}
-      onClick={confirm}
+      disabled={busy}
+      aria-pressed={confirmed}
+      title={failed ?? (confirmed ? 'Қайта басып болдырмау' : undefined)}
+      onClick={toggle}
     >
-      {state === 'done' ? 'Расталды' : state === 'error' ? 'Болмады' : 'Мен де көрдім'}
+      {failed ? 'Болмады' : confirmed ? 'Расталды' : 'Мен де көрдім'}
     </button>
   )
 }
@@ -343,6 +358,7 @@ export default function HomePage() {
                       key={selected.id}
                       issue={selected}
                       reporterId={reporterId}
+                      initiallyConfirmed={mine.some((issue) => issue.id === selected.id)}
                       onDone={() => setVersion((value) => value + 1)}
                     />
                   </div>
