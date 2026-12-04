@@ -130,6 +130,11 @@
 }
 
 .avatar {
+  position: relative;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
   display: grid;
   place-items: center;
   width: 40px;
@@ -139,6 +144,21 @@
   color: #fff;
   font-size: 15px;
   font-weight: 700;
+}
+
+.avatar:hover .tip,
+.avatar:focus-visible .tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.avatarActive {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #141315;
+}
+
+.avatar:focus-visible {
+  outline: 2px solid #141315;
+  outline-offset: 3px;
 }
 
 @media (max-width: 899px) {
@@ -157,9 +177,15 @@
   }
 
   .brand,
-  .avatar,
   .tip {
     display: none;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    margin: 0 5px;
+    font-size: 14px;
   }
 
   .nav {

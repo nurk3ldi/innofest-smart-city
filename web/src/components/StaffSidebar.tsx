@@ -21,9 +21,10 @@ interface StaffSidebarProps {
   onSelect: (key: string) => void
   userName: string
   onLogout: () => void
+  onProfile: () => void
 }
 
-export default function StaffSidebar({ groups, active, onSelect, userName, onLogout }: StaffSidebarProps) {
+export default function StaffSidebar({ groups, active, onSelect, userName, onLogout, onProfile }: StaffSidebarProps) {
   return (
     <aside className={styles.rail} aria-label="Бөлімдер">
       <Link to="/" className={styles.brand} aria-label="Snappo">
@@ -58,9 +59,18 @@ export default function StaffSidebar({ groups, active, onSelect, userName, onLog
       </nav>
 
       <div className={styles.bottom}>
-        <span className={styles.avatar} title={userName} aria-hidden="true">
+        <button
+          type="button"
+          className={`${styles.avatar} ${active === 'profile' ? styles.avatarActive : ''}`}
+          aria-label="Профиль"
+          aria-current={active === 'profile' ? 'page' : undefined}
+          onClick={onProfile}
+        >
           {userName.trim().charAt(0).toUpperCase() || '?'}
-        </span>
+          <span className={styles.tip} role="presentation">
+            Профиль
+          </span>
+        </button>
         <button type="button" className={styles.item} aria-label="Шығу" onClick={onLogout}>
           <HugeiconsIcon icon={Logout01Icon} size={22} strokeWidth={1.8} />
           <span className={styles.tip} role="presentation">

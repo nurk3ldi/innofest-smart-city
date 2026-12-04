@@ -11,14 +11,15 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { ModerationSummary } from '../api/types'
+import ProfileView from '../components/ProfileView'
 import StaffSidebar, { type SidebarItem } from '../components/StaffSidebar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
 import { useStaff } from '../hooks/useStaff'
 import styles from './ModeratorPage.module.css'
 
-type Section = 'new' | 'warranty' | 'flagged' | 'ai_failed' | 'disputed' | 'assigned' | 'in_progress'
+type Section = 'new' | 'warranty' | 'flagged' | 'ai_failed' | 'disputed' | 'assigned' | 'in_progress' | 'profile'
 
-const QUEUE: { key: Section; label: string; icon: SidebarItem['icon']; accent?: string }[] = [
+const QUEUE: { key: keyof ModerationSummary; label: string; icon: SidebarItem['icon']; accent?: string }[] = [
   { key: 'new', label: 'Жаңа', icon: InboxIcon },
   { key: 'warranty', label: 'Кепілдік', icon: SecurityCheckIcon, accent: '#FF8A3D' },
   { key: 'flagged', label: 'Күмәнді', icon: Alert02Icon, accent: '#FF5C5C' },
@@ -26,12 +27,15 @@ const QUEUE: { key: Section; label: string; icon: SidebarItem['icon']; accent?: 
   { key: 'disputed', label: 'Дауланған', icon: MessageQuestionIcon, accent: '#F5D547' },
 ]
 
-const TRACKING: { key: Section; label: string; icon: SidebarItem['icon'] }[] = [
+const TRACKING: { key: keyof ModerationSummary; label: string; icon: SidebarItem['icon'] }[] = [
   { key: 'assigned', label: 'Мекемеде', icon: Building03Icon },
   { key: 'in_progress', label: 'Жұмыста', icon: Wrench01Icon },
 ]
 
-const LABELS = Object.fromEntries([...QUEUE, ...TRACKING].map((item) => [item.key, item.label])) as Record<Section, string>
+const LABELS = {
+  ...Object.fromEntries([...QUEUE, ...TRACKING].map((item) => [item.key, item.label])),
+  profile: 'Профиль',
+} as Record<Section, string>
 
 export default function ModeratorPage() {
   useDarkRoot()
@@ -61,6 +65,7 @@ export default function ModeratorPage() {
         onSelect={(key) => setParams(key === 'new' ? {} : { q: key })}
         userName={me.full_name || me.email}
         onLogout={logout}
+        onProfile={() => setParams({ q: 'profile' })}
       />
       <main className={styles.main}>
         <header className={styles.head}>
@@ -69,6 +74,7 @@ export default function ModeratorPage() {
             <span className={styles.total}>{summary[section as keyof ModerationSummary]}</span>
           )}
         </header>
+        {section === 'profile' && <ProfileView me={me} onLogout={logout} />}
       </main>
     </div>
   )
