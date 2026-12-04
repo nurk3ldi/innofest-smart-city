@@ -50,6 +50,7 @@ export default function HomePage() {
   const [error, setError] = useState('')
   const [selected, setSelected] = useState<Issue | null>(null)
   const [showResolved, setShowResolved] = useState(false)
+  const [version, setVersion] = useState(0)
   const reporterId = useReporterId()
   const [mine, setMine] = useState<Issue[]>([])
 
@@ -62,7 +63,7 @@ export default function HomePage() {
     return () => {
       active = false
     }
-  }, [reporterId])
+  }, [reporterId, version])
 
   const myRequests = useMemo(() => {
     if (mine.length > 0) return mine
@@ -83,7 +84,7 @@ export default function HomePage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [version])
 
   const visibleIssues = useMemo(
     () => (showResolved ? issues : issues.filter((issue) => issue.status !== 'resolved')),
@@ -177,6 +178,7 @@ export default function HomePage() {
         <section className={`${styles.card} ${styles.wide}`}>
           <IssueTable
             issues={myRequests}
+            onChanged={() => setVersion((value) => value + 1)}
             onSelect={(issue) => {
               setSelected(issue)
               window.scrollTo({ top: 0, behavior: 'smooth' })

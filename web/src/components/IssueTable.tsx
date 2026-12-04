@@ -3,6 +3,12 @@ import {
   ArrowDown01Icon,
   Bus01Icon,
   BulbIcon,
+  CancelCircleIcon,
+  CheckmarkCircle02Icon,
+  Copy01Icon,
+  InformationCircleIcon,
+  Location01Icon,
+  Share08Icon,
   Delete02Icon,
   DropletIcon,
   FireIcon,
@@ -11,8 +17,10 @@ import {
   Tree01Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { api } from '../api/client'
 import type { Issue, Severity } from '../api/types'
+import { useReporterId } from '../hooks/useReporterId'
 import styles from './IssueTable.module.css'
 
 const CATEGORY_ICON: Record<string, typeof RoadIcon> = {
@@ -68,10 +76,129 @@ function wave(seed: number): string {
 interface IssueTableProps {
   issues: Issue[]
   onSelect: (issue: Issue) => void
+  onChanged: () => void
 }
 
-export default function IssueTable({ issues, onSelect }: IssueTableProps) {
+interface MenuProps {
+  issue: Issue
+  up: boolean
+  onSelect: (issue: Issue) => void
+  onChanged: () => void
+  onClose: () => void
+  notify: (message: string) => void
+}
+
+function RowMenu({ issue, up, onSelect, onChanged, onClose, notify }: MenuProps) {
+  const reporterId = useReporterId()
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const onPointer = (event: PointerEvent) => {
+      const trigger = (event.target as HTMLElement).closest('[data-menu-trigger]')
+      if (!ref.current?.contains(event.target as Node) && !trigger) onClose()
+    }
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [onClose])
+
+  const run = (action: () => Promise<void> | void) => async () => {
+    onClose()
+    try {
+      await action()
+    } catch (caught) {
+      notify(caught instanceof Error ? caught.message : 'Қате орын алды')
+    }
+  }
+
+  const copy = async (text: string, message: string) => {
+    await navigator.clipboard.writeText(text)
+    notify(message)
+  }
+
+  const items = [
+    { icon: Location01Icon, label: 'Картадан көрсету', action: () => onSelect(issue) },
+    { icon: InformationCircleIcon, label: 'Толығырақ', action: () => onSelect(issue) },
+    {
+      icon: Copy01Icon,
+      label: 'Ресми өтінішті көшіру',
+      action: async () => {
+        const detail = await api.getIssue(issue.id)
+        if (!detail.formal_text) return notify('Ресми мәтін әлі дайын емес')
+        await copy(detail.formal_text, 'Ресми өтініш көшірілді')
+      },
+    },
+    {
+      icon: Share08Icon,
+      label: 'Бөлісу',
+      action: async () => {
+        const url = `${window.location.origin}/home?issue=${issue.id}`
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: issue.title, text: issue.summary, url })
+          } catch {
+            return
+          }
+        } else await copy(url, 'Сілтеме көшірілді')
+      },
+    },
+    ...(issue.status === 'resolved'
+      ? [
+          {
+            icon: CheckmarkCircle02Icon,
+            label: 'Шешілгенін растау',
+            action: async () => {
+              await api.feedback(issue.id, reporterId, true)
+              notify('Рахмет, расталды')
+              onChanged()
+            },
+          },
+          {
+            icon: CancelCircleIcon,
+            label: 'Шешілмеген деп белгілеу',
+            danger: true,
+            action: async () => {
+              await api.feedback(issue.id, reporterId, false)
+              notify('Өтініш қайта мекемеге жіберілді')
+              onChanged()
+            },
+          },
+        ]
+      : []),
+  ]
+
+  return (
+    <div className={`${styles.menu} ${up ? styles.menuUp : ''}`} ref={ref} role="menu">
+      {items.map((item, index) => (
+        <button
+          key={item.label}
+          className={`${styles.menuItem} ${'danger' in item && item.danger ? styles.danger : ''} ${index === 4 ? styles.split : ''}`}
+          type="button"
+          role="menuitem"
+          onClick={run(item.action)}
+        >
+          <HugeiconsIcon icon={item.icon} size={18} strokeWidth={1.8} />
+          {item.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export default function IssueTable({ issues, onSelect, onChanged }: IssueTableProps) {
   const [severity, setSeverity] = useState<'all' | Severity>('all')
+  const [menuId, setMenuId] = useState<number | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(null), 2600)
+    return () => window.clearTimeout(timer)
+  }, [toast])
 
   const rows = useMemo(
     () =>
@@ -114,12 +241,12 @@ export default function IssueTable({ issues, onSelect }: IssueTableProps) {
         <p className={styles.empty}>Өтініш жоқ</p>
       ) : (
         <ul className={styles.list}>
-          {rows.map((issue) => {
+          {rows.map((issue, rowIndex) => {
             const resolved = issue.status === 'resolved'
             const color = resolved ? RESOLVED_COLOR : SEVERITY_COLOR[issue.severity]
             const icon = CATEGORY_ICON[issue.category] ?? Alert02Icon
             return (
-              <li key={issue.id}>
+              <li key={issue.id} className={styles.item}>
                 <button className={styles.row} type="button" onClick={() => onSelect(issue)}>
                   <span className={styles.issue}>
                     {issue.photo_url ? (
@@ -153,14 +280,39 @@ export default function IssueTable({ issues, onSelect }: IssueTableProps) {
                   <svg className={styles.wave} viewBox="-2 0 94 28" aria-hidden="true">
                     <path d={wave(issue.id)} stroke={color} />
                   </svg>
-                  <span className={styles.more}>
-                    <HugeiconsIcon icon={MoreHorizontalIcon} size={20} strokeWidth={2} />
-                  </span>
+                  <span />
                 </button>
+                <button
+                  className={`${styles.more} ${menuId === issue.id ? styles.moreOpen : ''}`}
+                  type="button"
+                  aria-label="Әрекеттер"
+                  aria-haspopup="menu"
+                  aria-expanded={menuId === issue.id}
+                  data-menu-trigger
+                  onClick={() => setMenuId((current) => (current === issue.id ? null : issue.id))}
+                >
+                  <HugeiconsIcon icon={MoreHorizontalIcon} size={20} strokeWidth={2} />
+                </button>
+                {menuId === issue.id && (
+                  <RowMenu
+                    issue={issue}
+                    up={rows.length > 2 && rowIndex >= rows.length - 2}
+                    onSelect={onSelect}
+                    onChanged={onChanged}
+                    onClose={() => setMenuId(null)}
+                    notify={setToast}
+                  />
+                )}
               </li>
             )
           })}
         </ul>
+      )}
+
+      {toast && (
+        <div className={styles.toast} role="status">
+          {toast}
+        </div>
       )}
     </div>
   )
