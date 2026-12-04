@@ -114,7 +114,7 @@ project_2/
 - At the start of a session, read `docs/API.md` and §9 "Current status".
 - Only the server session changes the database schema.
 - Add dependencies only in your own area (`server/requirements.txt`, `web/package.json`, `mobile/package.json`).
-- Git: branch `main`. Each session commits only its own folder (`git add server/`; never `git add -A`). Commit small and often so parallel sessions don't collide. Never commit `.env` files.
+- Git: branch `main`. Commit after every added feature; **push only when the user says so**. Each session commits only its own folder (`git add server/`; never `git add -A`). Commit small and often so parallel sessions don't collide. Never commit `.env` files.
 
 ## 6. Conventions
 
