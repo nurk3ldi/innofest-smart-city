@@ -204,6 +204,7 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 - 2026-12-04 18:30 — web — Report page `/report` built per design/report (tokens.css palette «Сигнал», Geologica). Server: optional `address` field for typed location (GPS fallback → city center).
 - 2026-12-04 21:15 — server + web — Home side panel: «Қала бүгін» (AI city brief, `GET /stats/city`, model `claude-haiku-5-5` for this feature only, one shared text regenerated at most every 2 h) and «Жақын маңда» (3 nearest open issues). Seed: resolved pothole demo issue with real before/after photos.
 - 2026-12-05 00:37 — bot — Telegram citizen bot (submit: album 1–5 photos + required location + optional text; my issues; status notifications every 60 s), aiogram 3 polling, `bot/Dockerfile` for a separate Railway service (root `bot/`). Needs BOT_TOKEN + production API_URL.
+- 2026-12-05 01:03 — bot — Added: my issues as inline list + issue detail/photos, confirm/dispute a fix, typed address fallback (Telegram Desktop has no location button), bot description + `bot/assets/` avatar and description picture. Tested only against a no-AI local server. Pending, at deploy time: Railway service (root `bot/`, Volume `/data`), production API_URL, one real AI submission test, then stop the local bot.
 
 ## 10. Contribution log (for the "About the project" page)
 
