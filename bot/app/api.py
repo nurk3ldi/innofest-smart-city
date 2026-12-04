@@ -3,15 +3,13 @@ from typing import Any
 
 import httpx
 
-from .texts import GENERIC_ERROR
-
 log = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
-    def __init__(self, message: str = GENERIC_ERROR):
-        super().__init__(message)
-        self.message = message
+    def __init__(self, detail: str | None = None):
+        super().__init__(detail or "API error")
+        self.detail = detail
 
 
 def _error_from(response: httpx.Response) -> ApiError:

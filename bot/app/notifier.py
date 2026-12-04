@@ -11,23 +11,26 @@ from .storage import Storage
 log = logging.getLogger(__name__)
 
 
-async def deliver(bot: Bot, api: SnappoApi, storage: Storage, chat_id: int, reporter_id: str) -> None:
+async def deliver(bot: Bot, api: SnappoApi, storage: Storage, chat_id: int, reporter_id: str, lang: str | None) -> None:
+    lang = texts.norm(lang)
     items = await api.notifications(reporter_id)
     unread = sorted((i for i in items if not i.get("is_read")), key=lambda i: i.get("created_at") or "")
     if not unread:
         return
     last_per_issue = {item.get("issue_id"): item.get("id") for item in unread}
     for item in unread:
-        markup = None
-        if item.get("issue_id") and last_per_issue.get(item["issue_id"]) == item.get("id"):
+        is_last = not item.get("issue_id") or last_per_issue.get(item["issue_id"]) == item.get("id")
+        if lang != "kk" and not is_last:
+            continue
+        issue = None
+        if item.get("issue_id") and is_last:
             try:
                 issue = await api.issue(item["issue_id"])
-                if keyboards.needs_feedback(issue):
-                    markup = keyboards.feedback(issue["id"])
             except ApiError:
                 pass
+        markup = keyboards.feedback(lang, issue["id"]) if issue and keyboards.needs_feedback(issue) else None
         try:
-            await bot.send_message(chat_id, texts.notification(item), reply_markup=markup)
+            await bot.send_message(chat_id, texts.notification(lang, item, issue), reply_markup=markup)
         except TelegramForbiddenError:
             log.info("Chat %s blocked the bot, removing", chat_id)
             await storage.remove_user(chat_id)
@@ -38,9 +41,9 @@ async def deliver(bot: Bot, api: SnappoApi, storage: Storage, chat_id: int, repo
 async def notification_loop(bot: Bot, api: SnappoApi, storage: Storage, interval: int) -> None:
     while True:
         try:
-            for chat_id, reporter_id in await storage.users():
+            for chat_id, reporter_id, lang in await storage.users():
                 try:
-                    await deliver(bot, api, storage, chat_id, reporter_id)
+                    await deliver(bot, api, storage, chat_id, reporter_id, lang)
                 except ApiError:
                     pass
                 except Exception:

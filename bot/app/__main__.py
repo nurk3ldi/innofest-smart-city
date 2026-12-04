@@ -14,14 +14,6 @@ from .handlers import router
 from .notifier import notification_loop
 from .storage import Storage
 
-COMMANDS = [
-    BotCommand(command="start", description="Бастау"),
-    BotCommand(command="report", description="Шағым жіберу"),
-    BotCommand(command="my", description="Менің шағымдарым"),
-    BotCommand(command="help", description="Көмек"),
-    BotCommand(command="cancel", description="Болдырмау"),
-]
-
 
 async def wait_for_telegram(bot: Bot) -> None:
     delay = 2
@@ -46,7 +38,9 @@ async def main() -> None:
     dp.include_router(router)
     await wait_for_telegram(bot)
     try:
-        await bot.set_my_commands(COMMANDS)
+        for code in texts.LANGS:
+            commands = [BotCommand(command=c, description=d) for c, d in texts.COMMANDS[code].items()]
+            await bot.set_my_commands(commands, language_code=None if code == texts.DEFAULT_LANG else code)
         await bot.set_my_description(texts.DESCRIPTION)
         await bot.set_my_short_description(texts.SHORT_DESCRIPTION)
     except Exception:

@@ -1,48 +1,47 @@
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton, ReplyKeyboardMarkup
 
 from . import texts
+from .texts import t
 
 
-def main_menu() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text=texts.BTN_REPORT), KeyboardButton(text=texts.BTN_MY)]],
-        resize_keyboard=True,
-    )
+def reply(rows: list[list[KeyboardButton]]) -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
 
 
-def cancel_only() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=texts.BTN_CANCEL)]], resize_keyboard=True)
+def languages() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=name, callback_data=f"lang:{code}")] for code, name in texts.LANG_NAMES.items()
+    ])
 
 
-def location() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text=texts.BTN_LOCATION, request_location=True)],
-            [KeyboardButton(text=texts.BTN_ADDRESS)],
-            [KeyboardButton(text=texts.BTN_CANCEL)],
-        ],
-        resize_keyboard=True,
-    )
+def main_menu(lang: str) -> ReplyKeyboardMarkup:
+    return reply([[KeyboardButton(text=t(lang, "btn_report")), KeyboardButton(text=t(lang, "btn_my"))]])
 
 
-def skip() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text=texts.BTN_SKIP)], [KeyboardButton(text=texts.BTN_CANCEL)]],
-        resize_keyboard=True,
-    )
+def cancel_only(lang: str) -> ReplyKeyboardMarkup:
+    return reply([[KeyboardButton(text=t(lang, "btn_cancel"))]])
 
 
-def retry() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text=texts.BTN_RETRY)], [KeyboardButton(text=texts.BTN_CANCEL)]],
-        resize_keyboard=True,
-    )
+def location(lang: str) -> ReplyKeyboardMarkup:
+    return reply([
+        [KeyboardButton(text=t(lang, "btn_location"), request_location=True)],
+        [KeyboardButton(text=t(lang, "btn_address"))],
+        [KeyboardButton(text=t(lang, "btn_cancel"))],
+    ])
 
 
-def issues_list(issues: list[dict]) -> InlineKeyboardMarkup:
+def skip(lang: str) -> ReplyKeyboardMarkup:
+    return reply([[KeyboardButton(text=t(lang, "btn_skip"))], [KeyboardButton(text=t(lang, "btn_cancel"))]])
+
+
+def retry(lang: str) -> ReplyKeyboardMarkup:
+    return reply([[KeyboardButton(text=t(lang, "btn_retry"))], [KeyboardButton(text=t(lang, "btn_cancel"))]])
+
+
+def issues_list(lang: str, issues: list[dict]) -> InlineKeyboardMarkup:
     rows = []
     for issue in issues:
-        title = issue.get("title") or "Шағым"
+        title = issue.get("title") or "Snappo"
         if len(title) > 40:
             title = title[:39] + "…"
         label = f"{texts.status_icon(issue.get('status'))} {title}"
@@ -54,23 +53,23 @@ def needs_feedback(issue: dict) -> bool:
     return issue.get("status") == "resolved" and not issue.get("citizen_feedback")
 
 
-def feedback_rows(issue_id: int, origin: str) -> list[list[InlineKeyboardButton]]:
+def feedback_rows(lang: str, issue_id: int, origin: str) -> list[list[InlineKeyboardButton]]:
     return [[
-        InlineKeyboardButton(text=texts.BTN_FB_YES, callback_data=f"fb:yes:{issue_id}:{origin}"),
-        InlineKeyboardButton(text=texts.BTN_FB_NO, callback_data=f"fb:no:{issue_id}:{origin}"),
+        InlineKeyboardButton(text=t(lang, "btn_fb_yes"), callback_data=f"fb:yes:{issue_id}:{origin}"),
+        InlineKeyboardButton(text=t(lang, "btn_fb_no"), callback_data=f"fb:no:{issue_id}:{origin}"),
     ]]
 
 
-def feedback(issue_id: int) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=feedback_rows(issue_id, "n"))
+def feedback(lang: str, issue_id: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=feedback_rows(lang, issue_id, "n"))
 
 
-def issue_detail(issue: dict) -> InlineKeyboardMarkup:
-    rows = feedback_rows(issue["id"], "d") if needs_feedback(issue) else []
+def issue_detail(lang: str, issue: dict) -> InlineKeyboardMarkup:
+    rows = feedback_rows(lang, issue["id"], "d") if needs_feedback(issue) else []
     if issue.get("media") or issue.get("after_photo_url"):
-        rows.append([InlineKeyboardButton(text=texts.BTN_PHOTOS, callback_data=f"photos:{issue['id']}")])
+        rows.append([InlineKeyboardButton(text=t(lang, "btn_photos"), callback_data=f"photos:{issue['id']}")])
     rows.append([
-        InlineKeyboardButton(text=texts.BTN_REFRESH, callback_data=f"issue:{issue['id']}"),
-        InlineKeyboardButton(text=texts.BTN_BACK, callback_data="my"),
+        InlineKeyboardButton(text=t(lang, "btn_refresh"), callback_data=f"issue:{issue['id']}"),
+        InlineKeyboardButton(text=t(lang, "btn_back"), callback_data="my"),
     ])
     return InlineKeyboardMarkup(inline_keyboard=rows)
