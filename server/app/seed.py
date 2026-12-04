@@ -1,14 +1,17 @@
 import asyncio
 import random
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select
 
 from app.catalog import CATEGORIES, ORGANIZATIONS
 from app.db import SessionLocal, create_tables
-from app.models import Confirmation, Issue, Organization, Report, StatusEvent
+from app.models import Confirmation, Issue, Media, Organization, Report, StatusEvent
 
 CENTER = (44.8528, 65.5089)
+DEMO_MEDIA = Path(__file__).parent / "demo_media"
+PHOTO_DEMO_REPORTER = "demo-photo-pothole"
 
 TEMPLATES = {
     "road": [
@@ -151,10 +154,86 @@ async def seed_demo_issues(organizations: dict[str, Organization]) -> int:
         return len(PLAN)
 
 
+async def seed_photo_demo(organizations: dict[str, Organization]) -> None:
+    async with SessionLocal() as session:
+        if await session.scalar(select(Report.id).where(Report.reporter_id == PHOTO_DEMO_REPORTER).limit(1)):
+            return
+
+        def photo(name: str) -> Media:
+            data = (DEMO_MEDIA / name).read_bytes()
+            media = Media(kind="photo", content_type="image/jpeg", size=len(data), data=data)
+            session.add(media)
+            return media
+
+        before, after = photo("pothole_before.jpg"), photo("pothole_after.jpg")
+        await session.flush()
+
+        organization = organizations[CATEGORIES["road"]["organization"]]
+        now = datetime.now(timezone.utc)
+        created = now - timedelta(days=3, hours=4)
+        lat, lng = 44.8512, 65.5162
+        summary = "Қазыбек би көшесінде жолдың ортасында терең шұңқыр пайда болды, ішінде су тұр."
+        issue = Issue(
+            status="resolved",
+            category="road",
+            severity="high",
+            title="Жолдағы терең шұңқыр",
+            summary=summary,
+            formal_text=(
+                f"{organization.name} басшылығына.\n\nҚызылорда қаласында ({lat:.5f}, {lng:.5f}) мына мәселе тіркелді: "
+                f"{summary} Тұрғындардың қауіпсіздігі мен жайлылығы үшін мәселені жақын арада шешуді сұраймыз."
+            ),
+            lat=lat,
+            lng=lng,
+            photo_id=before.id,
+            after_photo_id=after.id,
+            suggested_organization_id=organization.id,
+            organization_id=organization.id,
+            ai_status="done",
+            ai_confidence=0.94,
+            reports_count=1,
+            confirmations_count=3,
+            fix_verified=True,
+            fix_comment="Кейінгі суретте шұңқыр жаңа асфальтпен толық жабылғаны көрінеді",
+            resolution_note="Шұңқыр асфальтпен жабылды",
+            created_at=created,
+            updated_at=created,
+        )
+        session.add(issue)
+        await session.flush()
+        session.add(
+            Report(
+                issue_id=issue.id,
+                reporter_id=PHOTO_DEMO_REPORTER,
+                text=summary,
+                photo_id=before.id,
+                lat=lat,
+                lng=lng,
+                created_at=created,
+            )
+        )
+        for n in range(3):
+            session.add(Confirmation(issue_id=issue.id, reporter_id=f"{PHOTO_DEMO_REPORTER}-c{n}"))
+
+        events = [
+            ("new", "citizen", "Шағым қабылданды", 0),
+            ("new", "ai", f"ЖИ: {CATEGORIES['road']['name']}, ұсынылған мекеме — {organization.name}", 0.01),
+            ("assigned", "moderator", f"{organization.name} мекемесіне жіберілді", 2),
+            ("in_progress", "organization", "Жұмыс басталды", 20),
+            ("resolved", "organization", "Шұңқыр асфальтпен жабылды", 52),
+            ("resolved", "ai", "ЖИ тексерісі: расталды — кейінгі суретте мәселе жойылған", 52.01),
+        ]
+        for status, actor, note, hours in events:
+            session.add(StatusEvent(issue_id=issue.id, status=status, actor=actor, note=note, created_at=created + timedelta(hours=hours)))
+        issue.updated_at = issue.resolved_at = created + timedelta(hours=52.01)
+        await session.commit()
+
+
 async def seed(with_demo_issues: bool = True) -> None:
     organizations = await seed_organizations()
     if with_demo_issues:
         await seed_demo_issues(organizations)
+        await seed_photo_demo(organizations)
 
 
 async def reset_and_seed() -> None:
