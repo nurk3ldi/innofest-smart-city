@@ -44,7 +44,8 @@ export interface SubmitIssueInput {
 
 export const api = {
   health: () => request<{ status: string }>('/api/health'),
-  listIssues: () => request<Issue[]>('/api/v1/issues'),
+  listIssues: (includeResolved = false) =>
+    request<Issue[]>(`/api/v1/issues${includeResolved ? '?include_resolved=true' : ''}`),
   submitIssue: (input: SubmitIssueInput) => {
     const form = new FormData()
     form.append('reporter_id', input.reporterId)

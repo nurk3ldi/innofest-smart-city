@@ -1,9 +1,289 @@
 .page {
   display: flow-root;
   min-height: 100svh;
+  color: #fff;
   background:
     radial-gradient(60% 50% at 70% 25%, rgb(255 120 40 / 0.35), transparent 70%),
     radial-gradient(50% 50% at 15% 90%, rgb(140 110 170 / 0.25), transparent 70%),
     linear-gradient(160deg, #5e5a5c, #3e3b3d 60%, #2e2c2e);
   background-attachment: fixed;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 16px;
+  height: calc(100svh - 92px - env(safe-area-inset-top));
+  padding: 16px max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+.mapCard {
+  position: relative;
+  min-height: 0;
+  padding: 10px;
+  border-radius: 28px;
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.mapFrame {
+  position: relative;
+  height: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #2a292b;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  background: #2a292b;
+  font-family: var(--font);
+}
+
+.map :global(.leaflet-tile-pane) {
+  filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(0.82) contrast(0.88);
+}
+
+.map :global(.leaflet-control-attribution) {
+  margin: 10px 12px 0 0;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.35);
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.map :global(.leaflet-control-attribution a) {
+  color: rgb(255 255 255 / 0.7);
+  text-decoration: none;
+}
+
+.status {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: rgb(20 19 21 / 0.7);
+  backdrop-filter: blur(12px);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.error {
+  color: #ff8a8a;
+}
+
+.stats {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  z-index: 600;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  padding: 20px 28px;
+  border-radius: 24px;
+  background: rgb(90 86 88 / 0.45);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.stat {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+
+.stat b {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.statLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.statIcon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: #fff;
+}
+
+.track {
+  display: block;
+  width: 100%;
+  max-width: 120px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.25);
+  overflow: hidden;
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.toneOrange {
+  background: #ff7a2f;
+}
+
+.toneRed {
+  background: #ff5c5c;
+}
+
+.toneGreen {
+  background: #3dd68c;
+}
+
+.toneBlue {
+  background: #5b9dff;
+}
+
+.issue {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 650;
+  width: min(320px, calc(100% - 32px));
+  border-radius: 24px;
+  overflow: hidden;
+  background: rgb(36 34 37 / 0.78);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.3);
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(20 19 21 / 0.6);
+  color: #fff;
+  cursor: pointer;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.issueBody {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+}
+
+.issueBody h2 {
+  margin: 0;
+  padding-right: 32px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.photo + .issueBody h2 {
+  padding-right: 0;
+}
+
+.issueBody p {
+  margin: 0;
+  font-size: 14px;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.chip {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.12);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.side {
+  min-height: 0;
+}
+
+@media (max-width: 1099px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    display: none;
+  }
+}
+
+@media (max-width: 699px) {
+  .layout {
+    height: calc(100svh - 70px - env(safe-area-inset-top));
+    padding: 10px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+  }
+
+  .mapCard {
+    padding: 6px;
+    border-radius: 28px;
+  }
+
+  .stats {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 16px;
+    padding: 16px 18px;
+  }
+
+  .stat b {
+    font-size: 28px;
+  }
+
+  .issue {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
 }
