@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.catalog import CATEGORIES
+from app.config import settings
 from app.models import Issue, Organization, RepairReport
 from app.schemas import (
     OrganizationProfileOut,
@@ -279,7 +280,7 @@ async def prepare_report(
 
     after = await save_photo(session, after_photo)
     before = await media_bytes(session, issue.photo_id)
-    verification = await ai.verify_fix(before, after.data, issue.title, note)
+    verification = await ai.verify_fix(before, after.data, issue.title, note) if settings.ai_fix_check else None
     if verification is not None and not verification.is_fixed:
         add_event(session, issue, issue.status, "ai", f"ЖИ тексерісі: мәселе әлі шешілмеген — {verification.comment}")
         await session.commit()
