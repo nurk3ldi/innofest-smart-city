@@ -208,5 +208,6 @@ _When you add a ready-made library, model or template, note it here._
 - **Ready-made:** FastAPI, SQLAlchemy, Pillow, Anthropic SDK, React, Vite, PostgreSQL, …
 - **What the AI does (inside the product):** Claude classifies a photo + text (category, severity, responsible organization, spam flag), writes the formal complaint, verifies fixes by comparing before/after photos, writes the akimat digest.
 - **Built by us:** issue lifecycle and roles, duplicate merging (geo radius + category), priority score, notifications, stats, seed data, UI.
+- **Photos:** landing hero `web/public/images/hero.jpg` — «Kyzylorda Central Square», Wikimedia Commons, CC BY-SA 4.0 (temporary).
 - **AI help in development:** part of the code was written with Claude Code (the rules require this to be disclosed).
 - 2026-12-04 17:15 — design — Design fixed: soft minimalism, "Сигнал" palette (black + lime #C6F135), font Geologica. Rules: nothing unrequested, symmetric layout, few icons, no noise. Prototypes in `design/` (colors/, fonts/, report/ = report page, desktop 2 equal columns + PWA mobile). Web must follow `design/report/`.
