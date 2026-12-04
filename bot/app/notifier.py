@@ -4,7 +4,7 @@ import logging
 from aiogram import Bot
 from aiogram.exceptions import TelegramForbiddenError
 
-from . import texts
+from . import keyboards, texts
 from .api import ApiError, SnappoApi
 from .storage import Storage
 
@@ -16,9 +16,18 @@ async def deliver(bot: Bot, api: SnappoApi, storage: Storage, chat_id: int, repo
     unread = sorted((i for i in items if not i.get("is_read")), key=lambda i: i.get("created_at") or "")
     if not unread:
         return
+    last_per_issue = {item.get("issue_id"): item.get("id") for item in unread}
     for item in unread:
+        markup = None
+        if item.get("issue_id") and last_per_issue.get(item["issue_id"]) == item.get("id"):
+            try:
+                issue = await api.issue(item["issue_id"])
+                if keyboards.needs_feedback(issue):
+                    markup = keyboards.feedback(issue["id"])
+            except ApiError:
+                pass
         try:
-            await bot.send_message(chat_id, texts.notification(item))
+            await bot.send_message(chat_id, texts.notification(item), reply_markup=markup)
         except TelegramForbiddenError:
             log.info("Chat %s blocked the bot, removing", chat_id)
             await storage.remove_user(chat_id)

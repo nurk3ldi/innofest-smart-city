@@ -24,9 +24,14 @@ router = Router()
 class Report(StatesGroup):
     photos = State()
     location = State()
+    address = State()
     text = State()
     submitting = State()
     retry = State()
+
+
+class Dispute(StatesGroup):
+    comment = State()
 
 
 def reporter_id_for(user_id: int) -> str:
@@ -224,9 +229,32 @@ async def photos_only(message: Message) -> None:
 
 @router.message(StateFilter(Report.location), F.location)
 async def got_location(message: Message, state: FSMContext) -> None:
-    await state.update_data(lat=message.location.latitude, lng=message.location.longitude)
+    await state.update_data(lat=message.location.latitude, lng=message.location.longitude, address="")
     await state.set_state(Report.text)
     await message.answer(texts.ASK_TEXT, reply_markup=keyboards.skip())
+
+
+@router.message(StateFilter(Report.location), F.text == texts.BTN_ADDRESS)
+async def ask_address(message: Message, state: FSMContext) -> None:
+    await state.set_state(Report.address)
+    await message.answer(texts.ASK_ADDRESS, reply_markup=keyboards.cancel_only())
+
+
+@router.message(StateFilter(Report.address), F.text)
+async def got_address(message: Message, state: FSMContext) -> None:
+    address = message.text.strip()
+    if not 3 <= len(address) <= 300:
+        await message.answer(texts.ADDRESS_INVALID)
+        return
+    lat, lng = texts.CITY_CENTER
+    await state.update_data(lat=lat, lng=lng, address=address)
+    await state.set_state(Report.text)
+    await message.answer(texts.ASK_TEXT, reply_markup=keyboards.skip())
+
+
+@router.message(StateFilter(Report.address))
+async def address_only(message: Message) -> None:
+    await message.answer(texts.ASK_ADDRESS, reply_markup=keyboards.cancel_only())
 
 
 @router.message(StateFilter(Report.location))
@@ -273,7 +301,9 @@ async def submit(message: Message, state: FSMContext, bot: Bot, api: SnappoApi, 
         for file_id in data["photos"]:
             buffer = await bot.download(file_id)
             photos.append(buffer.getvalue())
-        result = await api.submit_issue(reporter_id, data["lat"], data["lng"], data.get("text", ""), photos)
+        result = await api.submit_issue(
+            reporter_id, data["lat"], data["lng"], data.get("text", ""), photos, data.get("address", "")
+        )
     except ApiError as exc:
         await state.set_state(Report.retry)
         await message.answer(f"{exc.message}\n\n{texts.RETRY_HINT}", reply_markup=keyboards.retry())
@@ -290,6 +320,72 @@ async def submit(message: Message, state: FSMContext, bot: Bot, api: SnappoApi, 
             pass
     await state.clear()
     await message.answer(texts.submit_result(result), reply_markup=keyboards.main_menu())
+
+
+async def _after_feedback(bot: Bot, chat_id: int, message_id: int, origin: str, issue: dict) -> None:
+    try:
+        if origin == "d":
+            await bot.edit_message_text(
+                texts.issue_detail(issue), chat_id=chat_id, message_id=message_id,
+                reply_markup=keyboards.issue_detail(issue),
+            )
+        else:
+            await bot.edit_message_reply_markup(chat_id=chat_id, message_id=message_id, reply_markup=None)
+    except TelegramBadRequest:
+        pass
+
+
+@router.callback_query(F.data.startswith("fb:"))
+async def cb_feedback(callback: CallbackQuery, state: FSMContext, bot: Bot, api: SnappoApi) -> None:
+    parts = callback.data.split(":")
+    if len(parts) != 4 or not parts[2].isdigit():
+        await callback.answer()
+        return
+    _, answer, raw_id, origin = parts
+    issue_id = int(raw_id)
+    if answer == "no":
+        if await state.get_state() == Report.submitting.state:
+            await callback.answer(texts.ANALYZING, show_alert=True)
+            return
+        await state.clear()
+        await state.set_state(Dispute.comment)
+        await state.update_data(issue_id=issue_id, origin=origin, message_id=callback.message.message_id)
+        await callback.answer()
+        await callback.message.answer(texts.FB_ASK_COMMENT, reply_markup=keyboards.skip())
+        return
+    try:
+        issue = await api.feedback(issue_id, reporter_id_for(callback.from_user.id), True)
+    except ApiError as exc:
+        await callback.answer(exc.message if exc.message != texts.GENERIC_ERROR else texts.FB_ERROR, show_alert=True)
+        return
+    await callback.answer(texts.FB_CONFIRMED)
+    await _after_feedback(bot, callback.message.chat.id, callback.message.message_id, origin, issue)
+    if origin == "n":
+        await callback.message.answer(texts.FB_CONFIRMED, reply_markup=keyboards.main_menu())
+
+
+@router.message(StateFilter(Dispute.comment), F.text)
+async def got_dispute(message: Message, state: FSMContext, bot: Bot, api: SnappoApi) -> None:
+    comment = "" if message.text == texts.BTN_SKIP else message.text.strip()
+    if len(comment) > 1000:
+        await message.answer(texts.FB_COMMENT_TOO_LONG)
+        return
+    data = await state.get_data()
+    try:
+        issue = await api.feedback(data["issue_id"], reporter_id_for(message.from_user.id), False, comment)
+    except ApiError as exc:
+        await state.clear()
+        error = exc.message if exc.message != texts.GENERIC_ERROR else texts.FB_ERROR
+        await message.answer(error, reply_markup=keyboards.main_menu())
+        return
+    await state.clear()
+    await _after_feedback(bot, message.chat.id, data["message_id"], data["origin"], issue)
+    await message.answer(texts.FB_DISPUTED, reply_markup=keyboards.main_menu())
+
+
+@router.message(StateFilter(Dispute.comment))
+async def dispute_text_only(message: Message) -> None:
+    await message.answer(texts.FB_ASK_COMMENT, reply_markup=keyboards.skip())
 
 
 @router.message()

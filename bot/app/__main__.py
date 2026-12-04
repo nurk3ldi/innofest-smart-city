@@ -6,6 +6,7 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.types import BotCommand
 
+from . import texts
 from .api import SnappoApi
 from .config import load_settings
 from .handlers import router
@@ -32,8 +33,10 @@ async def main() -> None:
     dp.include_router(router)
     try:
         await bot.set_my_commands(COMMANDS)
+        await bot.set_my_description(texts.DESCRIPTION)
+        await bot.set_my_short_description(texts.SHORT_DESCRIPTION)
     except Exception:
-        logging.getLogger(__name__).warning("Could not set bot commands")
+        logging.getLogger(__name__).warning("Could not set bot commands or description")
     notifier = asyncio.create_task(notification_loop(bot, api, storage, settings.poll_interval))
     logging.getLogger(__name__).info("Bot started, API %s", settings.api_url)
     try:

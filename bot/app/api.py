@@ -46,9 +46,11 @@ class SnappoApi:
         return response
 
     async def submit_issue(
-        self, reporter_id: str, lat: float, lng: float, text: str, photos: list[bytes]
+        self, reporter_id: str, lat: float, lng: float, text: str, photos: list[bytes], address: str = ""
     ) -> dict:
         data = {"reporter_id": reporter_id, "lat": str(lat), "lng": str(lng), "text": text}
+        if address:
+            data["address"] = address
         files = [("files", (f"photo{i + 1}.jpg", content, "image/jpeg")) for i, content in enumerate(photos)]
         response = await self._request("POST", "/issues", data=data, files=files)
         return response.json()
@@ -59,6 +61,11 @@ class SnappoApi:
 
     async def issue(self, issue_id: int) -> dict:
         response = await self._request("GET", f"/issues/{issue_id}")
+        return response.json()
+
+    async def feedback(self, issue_id: int, reporter_id: str, fixed: bool, comment: str = "") -> dict:
+        body = {"reporter_id": reporter_id, "fixed": fixed, "comment": comment}
+        response = await self._request("POST", f"/issues/{issue_id}/feedback", json=body)
         return response.json()
 
     async def media(self, url: str) -> bytes:
