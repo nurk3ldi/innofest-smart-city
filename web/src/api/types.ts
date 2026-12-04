@@ -125,6 +125,17 @@ export interface Me {
   organization: Organization | null
   is_demo: boolean
   avatar_url: string | null
+  reporter_id?: string | null
+}
+
+export interface CitizenMe extends Omit<Me, 'role'> {
+  role: 'citizen'
+}
+
+export interface CitizenAuth {
+  token: string
+  user: CitizenMe
+  merged: number
 }
 
 export interface DemoAccount {

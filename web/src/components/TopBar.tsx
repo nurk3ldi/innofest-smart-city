@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { Link, NavLink } from 'react-router'
 import Logo from './Logo'
 import Notifications from './Notifications'
+import CitizenAccount from './CitizenAccount'
 import InstallApp from './InstallApp'
 import ThemeSwitch from './ThemeSwitch'
 import styles from './TopBar.module.css'
@@ -97,6 +98,7 @@ export default function TopBar() {
             {profileAt &&
               createPortal(
                 <div ref={popoverRef} className={styles.popover} style={{ top: profileAt.top, right: profileAt.right }}>
+                  <CitizenAccount onNavigate={() => setProfileAt(null)} />
                   <ThemeSwitch />
                   <InstallApp />
                 </div>,
@@ -138,6 +140,7 @@ export default function TopBar() {
           ))}
         </nav>
         <div className={styles.drawerTheme}>
+          <CitizenAccount onNavigate={() => setMenuOpen(false)} />
           <ThemeSwitch />
           <InstallApp />
         </div>

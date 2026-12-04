@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import AccountPage from './pages/AccountPage'
 import AdminPage from './pages/AdminPage'
 import AkimatPage from './pages/AkimatPage'
 import LandingPage from './pages/LandingPage'
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/my" element={<MyIssuesPage />} />
         <Route path="/my/:id" element={<MyIssuesPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/account" element={<AccountPage />} />
         <Route path="/moderator" element={<ModeratorPage />} />
         <Route path="/organization" element={<OrganizationPage />} />
         <Route path="/akimat" element={<AkimatPage />} />

@@ -6,6 +6,8 @@ import type {
   AdminUserPatch,
   AuditEntry,
   AuditRole,
+  CitizenAuth,
+  CitizenMe,
   CategoryRoute,
   AkimatIssueQuery,
   AkimatOverview,
@@ -260,6 +262,19 @@ export const api = {
     })
   },
   logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
+  citizenMe: () => request<Me | CitizenMe>('/api/v1/auth/me'),
+  citizenRegister: (input: { full_name: string; email: string; password: string; reporter_id: string }) =>
+    request<CitizenAuth>('/api/v1/auth/citizen/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  citizenLogin: (input: { email: string; password: string; reporter_id: string }) =>
+    request<CitizenAuth>('/api/v1/auth/citizen/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
   health: () => request<{ status: string }>('/api/health'),
   listIssues: (includeResolved = false) =>
     request<Issue[]>(`/api/v1/issues${includeResolved ? '?include_resolved=true' : ''}`),
