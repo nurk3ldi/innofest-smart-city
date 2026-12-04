@@ -159,19 +159,6 @@
   text-align: center;
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--glass);
-  color: rgb(255 255 255 / 0.8);
-  font-size: 13px;
-  font-weight: 600;
-}
-
 .title {
   max-width: 980px;
   margin: 24px 0 0;

@@ -286,11 +286,10 @@ export default function LandingPage() {
 
       <main>
         <section className={styles.hero}>
-          <span className={`${styles.eyebrow} ${styles.in1}`}>INNOFEST Qyzylorda 2026 · Ақылды қала</span>
           <h1 className={`${styles.title} ${styles.in2}`}>
-            Қала бір шұңқырды <em>үш рет</em> жамайды.{' '}
+            Суретке түсір.{' '}
             <br />
-            Snappo оны бірінші рет көрсетеді.
+            Қалғанын <em>ЖИ</em> шешеді.
           </h1>
           <p className={`${styles.lead} ${styles.in3}`}>
             Тұрғын мәселені суретке түсіреді, ЖИ оның түрін, қауіптілігін және жауапты мекемені анықтайды. Жөндеуден кейін
