@@ -54,9 +54,24 @@ export interface Issue {
   confirmations_count: number
   priority: number
   ai_flagged: boolean
+  warranty_case: boolean
+  contractor: string | null
+  warranty_until: string | null
   created_at: string
   updated_at: string
   resolved_at: string | null
+}
+
+export interface WarrantyCase {
+  previous_issue_id: number
+  previous_title: string
+  fixed_at: string | null
+  contractor: string | null
+  warranty_until: string | null
+  before_photo_url: string | null
+  after_photo_url: string | null
+  ai_confirmed: boolean | null
+  ai_comment: string | null
 }
 
 export interface IssueDetail extends Issue {
@@ -71,6 +86,7 @@ export interface IssueDetail extends Issue {
   fix_verified: boolean | null
   fix_comment: string | null
   citizen_feedback: 'confirmed' | 'disputed' | null
+  warranty: WarrantyCase | null
   events: IssueEvent[]
   reports: IssueReport[]
   media: MediaFile[]
