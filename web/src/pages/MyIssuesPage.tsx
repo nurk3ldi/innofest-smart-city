@@ -353,7 +353,7 @@ export default function MyIssuesPage() {
     <div className={styles.page}>
       <TopBar />
       <main
-        className={`${styles.layout} ${paramId !== null ? styles.detailOpen : ''} ${issues?.length === 0 ? styles.layoutEmpty : ''}`}
+        className={`${styles.layout} ${paramId !== null ? styles.detailOpen : ''} ${issues?.length === 0 && paramId === null ? styles.layoutEmpty : ''}`}
       >
         <section className={`${styles.card} ${styles.listCard}`}>
           <h1 className={styles.title}>
