@@ -234,9 +234,30 @@ class User(Base):
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
     notifications_read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     avatar_id: Mapped[str | None] = mapped_column(ForeignKey("media.id", ondelete="SET NULL"), nullable=True)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     organization: Mapped[Organization | None] = relationship(lazy="joined")
+
+
+class CategoryRoute(Base):
+    __tablename__ = "category_routes"
+
+    code: Mapped[str] = mapped_column(String(32), primary_key=True)
+    organization_slug: Mapped[str] = mapped_column(String(64))
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_log"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    actor_name: Mapped[str] = mapped_column(String(254), default="")
+    actor_role: Mapped[str] = mapped_column(String(32), index=True)
+    action: Mapped[str] = mapped_column(String(200))
+    issue_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    detail: Mapped[str] = mapped_column(Text, default="")
 
 
 class UserSession(Base):

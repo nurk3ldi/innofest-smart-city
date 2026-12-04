@@ -73,6 +73,7 @@ async def start_session(session: AsyncSession, user: User, request: Request, res
     session.add(
         UserSession(token_hash=token_hash(token), user_id=user.id, expires_at=now + timedelta(days=settings.session_days))
     )
+    user.last_login_at = now
     await session.commit()
     secure = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
     response.set_cookie(
@@ -123,6 +124,12 @@ async def require_moderator(user: CurrentUser) -> User:
 async def require_akimat(user: CurrentUser) -> User:
     if user.role not in ("akimat", "admin"):
         raise HTTPException(status_code=403, detail="Бұл бет тек әкімдікке арналған")
+    return user
+
+
+async def require_admin(user: CurrentUser) -> User:
+    if user.role != "admin":
+        raise HTTPException(status_code=403, detail="Бұл бет тек әкімшіге арналған")
     return user
 
 

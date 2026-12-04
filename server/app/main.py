@@ -9,22 +9,27 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.v1 import router as v1_router
+from app.audit import audit_middleware
 from app.config import settings
 from app.db import create_tables
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 from app.seed import seed
+from app.services.admin import load_routes
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await create_tables()
     await seed(with_demo_issues=settings.seed_on_start)
+    await load_routes()
     yield
 
 
 app = FastAPI(title="Snappo API", lifespan=lifespan)
+
+app.middleware("http")(audit_middleware)
 
 app.add_middleware(
     CORSMiddleware,

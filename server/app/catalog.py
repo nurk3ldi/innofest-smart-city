@@ -75,4 +75,11 @@ CATEGORIES = {
     "other": {"name": "Басқа", "organization": "city_services"},
 }
 
+ROUTES: dict[str, str] = {code: item["organization"] for code, item in CATEGORIES.items()}
+
+
+def route_of(category: str) -> str:
+    return ROUTES.get(category) or CATEGORIES.get(category, CATEGORIES["other"])["organization"]
+
+
 SEVERITY_WEIGHT = {"low": 1.0, "medium": 2.0, "high": 3.0}

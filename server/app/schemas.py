@@ -382,7 +382,7 @@ class LoginIn(BaseModel):
 
 
 class DemoLoginIn(BaseModel):
-    role: str = Field(pattern=r"^(moderator|organization|akimat)$")
+    role: str = Field(pattern=r"^(moderator|organization|akimat|admin)$")
     organization_slug: str | None = None
 
 
@@ -413,3 +413,76 @@ class DemoAccountOut(BaseModel):
     role: str
     label: str
     organization: OrganizationOut | None
+
+
+class AdminUserOut(BaseModel):
+    id: int
+    email: str
+    full_name: str
+    role: str
+    organization: OrganizationOut | None
+    is_active: bool
+    is_demo: bool
+    created_at: datetime
+    last_login_at: datetime | None
+
+
+class AdminUserIn(BaseModel):
+    email: str = Field(min_length=5, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    full_name: str = Field(min_length=2, max_length=200)
+    role: str = Field(pattern=r"^(admin|akimat|moderator|organization)$")
+    organization_slug: str | None = None
+    password: str = Field(min_length=8, max_length=128)
+
+
+class AdminUserPatch(BaseModel):
+    full_name: str | None = Field(default=None, min_length=2, max_length=200)
+    role: str | None = Field(default=None, pattern=r"^(admin|akimat|moderator|organization)$")
+    organization_slug: str | None = None
+    is_active: bool | None = None
+
+
+class PasswordIn(BaseModel):
+    password: str = Field(min_length=8, max_length=128)
+
+
+class AdminOrganizationOut(BaseModel):
+    id: int
+    slug: str
+    name: str
+    description: str
+    color: str
+    users: int
+    open_issues: int
+    categories: list[str]
+
+
+class AdminOrganizationIn(BaseModel):
+    slug: str = Field(pattern=r"^[a-z][a-z0-9_]{1,39}$")
+    name: str = Field(min_length=2, max_length=200)
+    description: str = Field(default="", max_length=500)
+    color: str = Field(default="#475569", pattern=r"^#[0-9a-fA-F]{6}$")
+
+
+class AdminOrganizationPatch(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=200)
+    description: str | None = Field(default=None, max_length=500)
+    color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
+
+
+class CategoryRouteIn(BaseModel):
+    organization_slug: str
+
+
+class AuditOut(BaseModel):
+    id: int
+    created_at: datetime
+    actor_name: str
+    actor_role: str
+    action: str
+    issue_id: int | None
+    detail: str
+
+
+class ResetOut(BaseModel):
+    issues: int

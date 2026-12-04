@@ -6,7 +6,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.catalog import CATEGORIES, SEVERITIES, SEVERITY_WEIGHT, STATUSES
+from app.catalog import CATEGORIES, SEVERITIES, SEVERITY_WEIGHT, STATUSES, route_of
 from app.config import settings
 from app.models import (
     Confirmation,
@@ -355,7 +355,7 @@ async def submit(
         await session.commit()
         return await get_issue(session, duplicate.id), True, analysis is not None
 
-    suggested_slug = CATEGORIES[category]["organization"]
+    suggested_slug = route_of(category)
     suggested = await get_organization(session, suggested_slug)
     if previous is not None and previous.organization_id:
         suggested = await session.get(Organization, previous.organization_id) or suggested

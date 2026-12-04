@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Cookie, File, HTTPException, Request, Response, UploadFile
 from sqlalchemy import delete, func, select
 
+from app import audit
 from app.api.deps import Session
 from app.config import settings
 from app.models import Media, Organization, StaffNotification, User, utcnow
@@ -28,8 +29,14 @@ def me_out(user: User) -> MeOut:
 
 @router.post("/login", response_model=MeOut)
 async def login(body: LoginIn, request: Request, response: Response, session: Session) -> MeOut:
-    user = await auth.authenticate(session, body.email, body.password)
+    try:
+        user = await auth.authenticate(session, body.email, body.password)
+    except HTTPException as error:
+        if error.status_code == 401:
+            await audit.record(None, "Сәтсіз кіру әрекеті", detail=body.email.strip().lower()[:254], role="guest")
+        raise
     await auth.start_session(session, user, request, response)
+    await audit.record(user, "Жүйеге кірді")
     return me_out(user)
 
 
@@ -64,6 +71,7 @@ async def demo_login(body: DemoLoginIn, request: Request, response: Response, se
     user = await session.scalar(query.limit(1))
     if user is None:
         raise HTTPException(status_code=404, detail="Демо аккаунт табылмады")
+    await audit.record(user, "Демо ретінде кірді")
     await auth.start_session(session, user, request, response)
     return me_out(user)
 

@@ -299,17 +299,19 @@ async def seed_organizations() -> dict[str, Organization]:
                 org = Organization(**item)
                 session.add(org)
                 existing[item["slug"]] = org
-            else:
-                org.name, org.description, org.color = item["name"], item["description"], item["color"]
             if not org.legal_name and item["slug"] in REQUISITES:
-                legal_name, position, head = REQUISITES[item["slug"]]
-                number = list(REQUISITES).index(item["slug"]) + 1
-                org.legal_name, org.head_position, org.head_name = legal_name, position, head
-                org.bin = f"0000000000{number:02d}"
-                org.address = f"Қызылорда қ., Демо көшесі, {number}"
-                org.phone = f"+7 700 000 00 {number:02d}"
+                apply_requisites(org)
         await session.commit()
         return existing
+
+
+def apply_requisites(org: Organization) -> None:
+    legal_name, position, head = REQUISITES[org.slug]
+    number = list(REQUISITES).index(org.slug) + 1
+    org.legal_name, org.head_position, org.head_name = legal_name, position, head
+    org.bin = f"0000000000{number:02d}"
+    org.address = f"Қызылорда қ., Демо көшесі, {number}"
+    org.phone = f"+7 700 000 00 {number:02d}"
 
 
 async def seed_demo_issues(organizations: dict[str, Organization]) -> int:
@@ -948,6 +950,7 @@ async def seed_users(organizations: dict[str, Organization]) -> None:
     accounts = [
         ("moderator@snappo.test", "Демо бақылаушы", "moderator", None),
         ("akimat@snappo.test", "Қала әкімдігі (демо)", "akimat", None),
+        ("admin@snappo.test", "Демо әкімші", "admin", None),
     ] + [
         (f"{slug}@snappo.test", f"{org.name} (демо)", "organization", org.id) for slug, org in organizations.items()
     ]
