@@ -18,6 +18,24 @@
   letter-spacing: -0.02em;
 }
 
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .action {
   display: inline-flex;
   align-items: center;
@@ -37,6 +55,7 @@
 }
 
 .action:focus-visible,
+.link:focus-visible,
 .brand:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;

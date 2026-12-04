@@ -1,4 +1,4 @@
-import type { SubmitResult } from './types'
+import type { Issue, SubmitResult } from './types'
 
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
@@ -44,6 +44,7 @@ export interface SubmitIssueInput {
 
 export const api = {
   health: () => request<{ status: string }>('/api/health'),
+  listIssues: () => request<Issue[]>('/api/v1/issues'),
   submitIssue: (input: SubmitIssueInput) => {
     const form = new FormData()
     form.append('reporter_id', input.reporterId)

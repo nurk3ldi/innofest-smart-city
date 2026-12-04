@@ -7,9 +7,14 @@ export default function Header() {
       <Link to="/" className={styles.brand}>
         Ақылды қала
       </Link>
-      <Link to="/report" className={styles.action}>
-        Шағым жіберу
-      </Link>
+      <nav className={styles.nav}>
+        <Link to="/map" className={styles.link}>
+          Карта
+        </Link>
+        <Link to="/report" className={styles.action}>
+          Шағым жіберу
+        </Link>
+      </nav>
     </header>
   )
 }

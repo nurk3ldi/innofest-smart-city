@@ -163,7 +163,7 @@ project_2/
 **Web specifics**
 - Mobile-first responsive layout that also looks good on desktop (judges may open it on a laptop or a phone).
 - PWA via `vite-plugin-pwa`: manifest, icons, service worker, installable.
-- Map: `react-leaflet` + OpenStreetMap tiles, centered on Kyzylorda (44.8528, 65.5089).
+- Map: `react-leaflet` + OpenStreetMap tiles (CSS grayscale filter; CARTO now needs an API key), centered on Kyzylorda (44.8528, 65.5089).
 - Routing: `react-router`.
 - Camera: `<input type="file" accept="image/*" capture="environment">`; location: browser Geolocation API (needs HTTPS in production) with a manual "pick on map" fallback.
 
@@ -205,7 +205,7 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 
 _When you add a ready-made library, model or template, note it here._
 
-- **Ready-made:** FastAPI, SQLAlchemy, Pillow, Anthropic SDK, React, Vite, PostgreSQL, …
+- **Ready-made:** FastAPI, SQLAlchemy, Pillow, Anthropic SDK, React, Vite, React Router, Leaflet + react-leaflet, OpenStreetMap tiles, PostgreSQL, …
 - **What the AI does (inside the product):** Claude classifies a photo + text (category, severity, responsible organization, spam flag), writes the formal complaint, verifies fixes by comparing before/after photos, writes the akimat digest.
 - **Built by us:** issue lifecycle and roles, duplicate merging (geo radius + category), priority score, notifications, stats, seed data, UI.
 - **Photos:** landing hero `web/public/images/hero.jpg` — «Kyzylorda Central Square», Wikimedia Commons, CC BY-SA 4.0 (temporary).
