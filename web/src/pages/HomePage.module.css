@@ -38,10 +38,6 @@
   -webkit-backdrop-filter: blur(18px);
 }
 
-.padded {
-  padding: 12px;
-}
-
 .nearby {
   min-height: 0;
   overflow: hidden;
@@ -352,7 +348,7 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .side > .padded {
+  .side > .latest {
     grid-column: 1 / -1;
   }
 
