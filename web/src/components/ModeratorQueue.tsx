@@ -507,7 +507,7 @@ function ListHead({
     <div className={styles.listHead}>
       <div className={styles.headRow}>
         <h1 className={styles.title}>{title}</h1>
-        {total !== undefined && <span className={styles.total}><span className="num">{total}</span></span>}
+        {total !== undefined && !filtered && !query.trim() && <span className={styles.total}><span className="num">{total}</span></span>}
         <div className={styles.tools}>
           <button
             type="button"
