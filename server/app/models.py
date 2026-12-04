@@ -1,0 +1,139 @@
+import uuid
+from datetime import datetime, timezone
+
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import Mapped, deferred, mapped_column, relationship
+
+from app.db import Base
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Organization(Base):
+    __tablename__ = "organizations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text, default="")
+    color: Mapped[str] = mapped_column(String(16), default="#2563eb")
+
+
+class Media(Base):
+    __tablename__ = "media"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    kind: Mapped[str] = mapped_column(String(16))
+    content_type: Mapped[str] = mapped_column(String(100))
+    size: Mapped[int] = mapped_column(Integer)
+    data: Mapped[bytes] = deferred(mapped_column(LargeBinary))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Issue(Base):
+    __tablename__ = "issues"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    status: Mapped[str] = mapped_column(String(32), index=True, default="new")
+    category: Mapped[str] = mapped_column(String(32), index=True, default="other")
+    severity: Mapped[str] = mapped_column(String(16), default="medium")
+    title: Mapped[str] = mapped_column(String(200), default="")
+    summary: Mapped[str] = mapped_column(Text, default="")
+    formal_text: Mapped[str] = mapped_column(Text, default="")
+    lat: Mapped[float] = mapped_column(Float)
+    lng: Mapped[float] = mapped_column(Float)
+    address_hint: Mapped[str] = mapped_column(String(300), default="")
+
+    organization_id: Mapped[int | None] = mapped_column(ForeignKey("organizations.id"), nullable=True)
+    suggested_organization_id: Mapped[int | None] = mapped_column(ForeignKey("organizations.id"), nullable=True)
+
+    photo_id: Mapped[str | None] = mapped_column(ForeignKey("media.id"), nullable=True)
+    video_id: Mapped[str | None] = mapped_column(ForeignKey("media.id"), nullable=True)
+    after_photo_id: Mapped[str | None] = mapped_column(ForeignKey("media.id"), nullable=True)
+
+    ai_status: Mapped[str] = mapped_column(String(16), default="pending")
+    ai_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    ai_flagged: Mapped[bool] = mapped_column(Boolean, default=False)
+    ai_flag_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    reports_count: Mapped[int] = mapped_column(Integer, default=1)
+    confirmations_count: Mapped[int] = mapped_column(Integer, default=0)
+
+    rejection_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    resolution_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    fix_verified: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    fix_comment: Mapped[str | None] = mapped_column(Text, nullable=True)
+    citizen_feedback: Mapped[str | None] = mapped_column(String(16), nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    organization: Mapped[Organization | None] = relationship(foreign_keys=[organization_id], lazy="joined")
+    suggested_organization: Mapped[Organization | None] = relationship(
+        foreign_keys=[suggested_organization_id], lazy="joined"
+    )
+    reports: Mapped[list["Report"]] = relationship(back_populates="issue", order_by="Report.created_at")
+    events: Mapped[list["StatusEvent"]] = relationship(back_populates="issue", order_by="StatusEvent.created_at")
+
+
+class Report(Base):
+    __tablename__ = "reports"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    issue_id: Mapped[int] = mapped_column(ForeignKey("issues.id", ondelete="CASCADE"), index=True)
+    reporter_id: Mapped[str] = mapped_column(String(64), index=True)
+    text: Mapped[str] = mapped_column(Text, default="")
+    photo_id: Mapped[str | None] = mapped_column(ForeignKey("media.id"), nullable=True)
+    video_id: Mapped[str | None] = mapped_column(ForeignKey("media.id"), nullable=True)
+    lat: Mapped[float] = mapped_column(Float)
+    lng: Mapped[float] = mapped_column(Float)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    issue: Mapped[Issue] = relationship(back_populates="reports")
+
+
+class Confirmation(Base):
+    __tablename__ = "confirmations"
+    __table_args__ = (UniqueConstraint("issue_id", "reporter_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    issue_id: Mapped[int] = mapped_column(ForeignKey("issues.id", ondelete="CASCADE"), index=True)
+    reporter_id: Mapped[str] = mapped_column(String(64), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class StatusEvent(Base):
+    __tablename__ = "status_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    issue_id: Mapped[int] = mapped_column(ForeignKey("issues.id", ondelete="CASCADE"), index=True)
+    status: Mapped[str] = mapped_column(String(32))
+    actor: Mapped[str] = mapped_column(String(32))
+    note: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    issue: Mapped[Issue] = relationship(back_populates="events")
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    reporter_id: Mapped[str] = mapped_column(String(64), index=True)
+    issue_id: Mapped[int] = mapped_column(ForeignKey("issues.id", ondelete="CASCADE"))
+    message: Mapped[str] = mapped_column(Text)
+    is_read: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

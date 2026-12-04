@@ -1,11 +1,28 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    database_url: str = "postgresql+psycopg://smartcity:smartcity@localhost:5433/smartcity"
     cors_origins: str = "http://localhost:5173"
+    anthropic_api_key: str = ""
+    ai_model: str = "claude-opus-5-5"
+    ai_timeout_seconds: float = 45.0
+    seed_on_start: bool = True
     web_dist: str = ""
+    max_photo_bytes: int = 10 * 1024 * 1024
+    max_video_bytes: int = 20 * 1024 * 1024
+    duplicate_radius_m: float = 60.0
+
+    @field_validator("database_url")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return "postgresql+psycopg://" + value[len(prefix):]
+        return value
 
     @property
     def cors_origin_list(self) -> list[str]:
