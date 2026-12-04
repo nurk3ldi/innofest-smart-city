@@ -208,6 +208,7 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 - 2026-12-05 01:30 — mobile — Expo SDK 58 + TypeScript skeleton in `mobile/` (citizen app): blank white App, `src/api` client + types (citizen endpoints from docs/API.md, multipart submit with file URIs, 90 s timeout), `src/reporter.ts` (UUID in AsyncStorage), `src/theme.ts` palette, `EXPO_PUBLIC_API_URL`. No screens/navigation yet (Expo Router planned).
 - 2026-12-05 03:40 — server + web — New staff role **akimat** (demo «Әкімдік», `/akimat`): full stats (organizations, moderator, contractors, categories), read-only review of all issues, internal remarks to the moderator or an organization; they answer in «Әкімдік ескертулері», the akimat accepts/closes. Remarks are never shown to citizens.
 - 2026-12-05 04:00 — server + web — **Admin** panel (demo «Әкімші», `/admin`): staff accounts (create, role/organization, block, password; demo accounts protected), organizations + category routing (which org the AI suggests), audit log of every change (middleware), demo data reset. Staff map («Карта») for moderator, organization and akimat.
+- 2026-12-05 04:15 — web — Theme switch (warm grey / dark, localStorage) in staff profile and citizen profile menu. PWA: vite-plugin-pwa manifest (start `/home`, shortcuts report/my), icons, service worker (offline shell, OSM tile / media / font cache), install button for citizens; server sends no-cache for index.html, sw.js, manifest.
 
 ## 10. Contribution log (for the "About the project" page)
 
@@ -227,5 +228,6 @@ _When you add a ready-made library, model or template, note it here._
 - 2026-12-04 18:00 — design — **Radius rule (all UI, like the reference):** strongly rounded, soft corners everywhere. Outer frames 36px · big panels, drawer, sheets 28px · header 20px · cards 24px · inputs, buttons, icon buttons, nav pills 14px · chips 9px · avatar round. No sharp or small-radius corners. Header: floating white bar at the top, full width with 20px side gaps (phone: 10px), brand left, text nav center, bell + avatar right.
 - 2026-12-04 18:20 — design — **Font: Montserrat only** (Google Fonts, weights 400–700) for the whole site, headings and body. Unbounded/Onest dropped: Unbounded lacks Kazakh letters (checked glyph by glyph; comparison in `design/font/`). Any new font must pass the Kazakh check: ӘәҒғҚқҢңӨөҰұҮүҺһІі.
 - **Photos:** login background `web/public/images/login-bg.jpg` — «Night at Esil District, Astana (P1190721).jpg», Wikimedia Commons (Matti Blume, CC BY-SA 4.0), 1600 px copy.
+- **Ready-made (web PWA):** vite-plugin-pwa + Workbox (service worker, offline cache).
 - **Ready-made (bot):** aiogram 3 (Telegram Bot API framework), httpx, python-dotenv, SQLite.
 - **Ready-made (mobile):** Expo (blank-typescript template, MIT), React Native, AsyncStorage, expo-crypto.
