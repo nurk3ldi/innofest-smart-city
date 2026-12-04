@@ -45,6 +45,66 @@ function wave(seed: number): string {
   }, '')
 }
 
+function SeverityFilter({ value, onChange }: { value: 'all' | Severity; onChange: (value: 'all' | Severity) => void }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onPointer = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const current = FILTERS.find((item) => item.value === value)
+
+  return (
+    <div className={styles.filter} ref={ref}>
+      <button
+        className={`${styles.select} ${open ? styles.selectOpen : ''}`}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((state) => !state)}
+      >
+        {value !== 'all' && <i className={styles.dot} style={{ background: SEVERITY_COLOR[value] }} />}
+        {value === 'all' ? 'Маңыздылық' : current?.label}
+        <HugeiconsIcon className={styles.chevron} icon={ArrowDown01Icon} size={18} strokeWidth={2} />
+      </button>
+      {open && (
+        <div className={styles.dropdown} role="listbox">
+          {FILTERS.map((item) => (
+            <button
+              key={item.value}
+              className={`${styles.menuItem} ${item.value === value ? styles.selected : ''}`}
+              type="button"
+              role="option"
+              aria-selected={item.value === value}
+              onClick={() => {
+                onChange(item.value)
+                setOpen(false)
+              }}
+            >
+              <i
+                className={styles.dot}
+                style={{ background: item.value === 'all' ? 'rgb(255 255 255 / 0.5)' : SEVERITY_COLOR[item.value] }}
+              />
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 interface IssueTableProps {
   issues: Issue[]
   onSelect: (issue: Issue) => void
@@ -184,21 +244,7 @@ export default function IssueTable({ issues, onSelect, onChanged }: IssueTablePr
     <div className={styles.wrap}>
       <div className={styles.head}>
         <h2 className={styles.title}>Менің өтініштерім</h2>
-        <label className={styles.filter}>
-          <select
-            className={styles.select}
-            value={severity}
-            onChange={(event) => setSeverity(event.target.value as 'all' | Severity)}
-            aria-label="Маңыздылық"
-          >
-            {FILTERS.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.value === 'all' ? 'Маңыздылық' : item.label}
-              </option>
-            ))}
-          </select>
-          <HugeiconsIcon className={styles.chevron} icon={ArrowDown01Icon} size={18} strokeWidth={2} />
-        </label>
+        <SeverityFilter value={severity} onChange={setSeverity} />
       </div>
 
       <div className={styles.columns}>

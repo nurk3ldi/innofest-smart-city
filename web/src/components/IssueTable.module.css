@@ -19,15 +19,16 @@
 
 .filter {
   position: relative;
-  display: inline-flex;
-  align-items: center;
+  z-index: 30;
 }
 
 .select {
-  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   height: 52px;
   min-width: 170px;
-  padding: 0 48px 0 20px;
+  padding: 0 18px 0 20px;
   border: 0;
   border-radius: 14px;
   background: rgb(255 255 255 / 0.14);
@@ -36,20 +37,46 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s ease;
 }
 
-.select:hover {
+.select:hover,
+.selectOpen {
   background: rgb(255 255 255 / 0.2);
 }
 
-.select option {
-  color: #141315;
+.select:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .chevron {
+  margin-left: auto;
+  transition: rotate 0.2s ease;
+}
+
+.selectOpen .chevron {
+  rotate: 180deg;
+}
+
+.dropdown {
   position: absolute;
-  right: 18px;
-  pointer-events: none;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  min-width: 100%;
+  padding: 6px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 20px;
+  background: rgb(52 49 52 / 0.98);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+  animation: menuIn 0.16s ease;
+}
+
+.menuItem.selected {
+  background: rgb(255 255 255 / 0.12);
 }
 
 .columns,
