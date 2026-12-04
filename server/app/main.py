@@ -24,7 +24,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="Smart City API", lifespan=lifespan)
+app = FastAPI(title="Snappo API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
