@@ -272,7 +272,8 @@
 }
 
 .search {
-  flex: 1;
+  flex: 0 1 440px;
+  margin-left: auto;
   min-width: 0;
   height: 46px;
   display: flex;
@@ -346,6 +347,10 @@
 
   .anchor {
     position: static;
+  }
+
+  .search {
+    flex: 1;
   }
 
   .panel {
