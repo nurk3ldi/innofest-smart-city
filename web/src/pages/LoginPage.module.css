@@ -16,8 +16,8 @@
   inset: -40px;
   z-index: -1;
   background:
-    linear-gradient(160deg, rgb(46 44 46 / 0.55), rgb(30 28 30 / 0.8)),
-    url('/images/login-bg.jpg') center / cover no-repeat;
+    linear-gradient(160deg, rgb(46 44 46 / 0.45), rgb(30 28 30 / 0.75)),
+    url('/images/login-bg.jpg') 72% 55% / cover no-repeat;
   filter: blur(14px);
 }
 
