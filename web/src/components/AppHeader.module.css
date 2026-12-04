@@ -1,0 +1,176 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  justify-self: start;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.navLink {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.navLink:hover,
+.active {
+  color: var(--ink);
+}
+
+.active {
+  font-weight: 600;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.iconButton:hover {
+  background: var(--bg);
+}
+
+.iconButton svg {
+  width: 22px;
+  height: 22px;
+}
+
+.avatar,
+.drawerAvatar {
+  justify-self: end;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.avatar:hover,
+.drawerAvatar:hover {
+  background: var(--hover);
+}
+
+.avatarImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.menuButton {
+  display: none;
+  justify-self: end;
+}
+
+.brand:focus-visible,
+.navLink:focus-visible,
+.iconButton:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.overlay,
+.drawer {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  .header {
+    grid-template-columns: 1fr auto;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+
+  .nav,
+  .avatar {
+    display: none;
+  }
+
+  .menuButton {
+    display: grid;
+    margin-right: -6px;
+  }
+
+  .overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    background: rgb(11 11 11 / 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .overlayOpen {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    display: grid;
+    align-content: start;
+    gap: 24px;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1002;
+    width: min(320px, 85vw);
+    padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      calc(24px + env(safe-area-inset-bottom)) 20px;
+    background: var(--surface);
+    transform: translateX(100%);
+    transition: transform 0.28s ease;
+  }
+
+  .drawerOpen {
+    transform: translateX(0);
+  }
+
+  .drawerTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+  }
+
+  .drawerNav {
+    display: grid;
+    gap: 4px;
+  }
+
+  .drawerNav .navLink {
+    padding: 12px 0;
+    font-size: 20px;
+  }
+}

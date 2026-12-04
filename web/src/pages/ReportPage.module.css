@@ -277,7 +277,7 @@
     padding-top: 0;
     padding-left: 0;
     padding-right: 0;
-    min-height: calc(100svh - 57px - env(safe-area-inset-top));
+    min-height: calc(100svh - 56px - env(safe-area-inset-top));
     background: var(--surface);
     align-content: start;
   }
@@ -310,7 +310,7 @@
 
 @media (min-width: 900px) {
   .page {
-    min-height: calc(100svh - 65px);
+    min-height: calc(100svh - 56px);
     grid-template-rows: 1fr;
     padding: 48px max(24px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))
       max(24px, env(safe-area-inset-left));

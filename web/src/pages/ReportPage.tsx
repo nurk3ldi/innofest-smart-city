@@ -3,7 +3,6 @@ import { api } from '../api/client'
 import type { IssueDetail } from '../api/types'
 import { CITY_CENTER, useGeolocation } from '../hooks/useGeolocation'
 import { useReporterId } from '../hooks/useReporterId'
-import TitleBar from '../components/TitleBar'
 import { compressImage } from '../lib/image'
 import styles from './ReportPage.module.css'
 
@@ -93,8 +92,6 @@ export default function ReportPage() {
   const organization = result?.organization ?? result?.suggested_organization
 
   return (
-    <>
-    <TitleBar title="Шағым жіберу" backTo="/" />
     <main className={`${styles.page} ${result ? '' : styles.withFixedSubmit}`}>
       {result ? (
         <section className={`${styles.card} ${styles.done}`}>
@@ -212,6 +209,5 @@ export default function ReportPage() {
         </form>
       )}
     </main>
-    </>
   )
 }

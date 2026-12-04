@@ -1,13 +1,6 @@
-.screen {
-  height: 100svh;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  background: var(--surface);
-}
-
 .mapArea {
   position: relative;
-  min-height: 0;
+  height: calc(100svh - 56px - env(safe-area-inset-top));
 }
 
 .map {

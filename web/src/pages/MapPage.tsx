@@ -4,7 +4,6 @@ import { CircleMarker, MapContainer, TileLayer } from 'react-leaflet'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { Issue } from '../api/types'
-import TitleBar from '../components/TitleBar'
 import { CITY_CENTER } from '../hooks/useGeolocation'
 import styles from './MapPage.module.css'
 
@@ -45,9 +44,7 @@ export default function MapPage() {
   }, [])
 
   return (
-    <div className={styles.screen}>
-      <TitleBar title="Карта" backTo="/" />
-      <main className={styles.mapArea}>
+    <main className={styles.mapArea}>
         <MapContainer
           className={styles.map}
           center={[CITY_CENTER.lat, CITY_CENTER.lng]}
@@ -117,7 +114,6 @@ export default function MapPage() {
             Шағым жіберу
           </Link>
         )}
-      </main>
-    </div>
+    </main>
   )
 }
