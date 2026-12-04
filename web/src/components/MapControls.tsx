@@ -1,8 +1,6 @@
 import {
   FilterHorizontalIcon,
-  FullScreenIcon,
   Gps01Icon,
-  MinimizeScreenIcon,
   MinusSignIcon,
   PlusSignIcon,
 } from '@hugeicons/core-free-icons'
@@ -33,11 +31,9 @@ interface MapControlsProps {
   onToggle: (key: keyof MapFilters) => void
   onLocate: () => void
   locating: boolean
-  fullscreen: boolean
-  onFullscreen: () => void
 }
 
-export default function MapControls({ map, filters, onToggle, onLocate, locating, fullscreen, onFullscreen }: MapControlsProps) {
+export default function MapControls({ map, filters, onToggle, onLocate, locating }: MapControlsProps) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -92,14 +88,6 @@ export default function MapControls({ map, filters, onToggle, onLocate, locating
       </div>
 
       <div className={styles.bottom}>
-        <button
-          className={styles.button}
-          type="button"
-          aria-label={fullscreen ? 'Толық экраннан шығу' : 'Толық экран'}
-          onClick={onFullscreen}
-        >
-          <HugeiconsIcon icon={fullscreen ? MinimizeScreenIcon : FullScreenIcon} size={20} strokeWidth={1.8} />
-        </button>
         <button
           className={`${styles.button} ${locating ? styles.pulse : ''}`}
           type="button"

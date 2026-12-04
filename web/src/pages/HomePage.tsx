@@ -1,13 +1,14 @@
-import { Alert02Icon, Cancel01Icon } from '@hugeicons/core-free-icons'
+import { Alert02Icon, Cancel01Icon, FullScreenIcon, PlayIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import 'leaflet/dist/leaflet.css'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Map as LeafletMap } from 'leaflet'
 import { AttributionControl, CircleMarker, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import { api } from '../api/client'
-import type { Issue } from '../api/types'
+import type { Issue, IssueDetail } from '../api/types'
 import IssueTable from '../components/IssueTable'
 import { CATEGORY_ICON, CATEGORY_TINT } from '../components/issueVisuals'
+import MediaViewer, { type MediaItem } from '../components/MediaViewer'
 import MapControls, { type MapFilters } from '../components/MapControls'
 import QuickActions from '../components/QuickActions'
 import TopBar from '../components/TopBar'
@@ -149,41 +150,31 @@ export default function HomePage() {
   const [map, setMap] = useState<LeafletMap | null>(null)
   const [me, setMe] = useState<[number, number] | null>(null)
   const [locating, setLocating] = useState(false)
-  const frameRef = useRef<HTMLDivElement>(null)
-  const [fullscreen, setFullscreen] = useState(false)
-
-  useEffect(() => {
-    const onChange = () => {
-      if (!document.fullscreenElement) setFullscreen(false)
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !document.fullscreenElement) setFullscreen(false)
-    }
-    document.addEventListener('fullscreenchange', onChange)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('fullscreenchange', onChange)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [])
-
-  useEffect(() => {
-    document.body.style.overflow = fullscreen ? 'hidden' : ''
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [fullscreen])
-
-  const toggleFullscreen = async () => {
-    if (fullscreen) {
-      if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined)
-      setFullscreen(false)
-      return
-    }
-    setFullscreen(true)
-    await frameRef.current?.requestFullscreen?.().catch(() => undefined)
-  }
   const [geoError, setGeoError] = useState(false)
+  const [detail, setDetail] = useState<IssueDetail | null>(null)
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (!selected) return
+    let active = true
+    api
+      .getIssue(selected.id)
+      .then((data) => active && setDetail(data))
+      .catch(() => active && setDetail(null))
+    return () => {
+      active = false
+    }
+  }, [selected])
+
+  const media = useMemo<MediaItem[]>(() => {
+    if (!selected) return []
+    const items: MediaItem[] = []
+    const resolved = Boolean(selected.after_photo_url)
+    if (selected.photo_url) items.push({ url: selected.photo_url, kind: 'photo', label: resolved ? 'Бұрын' : undefined })
+    if (detail?.id === selected.id && detail.video_url) items.push({ url: detail.video_url, kind: 'video' })
+    if (selected.after_photo_url) items.push({ url: selected.after_photo_url, kind: 'photo', label: 'Кейін' })
+    return items
+  }, [selected, detail])
 
   useEffect(() => {
     if (!geoError) return
@@ -260,7 +251,7 @@ export default function HomePage() {
       <TopBar />
       <main className={styles.layout}>
         <section className={styles.mapCard}>
-          <div ref={frameRef} className={`${styles.mapFrame} ${fullscreen ? styles.fullscreen : ''}`}>
+          <div className={styles.mapFrame}>
             <MapContainer
               className={styles.map}
               style={{ position: 'absolute', inset: 0, height: '100%', width: '100%' }}
@@ -320,9 +311,10 @@ export default function HomePage() {
               }}
               onLocate={locate}
               locating={locating}
-              fullscreen={fullscreen}
-              onFullscreen={toggleFullscreen}
             />
+            {viewerIndex !== null && media.length > 0 && (
+              <MediaViewer items={media} startIndex={viewerIndex} onClose={() => setViewerIndex(null)} />
+            )}
             {geoError && <div className={`${styles.status} ${styles.error}`}>Орныңызды анықтау мүмкін болмады</div>}
 
             {loading && <div className={styles.status}>Жүктелуде…</div>}
@@ -333,8 +325,27 @@ export default function HomePage() {
                 <button className={styles.close} type="button" aria-label="Жабу" onClick={() => setSelected(null)}>
                   <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2} />
                 </button>
-                {selected.photo_url ? (
-                  <img className={styles.photo} src={selected.photo_url} alt="" />
+                {media.length > 0 ? (
+                  <button
+                    className={`${styles.photo} ${styles.photoButton}`}
+                    type="button"
+                    aria-label="Толық экранда ашу"
+                    onClick={() => setViewerIndex(0)}
+                  >
+                    {media[0].kind === 'video' ? (
+                      <video className={styles.photoMedia} src={media[0].url} muted playsInline preload="metadata" />
+                    ) : (
+                      <img className={styles.photoMedia} src={media[0].url} alt="" />
+                    )}
+                    {media.some((item) => item.kind === 'video') && (
+                      <span className={styles.play}>
+                        <HugeiconsIcon icon={PlayIcon} size={18} strokeWidth={2} />
+                      </span>
+                    )}
+                    <span className={styles.expand}>
+                      <HugeiconsIcon icon={FullScreenIcon} size={18} strokeWidth={1.8} />
+                    </span>
+                  </button>
                 ) : (
                   <div
                     className={`${styles.photo} ${styles.photoEmpty}`}

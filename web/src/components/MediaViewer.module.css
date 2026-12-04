@@ -1,0 +1,129 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 72px 80px;
+  background: rgb(14 13 15 / 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.stage {
+  position: relative;
+  margin: 0;
+  max-width: 100%;
+  max-height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.media {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100svh - 144px);
+  border-radius: 24px;
+  object-fit: contain;
+  background: #000;
+}
+
+.label {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: rgb(20 19 21 / 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.round {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.round:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.round:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.close {
+  top: calc(16px + env(safe-area-inset-top));
+  right: 16px;
+}
+
+.prev,
+.next {
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.prev {
+  left: 16px;
+}
+
+.next {
+  right: 16px;
+}
+
+.dots {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 8px;
+}
+
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.3);
+}
+
+.dots .dotActive {
+  background: #fff;
+}
+
+@media (max-width: 699px) {
+  .backdrop {
+    padding: 72px 10px;
+  }
+
+  .media {
+    border-radius: 20px;
+  }
+
+  .prev,
+  .next {
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    translate: none;
+  }
+}
