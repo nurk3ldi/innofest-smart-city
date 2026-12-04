@@ -177,14 +177,14 @@ function Calendar({ value, onPick }: { value: string; onPick: (iso: string) => v
         })}
       </div>
       <div className={styles.calendarFoot}>
-        <button type="button" onClick={() => onPick(today)}>
-          Бүгін
-        </button>
         {value && (
           <button type="button" onClick={() => onPick('')}>
             Тазалау
           </button>
         )}
+        <button type="button" className={styles.todayButton} onClick={() => onPick(today)}>
+          Бүгін
+        </button>
       </div>
     </div>
   )
