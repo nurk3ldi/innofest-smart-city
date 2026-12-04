@@ -1,4 +1,4 @@
-import type { Issue, SubmitResult } from './types'
+import type { AppNotification, Issue, SubmitResult } from './types'
 
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
@@ -46,6 +46,10 @@ export const api = {
   health: () => request<{ status: string }>('/api/health'),
   listIssues: (includeResolved = false) =>
     request<Issue[]>(`/api/v1/issues${includeResolved ? '?include_resolved=true' : ''}`),
+  myIssues: (reporterId: string) =>
+    request<Issue[]>(`/api/v1/my/issues?reporter_id=${encodeURIComponent(reporterId)}`),
+  notifications: (reporterId: string) =>
+    request<AppNotification[]>(`/api/v1/notifications?reporter_id=${encodeURIComponent(reporterId)}`),
   submitIssue: (input: SubmitIssueInput) => {
     const form = new FormData()
     form.append('reporter_id', input.reporterId)

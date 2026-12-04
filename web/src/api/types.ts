@@ -74,3 +74,11 @@ export interface SubmitResult {
   merged: boolean
   ai_available: boolean
 }
+
+export interface AppNotification {
+  id: number
+  issue_id: number
+  message: string
+  is_read: boolean
+  created_at: string
+}

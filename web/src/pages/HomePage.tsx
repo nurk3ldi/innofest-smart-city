@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AttributionControl, CircleMarker, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import { api } from '../api/client'
 import type { Issue } from '../api/types'
+import QuickActions from '../components/QuickActions'
 import TopBar from '../components/TopBar'
 import { CITY_CENTER } from '../hooks/useGeolocation'
 import styles from './HomePage.module.css'
@@ -38,6 +39,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState<Issue | null>(null)
+  const [showResolved, setShowResolved] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -51,7 +53,10 @@ export default function HomePage() {
     }
   }, [])
 
-  const openIssues = useMemo(() => issues.filter((issue) => issue.status !== 'resolved'), [issues])
+  const visibleIssues = useMemo(
+    () => (showResolved ? issues : issues.filter((issue) => issue.status !== 'resolved')),
+    [issues, showResolved],
+  )
 
 
   return (
@@ -76,7 +81,7 @@ export default function HomePage() {
                 attribution='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OSM</a>'
                 maxZoom={19}
               />
-              {openIssues.map((issue) => {
+              {visibleIssues.map((issue) => {
                 const isSelected = selected?.id === issue.id
                 return (
                   <CircleMarker
@@ -124,7 +129,15 @@ export default function HomePage() {
         </section>
 
         <aside className={styles.side}>
-          <section className={styles.card} />
+          <section className={`${styles.card} ${styles.padded}`}>
+            <QuickActions
+              showResolved={showResolved}
+              onToggleResolved={() => {
+                setShowResolved((value) => !value)
+                setSelected(null)
+              }}
+            />
+          </section>
           <section className={styles.card} />
         </aside>
 
