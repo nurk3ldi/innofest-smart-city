@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Қала бүгін — карточка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Montserrat, system-ui, sans-serif;
+    color: #fff;
+    background:
+      radial-gradient(60% 50% at 70% 25%, rgb(255 120 40 / 0.35), transparent 70%),
+      radial-gradient(50% 50% at 15% 90%, rgb(140 110 170 / 0.25), transparent 70%),
+      linear-gradient(160deg, #5e5a5c, #3e3b3d 60%, #2e2c2e);
+    background-attachment: fixed;
+    padding: 40px 24px 60px;
+  }
+  .page { max-width: 1320px; margin: 0 auto; display: grid; gap: 40px; }
+  .label { font-size: 13px; color: rgb(255 255 255 / 0.6); margin: 0 0 12px; letter-spacing: 0.02em; }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+
+  .card {
+    width: 640px;
+    max-width: 100%;
+    border-radius: 28px;
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 12px;
+  }
+  .phone { width: 360px; }
+  .phone .card { grid-template-columns: minmax(0, 1fr) 140px; }
+  .phone .text { font-size: 13px; }
+  .phone .big { font-size: 40px; }
+  .phone .stage svg { width: 128px; }
+
+  .info { padding: 14px 8px 10px 12px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .head { display: flex; align-items: center; gap: 10px; }
+  .title { margin: 0; font-size: 17px; font-weight: 600; }
+  .badge {
+    height: 24px; padding: 0 10px; display: inline-flex; align-items: center;
+    border-radius: 9px; background: #141315; color: #fff; font-size: 12px; font-weight: 600;
+  }
+  .text { margin: 0; font-size: 14px; line-height: 1.5; color: rgb(255 255 255 / 0.82); }
+  .figure { margin-top: auto; display: flex; align-items: flex-end; gap: 14px; }
+  .big { font-size: 48px; font-weight: 600; line-height: 1; color: #d9f27a; letter-spacing: -0.02em; }
+  .big small { font-size: 16px; font-weight: 500; color: rgb(255 255 255 / 0.7); margin-left: 6px; letter-spacing: 0; }
+  .trend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgb(255 255 255 / 0.75); padding-bottom: 6px; }
+  .trend i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #141315; font-style: normal; font-size: 11px; font-weight: 700; }
+  .spark { display: block; }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
+    border-radius: 9px; background: rgb(255 255 255 / 0.1); font-size: 12px; color: rgb(255 255 255 / 0.85);
+  }
+  .chip b { font-weight: 600; color: #fff; }
+
+  .stage {
+    position: relative;
+    border-radius: 24px;
+    background:
+      radial-gradient(70% 60% at 50% 45%, rgb(255 255 255 / 0.28), transparent 70%),
+      linear-gradient(170deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04));
+    border: 1px solid rgb(255 255 255 / 0.12);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    min-height: 230px;
+    padding-bottom: 30px;
+  }
+  .phone .stage, .b .stage { padding-bottom: 0; }
+  .stage svg { width: 170px; height: auto; filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.35)); animation: float 4s ease-in-out infinite; }
+  .caption { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 500; color: rgb(255 255 255 / 0.9); }
+  .eye { animation: blink 5s infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes float { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+
+  .b .card { grid-template-columns: minmax(0, 1fr) 220px; }
+  .b .stage { background: radial-gradient(60% 55% at 50% 50%, rgb(255 140 60 / 0.45), transparent 72%); border: 0; }
+  .b .big { color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) { .stage svg, .eye { animation: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="shell" cx="35%" cy="28%" r="80%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#e9e6e4"/>
+      <stop offset="0.8" stop-color="#b9b3b0"/>
+      <stop offset="1" stop-color="#8d8682"/>
+    </radialGradient>
+    <radialGradient id="body" cx="40%" cy="25%" r="85%">
+      <stop offset="0" stop-color="#fbfaf9"/>
+      <stop offset="0.55" stop-color="#d9d4d1"/>
+      <stop offset="1" stop-color="#8a8380"/>
+    </radialGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2a2e"/>
+      <stop offset="1" stop-color="#0d0c0e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f4ffb0"/>
+      <stop offset="0.5" stop-color="#c6f135"/>
+      <stop offset="1" stop-color="#c6f135" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#ffd2a8"/>
+      <stop offset="0.5" stop-color="#ff7a2a"/>
+      <stop offset="1" stop-color="#b8410a"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <symbol id="robot" viewBox="0 0 200 220">
+      <ellipse cx="100" cy="210" rx="52" ry="7" fill="#000" opacity="0.28"/>
+      <line x1="100" y1="22" x2="100" y2="44" stroke="#9d9692" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="100" cy="18" r="10" fill="url(#orb)"/>
+      <circle cx="96" cy="14" r="3" fill="#fff" opacity="0.8"/>
+      <rect x="22" y="78" width="16" height="38" rx="8" fill="url(#body)"/>
+      <rect x="162" y="78" width="16" height="38" rx="8" fill="url(#body)"/>
+      <rect x="34" y="40" width="132" height="104" rx="46" fill="url(#shell)"/>
+      <path d="M52 56 Q70 46 100 46" stroke="url(#shine)" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <rect x="50" y="66" width="100" height="56" rx="28" fill="url(#visor)"/>
+      <rect x="56" y="70" width="60" height="10" rx="5" fill="#fff" opacity="0.08"/>
+      <circle cx="80" cy="94" r="16" fill="url(#glow)" opacity="0.55"/>
+      <circle cx="120" cy="94" r="16" fill="url(#glow)" opacity="0.55"/>
+      <rect class="eye" x="73" y="86" width="14" height="16" rx="7" fill="#e6ff7a"/>
+      <rect class="eye" x="113" y="86" width="14" height="16" rx="7" fill="#e6ff7a"/>
+      <path d="M92 110 Q100 115 108 110" stroke="#e6ff7a" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.9"/>
+      <rect x="84" y="142" width="32" height="10" rx="5" fill="#8d8682"/>
+      <path d="M56 160 Q56 150 70 150 H130 Q144 150 144 160 L138 196 Q136 204 126 204 H74 Q64 204 62 196 Z" fill="url(#body)"/>
+      <path d="M68 158 Q80 154 100 154" stroke="url(#shine)" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <circle cx="100" cy="176" r="11" fill="url(#visor)"/>
+      <circle cx="100" cy="176" r="5" fill="#ff7a2a"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="page">
+  <section>
+    <p class="label">А нұсқа — робот бөлек шыны панельде (референс сияқты) · десктоп</p>
+    <div class="row">
+      <article class="card">
+        <div class="info">
+          <div class="head">
+            <h2 class="title">Қала бүгін</h2>
+            <span class="badge">ЖИ шолуы</span>
+          </div>
+          <p class="text">Ең жиі мәселе — жол мен тротуар. Көше шамдары да назарда.</p>
+          <div class="figure">
+            <div class="big">29<small>ашық</small></div>
+            <div class="trend">
+              <svg class="spark" width="70" height="22" viewBox="0 0 70 22" fill="none"><path d="M1 15 C10 3 16 3 24 12 S40 20 48 10 S62 4 69 8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="meta">
+            <span class="chip">Шешілді <b>13</b></span>
+            <span class="chip">Орташа <b>45 сағ</b></span>
+          </div>
+        </div>
+        <div class="stage">
+          <svg viewBox="0 0 200 220" role="img" aria-label="Aiqala ЖИ"><use href="#robot"/></svg>
+          <span class="caption">Aiqala ЖИ</span>
+        </div>
+      </article>
+
+      <div class="phone">
+        <article class="card">
+          <div class="info">
+            <div class="head">
+              <h2 class="title">Қала бүгін</h2>
+            </div>
+            <p class="text">Ең жиі мәселе — жол мен тротуар.</p>
+            <div class="figure">
+              <div class="big">29<small>ашық</small></div>
+            </div>
+            <div class="meta">
+              <span class="chip">Шешілді <b>13</b></span>
+            </div>
+          </div>
+          <div class="stage">
+            <svg viewBox="0 0 200 220" role="img" aria-label="Aiqala ЖИ"><use href="#robot"/></svg>
+          </div>
+        </article>
+        <p class="label" style="margin-top:12px">Телефон</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="b">
+    <p class="label">Б нұсқа — робот фонсыз, артында жылы жарық</p>
+    <article class="card">
+      <div class="info">
+        <div class="head">
+          <h2 class="title">Қала бүгін</h2>
+          <span class="badge">ЖИ шолуы</span>
+        </div>
+        <p class="text">Ең жиі мәселе — жол мен тротуар. Көше шамдары да назарда.</p>
+        <div class="figure">
+          <div class="big">29<small>ашық</small></div>
+        </div>
+        <div class="meta">
+          <span class="chip">Шешілді <b>13</b></span>
+          <span class="chip">Орташа <b>45 сағ</b></span>
+        </div>
+      </div>
+      <div class="stage">
+        <svg viewBox="0 0 200 220" role="img" aria-label="Aiqala ЖИ"><use href="#robot"/></svg>
+      </div>
+    </article>
+  </section>
+</main>
+</body>
+</html>
