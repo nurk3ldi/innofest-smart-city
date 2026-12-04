@@ -198,6 +198,23 @@
   bottom: 12px;
 }
 
+.count {
+  position: absolute;
+  right: 56px;
+  bottom: 12px;
+  height: 36px;
+  padding: 0 12px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgb(20 19 21 / 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .photoEmpty {
   display: grid;
   place-items: center;

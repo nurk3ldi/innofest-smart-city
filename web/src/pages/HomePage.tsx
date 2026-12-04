@@ -173,8 +173,8 @@ export default function HomePage() {
     if (!selected) return []
     const items: MediaItem[] = []
     const resolved = Boolean(selected.after_photo_url)
-    if (selected.photo_url) items.push({ url: selected.photo_url, kind: 'photo', label: resolved ? 'Бұрын' : undefined })
-    if (detail?.id === selected.id && detail.video_url) items.push({ url: detail.video_url, kind: 'video' })
+    const before = detail?.id === selected.id ? detail.media : selected.photo_url ? [{ url: selected.photo_url, kind: 'photo' as const }] : []
+    before.forEach((item) => items.push({ ...item, label: resolved ? 'Бұрын' : undefined }))
     if (selected.after_photo_url) items.push({ url: selected.after_photo_url, kind: 'photo', label: 'Кейін' })
     return items
   }, [selected, detail])
@@ -345,6 +345,7 @@ export default function HomePage() {
                         <HugeiconsIcon icon={PlayIcon} size={18} strokeWidth={2} />
                       </span>
                     )}
+                    {media.length > 1 && <span className={styles.count}>1/{media.length}</span>}
                     <span className={styles.expand}>
                       <HugeiconsIcon icon={FullScreenIcon} size={18} strokeWidth={1.8} />
                     </span>

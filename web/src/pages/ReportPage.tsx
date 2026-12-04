@@ -1,10 +1,12 @@
 import {
+  Add01Icon,
   Alert02Icon,
   Camera01Icon,
   Cancel01Icon,
   ImageUpload01Icon,
   CheckmarkCircle02Icon,
   Location01Icon,
+  PlayIcon,
   Refresh01Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -20,10 +22,14 @@ import { compressImage } from '../lib/image'
 import styles from './ReportPage.module.css'
 
 interface Picked {
+  id: string
   file: File
   url: string
   isVideo: boolean
 }
+
+const MAX_FILES = 5
+const MAX_VIDEO_BYTES = 20 * 1024 * 1024
 
 const SEVERITY_COLOR = {
   high: '#FF5C5C',
@@ -35,7 +41,9 @@ export default function ReportPage() {
   useDarkRoot()
   const reporterId = useReporterId()
   const { state: geo, detect } = useGeolocation()
-  const [picked, setPicked] = useState<Picked | null>(null)
+  const [items, setItems] = useState<Picked[]>([])
+  const [active, setActive] = useState(0)
+  const [addMenu, setAddMenu] = useState(false)
   const [text, setText] = useState('')
   const [address, setAddress] = useState('')
   const [editingAddress, setEditingAddress] = useState(false)
@@ -47,12 +55,13 @@ export default function ReportPage() {
   const [dragging, setDragging] = useState(false)
   const doneHeading = useRef<HTMLHeadingElement>(null)
 
-  useEffect(
-    () => () => {
-      if (picked) URL.revokeObjectURL(picked.url)
-    },
-    [picked],
-  )
+  const urls = useRef<string[]>([])
+  useEffect(() => {
+    urls.current = items.map((item) => item.url)
+  }, [items])
+  useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), [])
+
+  const picked = items[Math.min(active, items.length - 1)] ?? null
 
   useEffect(() => {
     if (result) doneHeading.current?.focus()
@@ -66,34 +75,72 @@ export default function ReportPage() {
         ? 'Орныңыз анықталуда…'
         : 'Орны анықталмады'
 
-  const onFile = (file: File | undefined) => {
-    if (!file) return
-    setPicked({ file, url: URL.createObjectURL(file), isVideo: file.type.startsWith('video') })
+  const addFiles = (list: FileList | null | undefined) => {
+    setAddMenu(false)
+    if (!list || list.length === 0) return
+    const files = Array.from(list).filter((file) => file.type.startsWith('image') || file.type.startsWith('video'))
+    if (files.some((file) => file.type.startsWith('video') && file.size > MAX_VIDEO_BYTES)) {
+      setError('Видео 20 МБ-тан аспауы керек')
+      return
+    }
+    const room = MAX_FILES - items.length
+    if (files.length > room) setError(`Ең көбі ${MAX_FILES} фото немесе видео`)
+    else setError('')
+    const added = files.slice(0, Math.max(room, 0)).map((file) => ({
+      id: `${file.name}-${file.size}-${Math.random()}`,
+      file,
+      url: URL.createObjectURL(file),
+      isVideo: file.type.startsWith('video'),
+    }))
+    if (fileInput.current) fileInput.current.value = ''
+    if (cameraInput.current) cameraInput.current.value = ''
+    if (added.length === 0) return
+    setItems((current) => [...current, ...added])
+    setActive(items.length)
+  }
+
+  const removeItem = (id: string) => {
+    const index = items.findIndex((item) => item.id === id)
+    if (index < 0) return
+    URL.revokeObjectURL(items[index].url)
+    setItems((current) => current.filter((item) => item.id !== id))
+    setActive((value) => Math.max(0, value >= index ? value - 1 : value))
     setError('')
   }
 
-  const clearFile = () => {
-    setPicked(null)
+  const clearFiles = () => {
+    items.forEach((item) => URL.revokeObjectURL(item.url))
+    setItems([])
+    setActive(0)
     if (fileInput.current) fileInput.current.value = ''
     if (cameraInput.current) cameraInput.current.value = ''
   }
 
+  const openAdd = () => {
+    if (window.matchMedia('(pointer: fine)').matches) fileInput.current?.click()
+    else setAddMenu((value) => !value)
+  }
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    if (!picked || busy) return
+    if (items.length === 0 || busy) return
     setBusy(true)
     setError('')
     try {
       const coords = !address && geo.status === 'ok' ? { lat: geo.lat, lng: geo.lng } : CITY_CENTER
-      const file = picked.isVideo ? picked.file : await compressImage(picked.file)
+      const files = await Promise.all(
+        items.map(async (item, index) =>
+          item.isVideo
+            ? { blob: item.file as Blob, name: item.file.name }
+            : { blob: await compressImage(item.file), name: `photo-${index + 1}.jpg` },
+        ),
+      )
       const response = await api.submitIssue({
         reporterId,
         ...coords,
         text: text.trim(),
         address: address.trim(),
-        file,
-        fileName: picked.isVideo ? picked.file.name : 'photo.jpg',
-        isVideo: picked.isVideo,
+        files,
       })
       setResult(response)
     } catch (caught) {
@@ -104,7 +151,7 @@ export default function ReportPage() {
   }
 
   const reset = () => {
-    clearFile()
+    clearFiles()
     setText('')
     setAddress('')
     setEditingAddress(false)
@@ -123,7 +170,7 @@ export default function ReportPage() {
         <section
           className={`${styles.card} ${styles.mediaCard} ${picked ? styles.filled : ''} ${dragging ? styles.dragging : ''}`}
           onDragOver={(event) => {
-            if (picked || busy || result) return
+            if (busy || result || items.length >= MAX_FILES) return
             event.preventDefault()
             setDragging(true)
           }}
@@ -131,8 +178,8 @@ export default function ReportPage() {
           onDrop={(event) => {
             event.preventDefault()
             setDragging(false)
-            if (picked || busy || result) return
-            onFile(event.dataTransfer.files?.[0])
+            if (busy || result) return
+            addFiles(event.dataTransfer.files)
           }}
         >
           <input
@@ -143,22 +190,23 @@ export default function ReportPage() {
             capture="environment"
             tabIndex={-1}
             aria-hidden="true"
-            onChange={(event) => onFile(event.target.files?.[0])}
+            onChange={(event) => addFiles(event.target.files)}
           />
           <input
             ref={fileInput}
             className={styles.hiddenInput}
             type="file"
             accept="image/*,video/*"
+            multiple
             tabIndex={-1}
             aria-hidden="true"
-            onChange={(event) => onFile(event.target.files?.[0])}
+            onChange={(event) => addFiles(event.target.files)}
           />
           {picked ? (
             picked.isVideo ? (
-              <video className={styles.preview} src={picked.url} muted playsInline autoPlay loop />
+              <video key={picked.id} className={styles.preview} src={picked.url} muted playsInline autoPlay loop />
             ) : (
-              <img className={styles.preview} src={picked.url} alt="" />
+              <img key={picked.id} className={styles.preview} src={picked.url} alt="" />
             )
           ) : (
             <div className={styles.empty}>
@@ -166,8 +214,13 @@ export default function ReportPage() {
                 <HugeiconsIcon icon={Camera01Icon} size={28} strokeWidth={1.8} />
               </span>
               <span className={styles.emptyTitle}>Фото немесе видео</span>
+              <span className={styles.emptyHint}>{MAX_FILES} файлға дейін</span>
               <div className={styles.pickers}>
-                <button className={`${styles.picker} ${styles.pickerCamera}`} type="button" onClick={() => cameraInput.current?.click()}>
+                <button
+                  className={`${styles.picker} ${styles.pickerCamera}`}
+                  type="button"
+                  onClick={() => cameraInput.current?.click()}
+                >
                   <HugeiconsIcon icon={Camera01Icon} size={20} strokeWidth={1.8} />
                   Суретке түсіру
                 </button>
@@ -185,9 +238,51 @@ export default function ReportPage() {
             </span>
           )}
           {picked && !busy && !result && (
-            <button className={styles.remove} type="button" aria-label="Фотоны алып тастау" onClick={clearFile}>
+            <button
+              className={styles.remove}
+              type="button"
+              aria-label="Осы файлды алып тастау"
+              onClick={() => removeItem(picked.id)}
+            >
               <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2} />
             </button>
+          )}
+          {items.length > 0 && !busy && (
+            <div className={styles.strip}>
+              {items.map((item, index) => (
+                <button
+                  key={item.id}
+                  className={`${styles.thumb} ${item.id === picked?.id ? styles.thumbActive : ''}`}
+                  type="button"
+                  aria-label={`${index + 1}-файл`}
+                  onClick={() => setActive(index)}
+                >
+                  {item.isVideo ? <video src={item.url} muted playsInline preload="metadata" /> : <img src={item.url} alt="" />}
+                  {item.isVideo && (
+                    <span className={styles.thumbPlay}>
+                      <HugeiconsIcon icon={PlayIcon} size={14} strokeWidth={2} />
+                    </span>
+                  )}
+                </button>
+              ))}
+              {!result && items.length < MAX_FILES && (
+                <button className={`${styles.thumb} ${styles.thumbAdd}`} type="button" aria-label="Тағы қосу" onClick={openAdd}>
+                  <HugeiconsIcon icon={Add01Icon} size={22} strokeWidth={2} />
+                </button>
+              )}
+              {addMenu && (
+                <div className={styles.addMenu}>
+                  <button type="button" onClick={() => cameraInput.current?.click()}>
+                    <HugeiconsIcon icon={Camera01Icon} size={18} strokeWidth={1.8} />
+                    Суретке түсіру
+                  </button>
+                  <button type="button" onClick={() => fileInput.current?.click()}>
+                    <HugeiconsIcon icon={ImageUpload01Icon} size={18} strokeWidth={1.8} />
+                    Галереядан
+                  </button>
+                </div>
+              )}
+            </div>
           )}
           {busy && <span className={styles.scanLabel}>ЖИ талдап жатыр…</span>}
         </section>
@@ -318,7 +413,7 @@ export default function ReportPage() {
                 </p>
               )}
 
-              <button className={styles.submit} type="submit" disabled={!picked || busy}>
+              <button className={styles.submit} type="submit" disabled={items.length === 0 || busy}>
                 {busy ? 'ЖИ талдап жатыр…' : 'Жіберу'}
               </button>
             </form>

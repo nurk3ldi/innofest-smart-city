@@ -37,9 +37,7 @@ export interface SubmitIssueInput {
   lng: number
   text: string
   address: string
-  file: Blob
-  fileName: string
-  isVideo: boolean
+  files: { blob: Blob; name: string }[]
 }
 
 export const api = {
@@ -75,7 +73,7 @@ export const api = {
     form.append('lng', String(input.lng))
     form.append('text', input.text)
     if (input.address) form.append('address', input.address)
-    form.append(input.isVideo ? 'video' : 'photo', input.file, input.fileName)
+    for (const file of input.files) form.append('files', file.blob, file.name)
     return request<SubmitResult>('/api/v1/issues', { method: 'POST', body: form })
   },
 }

@@ -18,11 +18,17 @@ export interface IssueEvent {
   created_at: string
 }
 
+export interface MediaFile {
+  url: string
+  kind: 'photo' | 'video'
+}
+
 export interface IssueReport {
   id: number
   text: string
   photo_url: string | null
   video_url: string | null
+  media: MediaFile[]
   lat: number
   lng: number
   created_at: string
@@ -67,6 +73,7 @@ export interface IssueDetail extends Issue {
   citizen_feedback: 'confirmed' | 'disputed' | null
   events: IssueEvent[]
   reports: IssueReport[]
+  media: MediaFile[]
 }
 
 export interface SubmitResult {
