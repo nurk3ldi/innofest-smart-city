@@ -10,6 +10,7 @@
 .info {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 10px;
   min-width: 0;
   padding: 8px 4px 6px 10px;
@@ -44,40 +45,18 @@
 
 .text {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.5;
   color: rgb(255 255 255 / 0.78);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.figure {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-top: auto;
-}
 
-.big {
-  font-size: 48px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: #d9f27a;
-}
 
-.unit {
-  font-size: 15px;
-  color: rgb(255 255 255 / 0.7);
-}
 
-.meta {
-  margin: 0;
-  font-size: 13px;
-  color: rgb(255 255 255 / 0.6);
-}
 
 .stage {
   display: grid;
@@ -147,12 +126,10 @@
     min-height: 170px;
   }
 
-  .big {
-    font-size: 40px;
-  }
 
   .text {
-    -webkit-line-clamp: 3;
+    font-size: 14px;
+    -webkit-line-clamp: 4;
   }
 }
 
