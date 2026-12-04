@@ -57,6 +57,14 @@ class SnappoApi:
         response = await self._request("GET", "/my/issues", params={"reporter_id": reporter_id})
         return response.json()
 
+    async def issue(self, issue_id: int) -> dict:
+        response = await self._request("GET", f"/issues/{issue_id}")
+        return response.json()
+
+    async def media(self, url: str) -> bytes:
+        response = await self._request("GET", url.removeprefix("/api/v1"))
+        return response.content
+
     async def notifications(self, reporter_id: str) -> list[dict]:
         response = await self._request("GET", "/notifications", params={"reporter_id": reporter_id})
         return response.json()

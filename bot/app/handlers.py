@@ -6,7 +6,8 @@ from aiogram import Bot, F, Router
 from aiogram.filters import Command, CommandStart, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import Message
+from aiogram.exceptions import TelegramBadRequest
+from aiogram.types import BufferedInputFile, CallbackQuery, InputMediaPhoto, Message
 
 from . import keyboards, texts
 from .api import ApiError, SnappoApi
@@ -81,7 +82,85 @@ async def cmd_my(message: Message, api: SnappoApi, db: Storage) -> None:
     if not issues:
         await message.answer(texts.MY_EMPTY, reply_markup=keyboards.main_menu())
         return
-    await message.answer(texts.my_issues(issues))
+    await message.answer(texts.my_issues(issues), reply_markup=keyboards.issues_list(texts.recent_issues(issues)))
+
+
+async def _show(callback: CallbackQuery, text: str, markup) -> None:
+    try:
+        await callback.message.edit_text(text, reply_markup=markup)
+    except TelegramBadRequest as exc:
+        if "not modified" not in str(exc):
+            await callback.message.answer(text, reply_markup=markup)
+
+
+@router.callback_query(F.data == "my")
+async def cb_my(callback: CallbackQuery, api: SnappoApi) -> None:
+    reporter_id = reporter_id_for(callback.from_user.id)
+    try:
+        issues = await api.my_issues(reporter_id)
+    except ApiError:
+        await callback.answer(texts.MY_ERROR, show_alert=True)
+        return
+    await callback.answer()
+    if not issues:
+        await _show(callback, texts.MY_EMPTY, None)
+        return
+    await _show(callback, texts.my_issues(issues), keyboards.issues_list(texts.recent_issues(issues)))
+
+
+def _issue_id(data: str) -> int | None:
+    try:
+        return int(data.split(":", 1)[1])
+    except (IndexError, ValueError):
+        return None
+
+
+@router.callback_query(F.data.startswith("issue:"))
+async def cb_issue(callback: CallbackQuery, api: SnappoApi) -> None:
+    issue_id = _issue_id(callback.data)
+    if issue_id is None:
+        await callback.answer()
+        return
+    try:
+        issue = await api.issue(issue_id)
+    except ApiError as exc:
+        await callback.answer(exc.message if exc.message != texts.GENERIC_ERROR else texts.ISSUE_ERROR, show_alert=True)
+        return
+    await callback.answer()
+    await _show(callback, texts.issue_detail(issue), keyboards.issue_detail(issue))
+
+
+@router.callback_query(F.data.startswith("photos:"))
+async def cb_photos(callback: CallbackQuery, api: SnappoApi) -> None:
+    issue_id = _issue_id(callback.data)
+    if issue_id is None:
+        await callback.answer()
+        return
+    await callback.answer("⏳")
+    try:
+        issue = await api.issue(issue_id)
+        urls = [m["url"] for m in issue.get("media") or [] if m.get("kind") == "photo"][:9]
+        captions = ["Бұрын"] + [None] * (len(urls) - 1) if urls else []
+        if issue.get("after_photo_url"):
+            urls.append(issue["after_photo_url"])
+            captions.append("Кейін (жөндеуден соң)")
+        album = []
+        for n, (url, caption) in enumerate(zip(urls, captions)):
+            content = await api.media(url)
+            album.append(InputMediaPhoto(media=BufferedInputFile(content, f"{n}.jpg"), caption=caption))
+    except ApiError:
+        await callback.message.answer(texts.PHOTOS_ERROR)
+        return
+    if not album:
+        return
+    try:
+        if len(album) == 1:
+            await callback.message.answer_photo(album[0].media, caption=album[0].caption)
+        else:
+            await callback.message.answer_media_group(album)
+    except Exception:
+        log.exception("Sending photos failed")
+        await callback.message.answer(texts.PHOTOS_ERROR)
 
 
 @router.message(StateFilter(Report.submitting))
