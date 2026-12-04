@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 
 from app.catalog import CATEGORIES, ORGANIZATIONS
 from app.db import SessionLocal, create_tables
-from app.models import Confirmation, Issue, Media, Organization, RepairReport, Report, ReportMedia, StatusEvent
+from app.models import Confirmation, Issue, Media, Notification, Organization, RepairReport, Report, ReportMedia, StatusEvent
 from app.services import reports as report_service
 
 CENTER = (44.8528, 65.5089)
@@ -762,6 +762,34 @@ async def seed_reports() -> None:
         await session.commit()
 
 
+async def seed_citizen_notifications() -> None:
+    async with SessionLocal() as session:
+        if await session.scalar(select(Notification.id).where(Notification.reporter_id == DEMO_CITIZEN).limit(1)):
+            return
+        issue_ids = select(Report.issue_id).where(Report.reporter_id == DEMO_CITIZEN)
+        events = await session.scalars(
+            select(StatusEvent)
+            .where(StatusEvent.issue_id.in_(issue_ids), StatusEvent.actor.in_(("moderator", "organization")))
+            .order_by(StatusEvent.created_at)
+        )
+        rows = []
+        for event in events:
+            issue = await session.get(Issue, event.issue_id)
+            organization = await session.get(Organization, issue.organization_id) if issue.organization_id else None
+            messages = {
+                "assigned": f"«{issue.title}» шағымыңыз {organization.name if organization else 'мекемеге'} мекемесіне жіберілді.",
+                "in_progress": f"«{issue.title}» бойынша жұмыс басталды.",
+                "resolved": f"«{issue.title}» мәселесі шешілді! Расымен шешілгенін растаңыз.",
+                "rejected": f"«{issue.title}» шағымыңыз қабылданбады: {issue.rejection_reason or 'себебі көрсетілмеген'}",
+            }
+            if event.status in messages:
+                rows.append(Notification(reporter_id=DEMO_CITIZEN, issue_id=issue.id, message=messages[event.status], created_at=event.created_at))
+        for index, row in enumerate(rows):
+            row.is_read = index < len(rows) - 3
+            session.add(row)
+        await session.commit()
+
+
 async def seed(with_demo_issues: bool = True) -> None:
     organizations = await seed_organizations()
     if with_demo_issues:
@@ -771,6 +799,7 @@ async def seed(with_demo_issues: bool = True) -> None:
         await attach_template_photos()
         await seed_warranty_demo(organizations)
         await seed_reports()
+        await seed_citizen_notifications()
 
 
 async def reset_and_seed() -> None:
