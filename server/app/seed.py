@@ -547,7 +547,7 @@ async def attach_template_photos() -> None:
 
 async def seed_warranty_demo(organizations: dict[str, Organization]) -> None:
     async with SessionLocal() as session:
-        if await session.scalar(select(Report.id).where(Report.reporter_id.like(f"{WARRANTY_DEMO_REPORTER}%")).limit(1)):
+        if await session.scalar(select(Issue.id).where(Issue.warranty_of_id.is_not(None)).limit(1)):
             return
 
         for issue in await session.scalars(
@@ -566,7 +566,6 @@ async def seed_warranty_demo(organizations: dict[str, Organization]) -> None:
                 await session.flush()
             return media_cache[name]
 
-        after_patch = await photo("pothole_after.jpg")
         now = datetime.now(timezone.utc)
         for index, spec in enumerate(WARRANTY_DEMO):
             category = spec["category"]
@@ -585,7 +584,6 @@ async def seed_warranty_demo(organizations: dict[str, Organization]) -> None:
                 lat=lat,
                 lng=lng,
                 photo_id=before.id,
-                after_photo_id=after_patch.id if category == "road" else None,
                 suggested_organization_id=organization.id,
                 organization_id=organization.id,
                 ai_status="done",
@@ -661,7 +659,7 @@ async def seed_warranty_demo(organizations: dict[str, Organization]) -> None:
             session.add(
                 Report(
                     issue_id=issue.id,
-                    reporter_id=f"{WARRANTY_DEMO_REPORTER}-{index}-b",
+                    reporter_id=DEMO_CITIZEN if index == 0 else f"{WARRANTY_DEMO_REPORTER}-{index}-b",
                     text=returned["summary"],
                     photo_id=image.id,
                     lat=issue.lat,
