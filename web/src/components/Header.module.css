@@ -1,8 +1,9 @@
 .header {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 16px
-    max(16px, env(safe-area-inset-left));
+  width: 100%;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: calc(14px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 14px
+    max(24px, env(safe-area-inset-left));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -38,4 +39,11 @@
 .brand:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
+}
+
+@media (max-width: 699px) {
+  .header {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
 }
