@@ -67,3 +67,26 @@ async def save_video(session: AsyncSession, upload: UploadFile) -> Media:
     session.add(media)
     await session.flush()
     return media
+
+
+AVATAR_SIDE = 512
+
+
+async def save_avatar(session: AsyncSession, upload: UploadFile) -> Media:
+    raw = await upload.read()
+    if not raw:
+        raise HTTPException(status_code=422, detail="Сурет бос")
+    if len(raw) > settings.max_photo_bytes:
+        raise HTTPException(status_code=413, detail="Сурет тым үлкен")
+    try:
+        image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw)))
+    except Exception as error:
+        raise HTTPException(status_code=422, detail="Сурет форматы танылмады") from error
+    image = ImageOps.fit(image.convert("RGB"), (AVATAR_SIDE, AVATAR_SIDE))
+    output = io.BytesIO()
+    image.save(output, format="JPEG", quality=88, optimize=True)
+    data = output.getvalue()
+    media = Media(kind="photo", content_type="image/jpeg", size=len(data), data=data)
+    session.add(media)
+    await session.flush()
+    return media

@@ -308,6 +308,7 @@ class MeOut(BaseModel):
     role: str
     organization: OrganizationOut | None
     is_demo: bool
+    avatar_url: str | None = None
 
 
 class StaffNotificationOut(BaseModel):

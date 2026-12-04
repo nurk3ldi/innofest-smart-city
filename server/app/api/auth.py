@@ -1,14 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, HTTPException, Request, Response
-from sqlalchemy import func, select
+from fastapi import APIRouter, Cookie, File, HTTPException, Request, Response, UploadFile
+from sqlalchemy import delete, func, select
 
 from app.api.deps import Session
 from app.config import settings
-from app.models import Organization, StaffNotification, User, utcnow
+from app.models import Media, Organization, StaffNotification, User, utcnow
 from app.schemas import DemoAccountOut, DemoLoginIn, LoginIn, MeOut, StaffNotificationOut, StaffNotificationsOut
 from app.services import auth
-from app.services.issues import organization_out
+from app.services.issues import media_url, organization_out
+from app.services.media import save_avatar
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -21,6 +22,7 @@ def me_out(user: User) -> MeOut:
         role=user.role,
         organization=organization_out(user.organization),
         is_demo=user.is_demo,
+        avatar_url=media_url(user.avatar_id),
     )
 
 
@@ -75,6 +77,29 @@ async def logout(
 
 @router.get("/me", response_model=MeOut)
 async def me(user: auth.CurrentUser) -> MeOut:
+    return me_out(user)
+
+
+@router.put("/avatar", response_model=MeOut)
+async def upload_avatar(user: auth.CurrentUser, session: Session, photo: UploadFile = File(...)) -> MeOut:
+    previous = user.avatar_id
+    media = await save_avatar(session, photo)
+    user.avatar_id = media.id
+    await session.flush()
+    if previous:
+        await session.execute(delete(Media).where(Media.id == previous))
+    await session.commit()
+    return me_out(user)
+
+
+@router.delete("/avatar", response_model=MeOut)
+async def remove_avatar(user: auth.CurrentUser, session: Session) -> MeOut:
+    previous = user.avatar_id
+    user.avatar_id = None
+    await session.flush()
+    if previous:
+        await session.execute(delete(Media).where(Media.id == previous))
+    await session.commit()
     return me_out(user)
 
 
