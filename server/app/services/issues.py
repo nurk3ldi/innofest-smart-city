@@ -73,11 +73,13 @@ def report_media(report: Report) -> list[MediaOut]:
 def issue_media(issue: Issue) -> list[MediaOut]:
     seen: set[str] = set()
     items: list[MediaOut] = []
-    cover = [MediaOut(url=media_url(issue.photo_id) or "", kind="photo")] if issue.photo_id else []
-    for item in cover + [item for report in issue.reports for item in report_media(report)]:
+    for item in [item for report in issue.reports for item in report_media(report)]:
         if item.url not in seen:
             seen.add(item.url)
             items.append(item)
+    cover = media_url(issue.photo_id)
+    if cover and cover not in seen:
+        items.insert(0, MediaOut(url=cover, kind="photo"))
     return items
 
 

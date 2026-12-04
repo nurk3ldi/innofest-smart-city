@@ -33,8 +33,11 @@ formal_text, video_url, suggested_organization: Organization|null,
 ai_status ("done"|"failed"), ai_confidence, ai_flag_reason,
 rejection_reason, resolution_note, fix_verified (bool|null), fix_comment, citizen_feedback,
 events: [{status, status_label, actor, note, created_at}],   // timeline, oldest first
-reports: [{id, text, photo_url, video_url, lat, lng, created_at}]
+reports: [{id, text, photo_url, video_url, media: [Media], lat, lng, created_at}],
+media: [Media]   // all photos/videos of all merged reports in upload order, no duplicates; media[0] is the cover (may be a video); the "after" photo is not in it
 ```
+
+**Media** `{url, kind: "photo"|"video"}`. `photo_url` = first photo (thumbnail for lists), `video_url` = first video. The client chooses the cover by sending it as the first file.
 
 `*_url` fields are relative paths (`/api/v1/media/{id}`), usable directly in `<img src>`.
 
