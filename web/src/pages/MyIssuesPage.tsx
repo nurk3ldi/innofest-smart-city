@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api/client'
 import type { Issue, IssueDetail, IssueEvent } from '../api/types'
 import MediaViewer, { type MediaItem } from '../components/MediaViewer'
+import LocationMap from '../components/LocationMap'
 import WarrantyCard from '../components/WarrantyCard'
 import TopBar from '../components/TopBar'
 import { CATEGORY_ICON, CATEGORY_TINT, SEVERITY_COLOR, STATUS_COLOR } from '../components/issueVisuals'
@@ -263,6 +264,14 @@ function Detail({
           <dd>{issue.reports_count + issue.confirmations_count} адам</dd>
         </div>
       </dl>
+
+      <section className={styles.block}>
+        <h3 className={styles.blockTitle}>Орны</h3>
+        <LocationMap lat={issue.lat} lng={issue.lng} color={SEVERITY_COLOR[issue.severity]} />
+        <p className={styles.coords}>
+          {issue.address || `${issue.lat.toFixed(5)}, ${issue.lng.toFixed(5)}`}
+        </p>
+      </section>
 
       {issue.formal_text && (
         <section className={styles.block}>
