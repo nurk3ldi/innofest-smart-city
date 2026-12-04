@@ -13,6 +13,12 @@ import type {
   ResolveInput,
   ResolveResult,
   StaffNotifications,
+  OrganizationProfile,
+  PrepareInput,
+  PrepareResult,
+  RepairReport,
+  Requisites,
+  ReportUpdate,
   SubmitResult,
 } from './types'
 
@@ -110,6 +116,43 @@ export const api = {
     if (input.contractDate) form.set('contract_date', input.contractDate)
     return request<ResolveResult>(`/api/v1/organizations/${slug}/issues/${id}/resolve`, { method: 'POST', body: form })
   },
+  profile: (slug: string) => request<OrganizationProfile>(`/api/v1/organizations/${slug}/profile`),
+  saveProfile: (slug: string, body: Requisites) =>
+    request<OrganizationProfile>(`/api/v1/organizations/${slug}/profile`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  prepareReport: (slug: string, id: number, input: PrepareInput) => {
+    const form = new FormData()
+    form.append('after_photo', input.afterPhoto, 'after.jpg')
+    if (input.note.trim()) form.set('note', input.note.trim())
+    if (input.contractor.trim()) form.set('contractor', input.contractor.trim())
+    form.set('warranty_months', String(input.warrantyMonths))
+    if (input.contractorBin.trim()) form.set('contractor_bin', input.contractorBin.trim())
+    if (input.contractNumber.trim()) form.set('contract_number', input.contractNumber.trim())
+    if (input.contractDate) form.set('contract_date', input.contractDate)
+    return request<PrepareResult>(`/api/v1/organizations/${slug}/issues/${id}/report/prepare`, {
+      method: 'POST',
+      body: form,
+    })
+  },
+  ownedReport: (slug: string, id: number) =>
+    request<RepairReport>(`/api/v1/organizations/${slug}/issues/${id}/report`),
+  publicReport: (id: number) => request<RepairReport>(`/api/v1/issues/${id}/report`),
+  organizationReports: (slug: string) => request<RepairReport[]>(`/api/v1/organizations/${slug}/reports`),
+  updateReport: (slug: string, id: number, body: ReportUpdate) =>
+    request<RepairReport>(`/api/v1/organizations/${slug}/issues/${id}/report`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  refreshRequisites: (slug: string, id: number) =>
+    request<RepairReport>(`/api/v1/organizations/${slug}/issues/${id}/report/refresh-requisites`, { method: 'POST' }),
+  submitReport: (slug: string, id: number) =>
+    request<RepairReport>(`/api/v1/organizations/${slug}/issues/${id}/report/submit`, { method: 'POST' }),
+  signReport: (slug: string, id: number) =>
+    request<RepairReport>(`/api/v1/organizations/${slug}/issues/${id}/report/sign`, { method: 'POST' }),
   organizationIssues: (slug: string) => request<Issue[]>(`/api/v1/organizations/${slug}/issues`),
   uploadAvatar: (photo: Blob) => {
     const form = new FormData()

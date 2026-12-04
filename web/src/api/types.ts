@@ -223,3 +223,92 @@ export interface StaffNotifications {
   unread: number
   items: StaffNotification[]
 }
+
+export interface Requisites {
+  legal_name: string
+  bin: string
+  address: string
+  head_position: string
+  head_name: string
+  phone: string
+}
+
+export interface OrganizationProfile extends Requisites {
+  slug: string
+  name: string
+  complete: boolean
+}
+
+export interface ReportItem {
+  number: number
+  name: string
+  unit: string
+  quantity: number
+  price: number
+  cost: number
+}
+
+export interface RepairReport {
+  id: number
+  number: string
+  status: 'pending' | 'draft' | 'signed'
+  issue_id: number
+  issue_title: string
+  category_label: string
+  address: string
+  lat: number
+  lng: number
+  customer: Requisites
+  customer_name: string
+  contractor_name: string
+  contractor_bin: string
+  contract_number: string
+  contract_date: string
+  period_from: string
+  period_to: string
+  items: ReportItem[]
+  subtotal: number
+  vat_rate: number
+  vat: number
+  total: number
+  ai_text: string
+  before_photo_url: string | null
+  after_photo_url: string | null
+  fix_verified: boolean | null
+  fix_comment: string | null
+  citizen_feedback: string | null
+  reports_count: number
+  reported_at: string
+  resolved_at: string | null
+  warranty_until: string | null
+  warranty_months: number
+  note: string
+  created_at: string
+  signed_at: string | null
+}
+
+export interface PrepareInput {
+  afterPhoto: Blob
+  note: string
+  contractor: string
+  warrantyMonths: number
+  contractorBin: string
+  contractNumber: string
+  contractDate: string
+}
+
+export interface PrepareResult {
+  accepted: boolean
+  verification: { is_fixed: boolean; confidence: number; comment: string } | null
+  report: RepairReport | null
+}
+
+export interface ReportUpdate {
+  contractor_name?: string
+  contractor_bin?: string
+  contract_number?: string
+  contract_date?: string
+  vat_rate?: number
+  ai_text?: string
+  items?: { name: string; unit: string; quantity: number; price: number }[]
+}

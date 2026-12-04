@@ -6,12 +6,16 @@ import {
   Wrench01Icon,
 } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { Issue } from '../api/types'
 import ModeratorQueue from '../components/ModeratorQueue'
 import OrganizationAction from '../components/OrganizationAction'
 import ProfileView from '../components/ProfileView'
+import ReportsList from '../components/ReportsList'
+import ReportWizard from '../components/ReportWizard'
+import RequisitesForm from '../components/RequisitesForm'
+import flow from '../components/ReportFlow.module.css'
 import StaffHeader, { HeaderEnd } from '../components/StaffHeader'
 import StaffSidebar, { type SidebarItem } from '../components/StaffSidebar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
@@ -19,7 +23,7 @@ import { useStaff } from '../hooks/useStaff'
 import styles from './ModeratorPage.module.css'
 
 type WorkSection = 'assigned' | 'in_progress' | 'resolved'
-type Section = WorkSection | 'reports' | 'requisites' | 'profile'
+type Section = WorkSection | 'reports' | 'requisites' | 'profile' | 'report'
 
 const WORK: { key: WorkSection; label: string; icon: SidebarItem['icon']; accent?: string }[] = [
   { key: 'assigned', label: 'Жаңа тапсырмалар', icon: InboxIcon },
@@ -41,12 +45,16 @@ const EMPTY: Record<WorkSection, string> = {
 const LABELS = {
   ...Object.fromEntries([...WORK, ...PAPERS].map((item) => [item.key, item.label])),
   profile: 'Профиль',
+  report: 'Есеп жасау',
 } as Record<Section, string>
 
 export default function OrganizationPage() {
   useDarkRoot()
   const { me, setMe, logout } = useStaff('organization')
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
+  const back = params.get('back')
+  const wizardId = Number(params.get('id')) || 0
   const [issues, setIssues] = useState<Issue[] | null>(null)
   const [tick, setTick] = useState(0)
   const raw = params.get('q') as Section | null
@@ -92,7 +100,7 @@ export default function OrganizationPage() {
     <div className={styles.page}>
       <StaffSidebar
         groups={groups}
-        active={section}
+        active={section === 'report' ? 'in_progress' : section}
         onSelect={(key) => setParams(key === 'assigned' ? {} : { q: key })}
       />
       <main className={styles.main}>
@@ -114,7 +122,24 @@ export default function OrganizationPage() {
         ) : (
           <>
             <StaffHeader title={LABELS[section]} end={end} />
-            {section === 'profile' && <ProfileView me={me} onLogout={logout} onUpdated={setMe} />}
+            {section === 'profile' && (
+              <div className={flow.stack}>
+                {!back && <ProfileView me={me} onLogout={logout} onUpdated={setMe} />}
+                {slug && (
+                  <RequisitesForm
+                    slug={slug}
+                    onSaved={(profile) => {
+                      if (back?.startsWith('/organization') && profile.complete) navigate(back)
+                    }}
+                  />
+                )}
+              </div>
+            )}
+            {section === 'requisites' && slug && <RequisitesForm slug={slug} />}
+            {section === 'reports' && slug && (
+              <ReportsList slug={slug} onOpen={(id) => setParams({ q: 'resolved', id: String(id) })} />
+            )}
+            {section === 'report' && slug && wizardId > 0 && <ReportWizard key={wizardId} slug={slug} issueId={wizardId} />}
           </>
         )}
       </main>

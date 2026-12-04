@@ -59,3 +59,46 @@ textarea {
   font-variant-numeric: tabular-nums;
   text-box: trim-both cap alphabetic;
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body > *:not(.report-print-root) {
+    display: none !important;
+  }
+
+  .report-print-root {
+    position: static !important;
+    display: block !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+  }
+
+  .report-print-root > :first-child {
+    display: none !important;
+  }
+
+  .report-print-root * {
+    overflow: visible !important;
+    box-shadow: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .report-print-root [style*='scale'] {
+    transform: none !important;
+  }
+
+  .report-print-root [style*='height']:not([style*='background']) {
+    height: auto !important;
+    width: auto !important;
+  }
+}
