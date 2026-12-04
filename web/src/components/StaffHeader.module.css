@@ -374,3 +374,9 @@
     width: 260px;
   }
 }
+
+.back {
+  flex: none;
+  margin-right: -2px;
+  background: rgb(255 255 255 / 0.12);
+}

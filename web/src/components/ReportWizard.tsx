@@ -1,4 +1,4 @@
-import { ArrowLeft01Icon, Camera01Icon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
+import { Camera01Icon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -457,7 +457,6 @@ export default function ReportWizard({ slug, issueId }: { slug: string; issueId:
     }
   }, [slug, issueId, navigate])
 
-  const back = () => navigate(`/organization?q=${issue?.status ?? 'in_progress'}&id=${issueId}`)
   const editRequisites = () =>
     navigate(`/organization?q=profile&back=${encodeURIComponent(`/organization?q=report&id=${issueId}`)}`)
 
@@ -479,10 +478,6 @@ export default function ReportWizard({ slug, issueId }: { slug: string; issueId:
   return (
     <div className={styles.wizard}>
       <div className={styles.wizardHead}>
-        <button type="button" className={styles.back} onClick={back}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} size={18} strokeWidth={2} />
-          Шағымға қайту
-        </button>
         <p className={styles.issueTitle}>
           {issue.title}
           {issue.warranty_case && <span className={styles.warrantyChip}>Кепілдік</span>}

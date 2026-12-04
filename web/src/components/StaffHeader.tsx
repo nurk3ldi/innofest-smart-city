@@ -1,4 +1,4 @@
-import { Logout01Icon, Mail01Icon, UserIcon } from '@hugeicons/core-free-icons'
+import { ArrowLeft01Icon, Logout01Icon, Mail01Icon, UserIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
@@ -181,7 +181,9 @@ export default function StaffHeader({
   tools,
   replace,
   end,
+  onBack,
 }: {
+  onBack?: () => void
   title?: string
   total?: number
   tools?: ReactNode
@@ -192,6 +194,11 @@ export default function StaffHeader({
     <header className={styles.bar}>
       {replace ?? (
         <>
+          {onBack && (
+            <button type="button" className={`${styles.icon} ${styles.back}`} aria-label="Артқа" onClick={onBack}>
+              <HugeiconsIcon icon={ArrowLeft01Icon} size={24} strokeWidth={2} />
+            </button>
+          )}
           <h1 className={styles.title}>{title}</h1>
           {total !== undefined && (
             <span className={styles.total}>

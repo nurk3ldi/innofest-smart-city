@@ -121,7 +121,18 @@ export default function OrganizationPage() {
           ) : null
         ) : (
           <>
-            <StaffHeader title={LABELS[section]} end={end} />
+            <StaffHeader
+              title={LABELS[section]}
+              end={end}
+              onBack={
+                section === 'report'
+                  ? () => {
+                      const status = issues?.find((issue) => issue.id === wizardId)?.status
+                      setParams({ q: status === 'assigned' ? 'assigned' : status === 'resolved' ? 'resolved' : 'in_progress', id: String(wizardId) })
+                    }
+                  : undefined
+              }
+            />
             {section === 'profile' && (
               <div className={flow.stack}>
                 {!back && <ProfileView me={me} onLogout={logout} onUpdated={setMe} />}
