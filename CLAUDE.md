@@ -21,7 +21,7 @@
 - INNOFEST QYZYLORDA 2026, section 1 "AI Software — Digital services for a smart city", direction **"Ақылды қала" (Smart City)**. Examples: categorizing 109 hotline appeals, showing recurring problems on a map, a digital directory for districts and villages.
 - Rules: `Секция тақырыптары.pdf` (pages 2–4).
 - Concrete competition task (posted in the section's WhatsApp chat): _not added yet_
-- Defense: Dec 5, 10:00–14:00. 3 minutes for pitch and demo, 2 minutes for Q&A. If the venue internet fails, a backup video is shown.Енд
+- Defense: Dec 5, 10:00–14:00. 3 minutes for pitch and demo, 2 minutes for Q&A. If the venue internet fails, a backup video is shown.
 - Scoring (5 × 10 = 50 points): innovation; level of AI usage; technical implementation (works, stable); practical value; presentation.
 
 ## 2. Fixed decisions (2026-12-04)
