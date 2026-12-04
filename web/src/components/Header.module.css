@@ -29,7 +29,36 @@
   color: var(--on-accent);
   text-decoration: none;
   font-weight: 600;
+  white-space: nowrap;
   transition: transform 0.1s;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.staff {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.short {
+  display: none;
+}
+
+.staff:hover {
+  background: var(--line);
 }
 
 .action:active {
@@ -37,12 +66,21 @@
 }
 
 .action:focus-visible,
+.staff:focus-visible,
 .brand:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
 @media (max-width: 699px) {
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
   .header {
     padding-left: max(16px, env(safe-area-inset-left));
     padding-right: max(16px, env(safe-area-inset-right));
