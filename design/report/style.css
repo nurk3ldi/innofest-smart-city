@@ -6,9 +6,10 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 button{font:inherit;color:inherit}
 [hidden]{display:none!important}
 
-.page{max-width:440px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:24px}
+.page{max-width:440px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:24px}
 .fields{display:grid;gap:20px}
-h1{margin:0;text-align:center;font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.bar{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+h1{margin:0;height:56px;display:grid;place-items:center;font-size:17px;font-weight:600;letter-spacing:-.01em}
 
 .card{background:var(--surface);border-radius:24px;padding:16px;display:grid;gap:20px}
 
@@ -58,7 +59,7 @@ h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
   .page:has(#form:not([hidden])){padding-bottom:calc(104px + env(safe-area-inset-bottom))}
   #form .submit{position:fixed;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:2;box-shadow:0 0 0 16px var(--bg)}
 }
-@media (min-width:700px){.page{padding-top:72px}}
+@media (min-width:700px){.page{padding-top:48px}h1{height:64px;font-size:19px}}
 @media (min-width:900px){
   .page{max-width:960px}
   #form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:24px}
