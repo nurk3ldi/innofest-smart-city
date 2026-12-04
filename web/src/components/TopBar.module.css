@@ -4,7 +4,11 @@
   z-index: 1000;
   padding: calc(16px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 0
     max(20px, env(safe-area-inset-left));
-  background: rgb(46 44 46 / 0.45);
+  transition: background 0.3s ease, backdrop-filter 0.3s ease, -webkit-backdrop-filter 0.3s ease;
+}
+
+.scrolled {
+  background: rgb(52 50 52 / 0.3);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
 }

@@ -12,6 +12,13 @@ const NAV_ITEMS = [
 
 export default function TopBar() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 0)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 0)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -29,7 +36,7 @@ export default function TopBar() {
 
   return (
     <>
-      <div className={styles.shell}>
+      <div className={`${styles.shell} ${scrolled ? styles.scrolled : ''}`}>
       <header className={styles.bar}>
         <Link to="/home" className={styles.brand}>
           <Logo className={styles.logo} />
