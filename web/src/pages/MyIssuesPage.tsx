@@ -2,7 +2,7 @@ import { ArrowLeft01Icon, ArrowRight01Icon, FullScreenIcon, PlayIcon, Search01Ic
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { api } from '../api/client'
+import { ApiError, api } from '../api/client'
 import type { Issue, IssueDetail, IssueEvent } from '../api/types'
 import MediaViewer, { type MediaItem } from '../components/MediaViewer'
 import LocationMap from '../components/LocationMap'
@@ -351,7 +351,10 @@ export default function MyIssuesPage() {
     api
       .getIssue(selectedId)
       .then((data) => active && setDetail(data))
-      .catch((caught: Error) => active && setDetailError(caught.message))
+      .catch((caught: unknown) => {
+        if (!active) return
+        setDetailError(caught instanceof ApiError && caught.status === 404 ? 'missing' : 'failed')
+      })
     return () => {
       active = false
     }
@@ -523,10 +526,16 @@ export default function MyIssuesPage() {
           {!showDetail && <div className={styles.empty}>{issues?.length ? <p>Шағымды таңдаңыз</p> : null}</div>}
           {showDetail && detailError && (
             <div className={styles.empty}>
-              <p>Шағымды ашу мүмкін болмады</p>
-              <button className={styles.secondary} type="button" onClick={() => setVersion((value) => value + 1)}>
-                Қайталау
-              </button>
+              <p>{detailError === 'missing' ? 'Шағым табылмады' : 'Шағымды ашу мүмкін болмады'}</p>
+              {detailError === 'missing' ? (
+                <button className={styles.secondary} type="button" onClick={() => navigate('/my')}>
+                  Барлық шағымдар
+                </button>
+              ) : (
+                <button className={styles.secondary} type="button" onClick={() => setVersion((value) => value + 1)}>
+                  Қайталау
+                </button>
+              )}
             </div>
           )}
           {showDetail && !detailError && !current && <div className={styles.loading} aria-busy="true" />}
