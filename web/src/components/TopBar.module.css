@@ -2,8 +2,10 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  padding: calc(16px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 0
+  padding: calc(16px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 16px
     max(20px, env(safe-area-inset-left));
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
   transition: background 0.3s ease, backdrop-filter 0.3s ease, -webkit-backdrop-filter 0.3s ease;
 }
 
@@ -129,8 +131,10 @@
 
 @media (max-width: 699px) {
   .shell {
-    padding: calc(10px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0
+    padding: calc(10px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 10px
       max(10px, env(safe-area-inset-left));
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent);
   }
 
   .bar {
