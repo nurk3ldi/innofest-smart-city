@@ -51,9 +51,14 @@ web_dist = Path(settings.web_dist) if settings.web_dist else None
 if web_dist and web_dist.is_dir():
     app.mount("/assets", StaticFiles(directory=web_dist / "assets"), name="assets")
 
+    no_cache = {"Cache-Control": "no-cache"}
+    fresh = {"sw.js", "registerSW.js", "manifest.webmanifest"}
+
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str) -> FileResponse:
         file = (web_dist / path).resolve()
         if path and file.is_relative_to(web_dist.resolve()) and file.is_file():
-            return FileResponse(file)
-        return FileResponse(web_dist / "index.html")
+            if path == "manifest.webmanifest":
+                return FileResponse(file, media_type="application/manifest+json", headers=no_cache)
+            return FileResponse(file, headers=no_cache if path in fresh else None)
+        return FileResponse(web_dist / "index.html", headers=no_cache)
