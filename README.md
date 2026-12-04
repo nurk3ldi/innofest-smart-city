@@ -16,11 +16,14 @@ INNOFEST Qyzylorda 2026 · AI Software · «Ақылды қала» бағыты
 ## Талаптар
 
 - Python 3.12+ және [uv](https://docs.astral.sh/uv/)
-- Node.js 20+ және npm
+- Node.js 22+ және npm
+- Docker (жергілікті PostgreSQL үшін)
 
 ## Алғашқы орнату
 
 ```bash
+docker compose up -d db
+
 cd server
 uv venv .venv
 uv pip install -p .venv -r requirements.txt
@@ -31,6 +34,12 @@ npm install
 ```
 
 ## Іске қосу (әзірлеу режимі)
+
+Дерекқор (PostgreSQL, порт 5433):
+
+```bash
+docker compose up -d db
+```
 
 Екі бөлек терминалда:
 
@@ -49,6 +58,17 @@ npm run dev
 - API құжаттамасы (Swagger): http://localhost:8000/docs
 
 Web `/api` сұраныстарын Vite арқылы `localhost:8000`-ге жібереді.
+
+ЖИ жұмыс істеуі үшін `server/.env` файлына `ANTHROPIC_API_KEY` жазыңыз. Кілт болмаса, шағымдар ЖИ талдауынсыз қабылданады.
+
+Сервер бірінші рет іске қосылғанда кестелер мен демо-деректер өздігінен жасалады. Дерекқорды тазалап, қайта толтыру:
+
+```bash
+cd server
+.venv/bin/python -m app.seed
+```
+
+API сипаттамасы: [docs/API.md](docs/API.md)
 
 ## Production режимі (бір порт)
 

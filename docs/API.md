@@ -1,0 +1,87 @@
+# API contract
+
+Base URL: same origin as the web app (dev: Vite proxies `/api` → `localhost:8000`). Swagger: `/docs`.
+All paths below are under `/api/v1` unless noted. JSON, `snake_case`. Errors: `{"detail": "..."}` (Kazakh text, safe to show to the user).
+
+There is no auth (demo). The citizen is identified by `reporter_id` — a random UUID the client generates once and keeps in `localStorage`.
+
+## Enums
+
+- `status`: `new` Жаңа · `assigned` Мекемеге жіберілді · `in_progress` Жұмыста · `resolved` Шешілді · `rejected` Қабылданбады
+- `severity`: `low` · `medium` · `high`
+- `category`: `road` · `lighting` · `waste` · `water` · `heating` · `greenery` · `transport` · `hazard` · `other`
+- event `actor`: `citizen` · `ai` · `moderator` · `organization`
+- `citizen_feedback`: `confirmed` · `disputed` · `null`
+
+Labels for all of them come from `GET /meta`; every issue also carries `status_label`, `category_label`, `severity_label`.
+
+## Objects
+
+**Organization** `{id, slug, name, description, color}`
+
+**IssueOut** (lists, map)
+```
+id, status, status_label, category, category_label, severity, severity_label,
+title, summary, lat, lng, photo_url, after_photo_url, organization: Organization|null,
+reports_count, confirmations_count, priority, ai_flagged,
+created_at, updated_at, resolved_at
+```
+
+**IssueDetail** = IssueOut +
+```
+formal_text, video_url, suggested_organization: Organization|null,
+ai_status ("done"|"failed"), ai_confidence, ai_flag_reason,
+rejection_reason, resolution_note, fix_verified (bool|null), fix_comment, citizen_feedback,
+events: [{status, status_label, actor, note, created_at}],   // timeline, oldest first
+reports: [{id, text, photo_url, video_url, lat, lng, created_at}]
+```
+
+`*_url` fields are relative paths (`/api/v1/media/{id}`), usable directly in `<img src>`.
+
+## Health
+
+`GET /api/health` → `{"status": "ok"}` (no `/v1`)
+
+## Meta
+
+- `GET /meta` → `{categories: [{code, name, organization_slug}], severities: [{code, name}], statuses: [{code, name}], organizations: [Organization]}`
+- `GET /organizations` → `[Organization]`
+
+## Citizen
+
+- `GET /issues` → `[IssueOut]` — public map. Default: open issues (`new`, `assigned`, `in_progress`); AI-flagged `new` issues are hidden.
+  Query: `include_resolved=true` adds `resolved`; `category=road`; `status=...` (repeatable, overrides the default).
+- `GET /issues/{id}` → `IssueDetail`
+- `POST /issues` — **multipart/form-data** → `201 {issue: IssueDetail, merged: bool, ai_available: bool}`
+  Fields: `reporter_id` (8–64 chars, required), `lat`, `lng` (required), `text` (≤2000), `photo` (image, ≤10 MB), `video` (mp4/mov/webm/3gp, ≤20 MB). At least one of photo / video / text.
+  The AI analyses the photo + text synchronously (**can take ~5–20 s** — show a loading state). If a matching open issue of the same category exists within 60 m, the submission is merged into it: `merged=true`, `issue` is the existing issue. `ai_available=false` means AI was unavailable and the issue went to the moderator unclassified.
+- `POST /issues/{id}/confirm` `{reporter_id}` → `IssueDetail` — "I saw it too". 409 if closed or already confirmed/reported by this reporter.
+- `POST /issues/{id}/feedback` `{reporter_id, fixed: bool, comment?}` → `IssueDetail` — only for `resolved`, only by a reporter of the issue. `fixed=false` reopens it (status → `assigned`).
+- `GET /my/issues?reporter_id=...` → `[IssueOut]` — issues the citizen reported or confirmed.
+- `GET /notifications?reporter_id=...` → `[{id, issue_id, message, is_read, created_at}]` newest first
+- `POST /notifications/read` `{reporter_id}` → 204 — marks all as read.
+
+## Moderator
+
+- `GET /moderation/issues` → `[IssueOut]` sorted by `priority` desc. Default `status=new`, includes AI-flagged ones (`ai_flagged=true`). `status=...` repeatable.
+- `POST /moderation/issues/{id}/assign` `{organization_slug, category?, severity?, note?}` → `IssueDetail` — from `new` or `assigned`. Notifies reporters.
+- `POST /moderation/issues/{id}/reject` `{reason}` → `IssueDetail` — from `new` or `assigned`. Notifies reporters.
+
+## Organization
+
+`{slug}` is the organization slug (demo: pick one in the role switcher).
+
+- `GET /organizations/{slug}/issues` → `[IssueOut]` sorted by priority. Default statuses: `assigned`, `in_progress`, `resolved`.
+- `POST /organizations/{slug}/issues/{id}/start` `{note?}` → `IssueDetail` — `assigned` → `in_progress`.
+- `POST /organizations/{slug}/issues/{id}/resolve` — **multipart**: `after_photo` (required), `note` → `{issue: IssueDetail, accepted: bool, verification: {is_fixed, confidence, comment}|null}`
+  The AI compares before/after photos (~5–20 s). If it says the problem is **not** fixed: `accepted=false`, status unchanged, show `verification.comment`. If AI is unavailable: resolved with `verification=null`.
+  403 if the issue belongs to another organization.
+
+## Stats
+
+- `GET /stats` → `{total, open, resolved, rejected, flagged, avg_resolution_hours, by_status, by_category, by_organization: [{code, name, count}], top_issues: [IssueOut]}`
+- `GET /stats/digest?refresh=false` → `{available, text, top_actions: [str], generated_at}` — AI summary for the akimat, cached 5 min.
+
+## Media
+
+- `GET /media/{id}` → the file (photos are re-encoded to JPEG, max side 1600 px).

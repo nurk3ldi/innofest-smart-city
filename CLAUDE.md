@@ -57,7 +57,7 @@ Working name: _TBD_.
 - **Organization** (мекеме): sees reports routed to it, sets "in progress", marks "resolved" with an "after" photo.
 - No real auth: a **demo role switcher** ("Азамат / Бақылаушы / Мекеме") so judges can walk the whole cycle. Citizen identity = a random device UUID in localStorage (no registration, no personal data).
 
-**Status lifecycle:** `new` → `in_review` → `assigned` → `in_progress` → `resolved` | `rejected` (with reason). A citizen who disputes a fix → `reopened` → back to `assigned`. The citizen sees the status as a timeline.
+**Status lifecycle:** `new` → `assigned` → `in_progress` → `resolved` | `rejected` (with reason, from `new`/`assigned`). A citizen who disputes a fix → back to `assigned`. AI-flagged `new` issues are hidden from the public map until a moderator acts. The citizen sees the status as a timeline.
 
 **AI features** (the core differentiator vs eOtinish / 109)
 1. **Photo analysis** — detect problem type, severity, and the responsible organization from the photo + text. The citizen never picks a category.
@@ -85,23 +85,28 @@ Working name: _TBD_.
 ```
 project_2/
 ├── CLAUDE.md
+├── README.md
+├── Dockerfile            # builds web, serves it from FastAPI (Railway)
+├── railway.json
+├── docker-compose.yml    # local Postgres on port 5433
 ├── docs/
 │   └── API.md            # API contract: web, mobile and bot rely on it
 ├── server/               # FastAPI (shared backend for web, mobile, bot)
 │   ├── app/
-│   │   ├── main.py
+│   │   ├── main.py       # app, lifespan (create tables + seed), SPA serving
+│   │   ├── config.py
 │   │   ├── db.py
+│   │   ├── models.py     # SQLAlchemy models
+│   │   ├── schemas.py    # Pydantic schemas
+│   │   ├── catalog.py    # categories, organizations, statuses, severities
+│   │   ├── seed.py       # organizations + demo issues; `python -m app.seed` resets the DB
 │   │   ├── api/          # routers
-│   │   ├── models/       # SQLAlchemy models
-│   │   ├── schemas/      # Pydantic schemas
-│   │   └── services/     # business logic, AI (ai.py)
-│   ├── seed.py           # synthetic data
+│   │   └── services/     # issues.py (lifecycle), ai.py (Claude), media.py
 │   ├── requirements.txt
 │   └── .env.example
 ├── web/                  # React + Vite
-├── mobile/               # Expo
-├── bot/                  # (optional) aiogram
-└── docker-compose.yml    # local Postgres
+├── mobile/               # Expo (later)
+└── bot/                  # (optional) aiogram
 ```
 
 ## 5. Parallel session rules
@@ -119,9 +124,10 @@ project_2/
 
 ## 6. Conventions
 
-**Local ports:** server 8000, web 5173, Postgres 5432, Expo 8081.
+**Local ports:** server 8000, web 5173, Postgres 5433 (docker compose; 5432 is taken by a system Postgres), Expo 8081.
 
 **Run locally**
+- db: `docker compose up -d db`
 - server: `cd server && .venv/bin/fastapi dev app/main.py` (first time: `uv venv .venv && uv pip install -p .venv -r requirements.txt`)
 - web: `cd web && npm run dev` — Vite proxies `/api` to `localhost:8000`
 - prod-like: `cd web && npm run build`, then `cd server && WEB_DIST=../web/dist .venv/bin/uvicorn app.main:app` serves web + API on one port
@@ -157,7 +163,7 @@ project_2/
 **Web specifics**
 - Mobile-first responsive layout that also looks good on desktop (judges may open it on a laptop or a phone).
 - PWA via `vite-plugin-pwa`: manifest, icons, service worker, installable.
-- Map: `react-leaflet` + OpenStreetMap tiles, centered on Kyzylorda (44.8488, 65.4823).
+- Map: `react-leaflet` + OpenStreetMap tiles, centered on Kyzylorda (44.8528, 65.5089).
 - Routing: `react-router`.
 - Camera: `<input type="file" accept="image/*" capture="environment">`; location: browser Geolocation API (needs HTTPS in production) with a manual "pick on map" fallback.
 
@@ -192,12 +198,13 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 - 2026-12-04 15:20 — planning — Idea fixed (§3). Web first (desktop + PWA).
 - 2026-12-04 15:30 — planning — AI = Claude, hosting = Railway (single service).
 - 2026-12-04 16:00 — server + web — Skeleton: FastAPI `/api/health`, React (Vite + TS) blank white page, dev proxy, prod SPA serving. No DB yet.
+- 2026-12-04 17:30 — server — Server complete: DB models, full API (citizen/moderator/organization/stats/media, see docs/API.md), Claude AI service, duplicate merging, seed, Dockerfile + railway.json. AI not yet tested with a real key.
 
 ## 10. Contribution log (for the "About the project" page)
 
 _When you add a ready-made library, model or template, note it here._
 
-- **Ready-made:** FastAPI, React, React Native (Expo), PostgreSQL, …
-- **What the AI does (inside the product):** _to be filled once the idea is fixed_
-- **Built by us:** _to be filled_
+- **Ready-made:** FastAPI, SQLAlchemy, Pillow, Anthropic SDK, React, Vite, PostgreSQL, …
+- **What the AI does (inside the product):** Claude classifies a photo + text (category, severity, responsible organization, spam flag), writes the formal complaint, verifies fixes by comparing before/after photos, writes the akimat digest.
+- **Built by us:** issue lifecycle and roles, duplicate merging (geo radius + category), priority score, notifications, stats, seed data, UI.
 - **AI help in development:** part of the code was written with Claude Code (the rules require this to be disclosed).
