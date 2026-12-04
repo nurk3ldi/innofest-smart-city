@@ -501,6 +501,12 @@
   background: rgb(255 255 255 / 0.2);
 }
 
+.changeNeeded,
+.changeNeeded:hover {
+  background: #fff;
+  color: #141315;
+}
+
 .error {
   display: flex;
   align-items: center;

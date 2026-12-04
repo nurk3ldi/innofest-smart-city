@@ -36,7 +36,7 @@ export interface SubmitIssueInput {
   lat: number
   lng: number
   text: string
-  address: string
+  address?: string
   files: { blob: Blob; name: string }[]
 }
 

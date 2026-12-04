@@ -1,0 +1,115 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(10 9 11 / 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.sheet {
+  width: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 28px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(46 44 46 / 0.92);
+  color: #fff;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.map {
+  position: relative;
+  height: min(60svh, 520px);
+  border-radius: 24px;
+  overflow: hidden;
+  background: #2e2c2e;
+}
+
+.tiles :global(.leaflet-tile) {
+  filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(0.82) contrast(0.88);
+}
+
+.pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 500;
+  transform: translate(-50%, -100%);
+  color: #fff;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.5));
+}
+
+.attribution {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  z-index: 500;
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.6);
+  pointer-events: none;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.primary,
+.secondary {
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.primary {
+  background: #fff;
+  color: #141315;
+}
+
+.primary:hover {
+  opacity: 0.92;
+}
+
+.secondary {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+
+.secondary:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+@media (max-width: 599px) {
+  .backdrop {
+    padding: 10px;
+    align-items: end;
+  }
+
+  .sheet {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .map {
+    height: 62svh;
+  }
+}

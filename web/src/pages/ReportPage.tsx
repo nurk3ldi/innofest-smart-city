@@ -15,6 +15,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { SubmitResult } from '../api/types'
+import MapPicker, { type Point } from '../components/MapPicker'
 import MediaViewer from '../components/MediaViewer'
 import TopBar from '../components/TopBar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
@@ -48,8 +49,8 @@ export default function ReportPage() {
   const [addMenu, setAddMenu] = useState(false)
   const [viewer, setViewer] = useState(false)
   const [text, setText] = useState('')
-  const [address, setAddress] = useState('')
-  const [editingAddress, setEditingAddress] = useState(false)
+  const [point, setPoint] = useState<Point | null>(null)
+  const [picking, setPicking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState<SubmitResult | null>(null)
@@ -70,13 +71,15 @@ export default function ReportPage() {
     if (result) doneHeading.current?.focus()
   }, [result])
 
-  const locationLabel = address
-    ? address
-    : geo.status === 'ok'
+  const located = point !== null || geo.status === 'ok'
+
+  const locationLabel = point
+      ? 'Картада белгіленді'
+      : geo.status === 'ok'
       ? 'Қазіргі орныңыз (GPS)'
       : geo.status === 'detecting'
         ? 'Орныңыз анықталуда…'
-        : 'Орны анықталмады'
+        : 'GPS жоқ'
 
   const addFiles = (list: FileList | null | undefined) => {
     setAddMenu(false)
@@ -134,11 +137,12 @@ export default function ReportPage() {
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    if (items.length === 0 || busy) return
+    if (items.length === 0 || busy || !located) return
     setBusy(true)
     setError('')
     try {
-      const coords = !address && geo.status === 'ok' ? { lat: geo.lat, lng: geo.lng } : CITY_CENTER
+      const coords = point ?? (geo.status === 'ok' ? { lat: geo.lat, lng: geo.lng } : null)
+      if (!coords) return
       const files = await Promise.all(
         items.map(async (item, index) =>
           item.isVideo
@@ -150,7 +154,6 @@ export default function ReportPage() {
         reporterId,
         ...coords,
         text: text.trim(),
-        address: address.trim(),
         files,
       })
       setResult(response)
@@ -164,8 +167,7 @@ export default function ReportPage() {
   const reset = () => {
     clearFiles()
     setText('')
-    setAddress('')
-    setEditingAddress(false)
+    setPoint(null)
     setResult(null)
     setError('')
     detect()
@@ -392,41 +394,36 @@ export default function ReportPage() {
               <h1 className={styles.title}>Шағым жіберу</h1>
 
               <div className={styles.field}>
-                {editingAddress ? (
-                  <input
-                    className={styles.input}
-                    autoFocus
-                    aria-label="Мекенжай"
-                    placeholder="Көше, үй нөмірі"
-                    defaultValue={address}
-                    onBlur={(event) => {
-                      setAddress(event.target.value.trim())
-                      setEditingAddress(false)
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') {
-                        event.preventDefault()
-                        event.currentTarget.blur()
-                      }
-                    }}
-                  />
-                ) : (
                   <div className={styles.location}>
-                    <span className={`${styles.pin} ${geo.status === 'ok' || address ? styles.pinOk : ''}`}>
+                    <span className={`${styles.pin} ${located ? styles.pinOk : ''}`}>
                       <HugeiconsIcon icon={Location01Icon} size={18} strokeWidth={1.8} />
                     </span>
                     <span className={styles.locationText}>{locationLabel}</span>
-                    {geo.status === 'failed' && !address && (
+                    {geo.status === 'failed' && !point && (
                       <button className={styles.iconButton} type="button" aria-label="Қайта анықтау" onClick={detect}>
                         <HugeiconsIcon icon={Refresh01Icon} size={18} strokeWidth={1.8} />
                       </button>
                     )}
-                    <button className={styles.change} type="button" onClick={() => setEditingAddress(true)}>
-                      {address ? 'Өзгерту' : 'Жазу'}
+                    <button
+                      className={`${styles.change} ${located ? '' : styles.changeNeeded}`}
+                      type="button"
+                      onClick={() => setPicking(true)}
+                    >
+                      {point ? 'Өзгерту' : 'Картадан'}
                     </button>
                   </div>
-                )}
               </div>
+
+              {picking && (
+                <MapPicker
+                  start={point ?? (geo.status === 'ok' ? { lat: geo.lat, lng: geo.lng } : CITY_CENTER)}
+                  onPick={(value) => {
+                    setPoint(value)
+                    setPicking(false)
+                  }}
+                  onClose={() => setPicking(false)}
+                />
+              )}
 
               <div className={`${styles.field} ${styles.grow}`}>
                 <textarea
@@ -448,7 +445,7 @@ export default function ReportPage() {
                 </p>
               )}
 
-              <button className={styles.submit} type="submit" disabled={items.length === 0 || busy}>
+              <button className={styles.submit} type="submit" disabled={items.length === 0 || busy || !located}>
                 {busy ? 'ЖИ талдап жатыр…' : 'Жіберу'}
               </button>
             </form>
