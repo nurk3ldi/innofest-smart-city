@@ -38,7 +38,7 @@
   font-family: var(--font);
 }
 
-.tiles {
+.tiles :global(.leaflet-tile) {
   filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(0.82) contrast(0.88);
 }
 
@@ -74,85 +74,16 @@
   color: #ff8a8a;
 }
 
-.stats {
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  bottom: 20px;
-  z-index: 600;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  padding: 20px 28px;
-  border-radius: 24px;
-  background: rgb(90 86 88 / 0.45);
-  border: 1px solid rgb(255 255 255 / 0.12);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
 
-.stat {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-}
 
-.stat b {
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
 
-.statLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: rgb(255 255 255 / 0.85);
-}
 
-.statIcon {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  color: #fff;
-}
 
-.track {
-  display: block;
-  width: 100%;
-  max-width: 120px;
-  height: 3px;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 0.25);
-  overflow: hidden;
-}
 
-.track span {
-  display: block;
-  height: 100%;
-  border-radius: 2px;
-}
 
-.toneOrange {
-  background: #ff7a2f;
-}
 
-.toneRed {
-  background: #ff5c5c;
-}
 
-.toneGreen {
-  background: #3dd68c;
-}
 
-.toneBlue {
-  background: #5b9dff;
-}
 
 .issue {
   position: absolute;
@@ -259,18 +190,7 @@
     height: 320px;
   }
 
-  .stat b {
-    font-size: 28px;
-  }
 
-  .stats {
-    position: static;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px 16px;
-    padding: 16px 18px;
-    gap: 14px 16px;
-    padding: 16px 18px;
-  }
 
   .issue {
     top: 12px;

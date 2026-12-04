@@ -1,4 +1,4 @@
-import { Alert02Icon, Cancel01Icon, CheckmarkCircle02Icon, Location01Icon, UserMultipleIcon } from '@hugeicons/core-free-icons'
+import { Cancel01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useMemo, useState } from 'react'
@@ -53,18 +53,6 @@ export default function HomePage() {
 
   const openIssues = useMemo(() => issues.filter((issue) => issue.status !== 'resolved'), [issues])
 
-  const stats = useMemo(() => {
-    const total = issues.length || 1
-    const high = openIssues.filter((issue) => issue.severity === 'high').length
-    const resolved = issues.length - openIssues.length
-    const votes = issues.reduce((sum, issue) => sum + issue.reports_count + issue.confirmations_count, 0)
-    return [
-      { value: openIssues.length, label: 'Ашық', icon: Location01Icon, tone: styles.toneOrange, share: openIssues.length / total },
-      { value: high, label: 'Жоғары қауіп', icon: Alert02Icon, tone: styles.toneRed, share: high / total },
-      { value: resolved, label: 'Шешілді', icon: CheckmarkCircle02Icon, tone: styles.toneGreen, share: resolved / total },
-      { value: votes, label: 'Растау', icon: UserMultipleIcon, tone: styles.toneBlue, share: 1 },
-    ]
-  }, [issues, openIssues])
 
   return (
     <div className={styles.page}>
@@ -74,6 +62,7 @@ export default function HomePage() {
           <div className={styles.mapFrame}>
             <MapContainer
               className={styles.map}
+              style={{ position: 'absolute', inset: 0, height: '100%', width: '100%' }}
               center={[CITY_CENTER.lat, CITY_CENTER.lng]}
               zoom={13}
               zoomControl={false}
@@ -131,23 +120,6 @@ export default function HomePage() {
                 </div>
               </article>
             )}
-          </div>
-
-          <div className={styles.stats}>
-            {stats.map((stat) => (
-              <div key={stat.label} className={styles.stat}>
-                <b>{loading ? '—' : stat.value}</b>
-                <span className={styles.statLabel}>
-                  <i className={`${styles.statIcon} ${stat.tone}`}>
-                    <HugeiconsIcon icon={stat.icon} size={12} strokeWidth={2.2} />
-                  </i>
-                  {stat.label}
-                </span>
-                <span className={styles.track}>
-                  <span className={stat.tone} style={{ width: `${Math.max(12, Math.round(stat.share * 100))}%` }} />
-                </span>
-              </div>
-            ))}
           </div>
         </section>
       </main>
