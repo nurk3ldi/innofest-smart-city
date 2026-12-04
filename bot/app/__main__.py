@@ -4,6 +4,7 @@ import logging
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
+from aiogram.exceptions import TelegramNetworkError
 from aiogram.types import BotCommand
 
 from . import texts
@@ -22,6 +23,18 @@ COMMANDS = [
 ]
 
 
+async def wait_for_telegram(bot: Bot) -> None:
+    delay = 2
+    while True:
+        try:
+            await bot.get_me()
+            return
+        except TelegramNetworkError:
+            logging.getLogger(__name__).warning("Telegram is unreachable, retrying in %s s", delay)
+            await asyncio.sleep(delay)
+            delay = min(delay * 2, 60)
+
+
 async def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -31,6 +44,7 @@ async def main() -> None:
     bot = Bot(settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     dp = Dispatcher(api=api, db=storage)
     dp.include_router(router)
+    await wait_for_telegram(bot)
     try:
         await bot.set_my_commands(COMMANDS)
         await bot.set_my_description(texts.DESCRIPTION)
