@@ -1,5 +1,7 @@
 import {
   Alert02Icon,
+  Cancel01Icon,
+  Search01Icon,
   ArrowDown01Icon,
   CancelCircleIcon,
   CheckmarkCircle02Icon,
@@ -45,7 +47,39 @@ function wave(seed: number): string {
   }, '')
 }
 
-function SeverityFilter({ value, onChange }: { value: 'all' | Severity; onChange: (value: 'all' | Severity) => void }) {
+interface TableFilters {
+  severity: 'all' | Severity
+  status: string
+  category: string
+}
+
+const EMPTY_FILTERS: TableFilters = { severity: 'all', status: 'all', category: 'all' }
+
+const STATUS_COLOR: Record<string, string> = {
+  new: '#FFFFFF',
+  assigned: '#FF9F43',
+  in_progress: '#F5D547',
+  resolved: '#3DD68C',
+  rejected: '#9a9698',
+}
+
+interface FilterOption {
+  value: string
+  label: string
+  color?: string
+}
+
+function TableFilter({
+  value,
+  onChange,
+  statuses,
+  categories,
+}: {
+  value: TableFilters
+  onChange: (value: TableFilters) => void
+  statuses: FilterOption[]
+  categories: FilterOption[]
+}) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -63,42 +97,67 @@ function SeverityFilter({ value, onChange }: { value: 'all' | Severity; onChange
     }
   }, [open])
 
-  const current = FILTERS.find((item) => item.value === value)
+  const active = Object.values(value).filter((item) => item !== 'all').length
+
+  const sections: { key: keyof TableFilters; title: string; options: FilterOption[] }[] = [
+    {
+      key: 'severity',
+      title: 'Маңыздылық',
+      options: FILTERS.filter((item) => item.value !== 'all').map((item) => ({
+        value: item.value,
+        label: item.label,
+        color: SEVERITY_COLOR[item.value as Severity],
+      })),
+    },
+    { key: 'status', title: 'Күйі', options: statuses },
+    { key: 'category', title: 'Санат', options: categories },
+  ]
 
   return (
     <div className={styles.filter} ref={ref}>
       <button
         className={`${styles.select} ${open ? styles.selectOpen : ''}`}
         type="button"
-        aria-haspopup="listbox"
+        aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((state) => !state)}
       >
-        {value !== 'all' && <i className={styles.dot} style={{ background: SEVERITY_COLOR[value] }} />}
-        {value === 'all' ? 'Маңыздылық' : current?.label}
+        Сүзгі
+        {active > 0 && <span className={styles.badge}>{active}</span>}
         <HugeiconsIcon className={styles.chevron} icon={ArrowDown01Icon} size={18} strokeWidth={2} />
       </button>
       {open && (
-        <div className={styles.dropdown} role="listbox">
-          {FILTERS.map((item) => (
-            <button
-              key={item.value}
-              className={`${styles.menuItem} ${item.value === value ? styles.selected : ''}`}
-              type="button"
-              role="option"
-              aria-selected={item.value === value}
-              onClick={() => {
-                onChange(item.value)
-                setOpen(false)
-              }}
-            >
-              <i
-                className={styles.dot}
-                style={{ background: item.value === 'all' ? 'rgb(255 255 255 / 0.5)' : SEVERITY_COLOR[item.value] }}
-              />
-              {item.label}
-            </button>
+        <div className={styles.dropdown} role="dialog" aria-label="Сүзгі">
+          {sections.map((section) => (
+            <div key={section.key} className={styles.section}>
+              <span className={styles.sectionTitle}>{section.title}</span>
+              <div className={styles.pills}>
+                {[{ value: 'all', label: 'Барлығы' } as FilterOption, ...section.options].map((option) => {
+                  const selected = value[section.key] === option.value
+                  return (
+                    <button
+                      key={option.value}
+                      className={`${styles.pill} ${selected ? styles.pillOn : ''}`}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => onChange({ ...value, [section.key]: option.value })}
+                    >
+                      {option.color && <i className={styles.dot} style={{ background: option.color }} />}
+                      {option.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           ))}
+          <button
+            className={styles.reset}
+            type="button"
+            disabled={active === 0}
+            onClick={() => onChange(EMPTY_FILTERS)}
+          >
+            Тазалау
+          </button>
         </div>
       )}
     </div>
@@ -222,7 +281,21 @@ function RowMenu({ issue, up, onSelect, onChanged, onClose, notify }: MenuProps)
 }
 
 export default function IssueTable({ issues, onSelect, onChanged }: IssueTableProps) {
-  const [severity, setSeverity] = useState<'all' | Severity>('all')
+  const [filters, setFilters] = useState<TableFilters>(EMPTY_FILTERS)
+  const [query, setQuery] = useState('')
+
+  const statuses = useMemo(() => {
+    const seen = new Map<string, FilterOption>()
+    for (const issue of issues)
+      seen.set(issue.status, { value: issue.status, label: issue.status_label, color: STATUS_COLOR[issue.status] })
+    return [...seen.values()]
+  }, [issues])
+
+  const categories = useMemo(() => {
+    const seen = new Map<string, FilterOption>()
+    for (const issue of issues) seen.set(issue.category, { value: issue.category, label: issue.category_label })
+    return [...seen.values()]
+  }, [issues])
   const [menuId, setMenuId] = useState<number | null>(null)
   const [toast, setToast] = useState<string | null>(null)
 
@@ -235,16 +308,39 @@ export default function IssueTable({ issues, onSelect, onChanged }: IssueTablePr
   const rows = useMemo(
     () =>
       issues
-        .filter((issue) => severity === 'all' || issue.severity === severity)
+        .filter((issue) => filters.severity === 'all' || issue.severity === filters.severity)
+        .filter((issue) => filters.status === 'all' || issue.status === filters.status)
+        .filter((issue) => filters.category === 'all' || issue.category === filters.category)
+        .filter((issue) => {
+          const text = query.trim().toLocaleLowerCase('kk')
+          return !text || issue.title.toLocaleLowerCase('kk').includes(text)
+        })
         .toSorted((a, b) => b.priority - a.priority),
-    [issues, severity],
+    [issues, filters, query],
   )
 
   return (
     <div className={styles.wrap}>
       <div className={styles.head}>
         <h2 className={styles.title}>Менің өтініштерім</h2>
-        <SeverityFilter value={severity} onChange={setSeverity} />
+        <div className={styles.tools}>
+          <label className={styles.search}>
+            <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.8} />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Атауы бойынша іздеу"
+              aria-label="Атауы бойынша іздеу"
+            />
+            {query && (
+              <button className={styles.clear} type="button" aria-label="Тазалау" onClick={() => setQuery('')}>
+                <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={2} />
+              </button>
+            )}
+          </label>
+          <TableFilter value={filters} onChange={setFilters} statuses={statuses} categories={categories} />
+        </div>
       </div>
 
       <div className={styles.columns}>
