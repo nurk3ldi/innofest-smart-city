@@ -27,13 +27,13 @@ export default defineConfig({
         theme_color: '#2e2c2e',
         categories: ['utilities', 'government'],
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/icons/icon-192.png?v=2', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/icon-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icons/maskable-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Шағым жіберу', short_name: 'Шағым', url: '/report', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-          { name: 'Менің шағымдарым', short_name: 'Шағымдарым', url: '/my', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'Шағым жіберу', short_name: 'Шағым', url: '/report', icons: [{ src: '/icons/icon-192.png?v=2', sizes: '192x192' }] },
+          { name: 'Менің шағымдарым', short_name: 'Шағымдарым', url: '/my', icons: [{ src: '/icons/icon-192.png?v=2', sizes: '192x192' }] },
         ],
       },
       workbox: {
