@@ -1,24 +1,12 @@
-import { Add01Icon, Cancel01Icon, Download04Icon } from '@hugeicons/core-free-icons'
+import { Download04Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useEffect, useState } from 'react'
 import { ApiError, api } from '../api/client'
 import type { RepairReport } from '../api/types'
 import { DateField } from './Fields'
-import { money } from './ReportDocument'
 import styles from './ReportFlow.module.css'
 import ReportPreview, { ReportViewer } from './ReportPreview'
-
-interface Line {
-  name: string
-  unit: string
-  quantity: string
-  price: string
-}
-
-function toNumber(value: string): number {
-  const parsed = Number(value.replace(',', '.').replace(/\s/g, ''))
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
-}
+import WorkItems, { itemsOf, type Line, linesOf } from './WorkItems'
 
 function Editor({
   slug,
@@ -31,14 +19,7 @@ function Editor({
   onSaved: (report: RepairReport) => void
   onCancel: () => void
 }) {
-  const [lines, setLines] = useState<Line[]>(() =>
-    report.items.map((item) => ({
-      name: item.name,
-      unit: item.unit,
-      quantity: String(item.quantity),
-      price: item.price ? String(item.price) : '',
-    })),
-  )
+  const [lines, setLines] = useState<Line[]>(() => linesOf(report))
   const [contractor, setContractor] = useState(report.contractor_name)
   const [contractorBin, setContractorBin] = useState(report.contractor_bin)
   const [contractNumber, setContractNumber] = useState(report.contract_number)
@@ -47,21 +28,9 @@ function Editor({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  const subtotal = lines.reduce((sum, line) => sum + toNumber(line.quantity) * toNumber(line.price), 0)
-  const vat = subtotal * (report.vat_rate / 100)
   const binInvalid = contractorBin !== '' && !/^\d{12}$/.test(contractorBin)
-  const setLine = (index: number, patch: Partial<Line>) =>
-    setLines((current) => current.map((line, at) => (at === index ? { ...line, ...patch } : line)))
-
   const save = async () => {
-    const items = lines
-      .filter((line) => line.name.trim())
-      .map((line) => ({
-        name: line.name.trim(),
-        unit: line.unit.trim() || 'дана',
-        quantity: toNumber(line.quantity),
-        price: toNumber(line.price),
-      }))
+    const items = itemsOf(lines)
     if (!items.length) {
       setError('Кемінде бір жұмыс түрін жазыңыз')
       return
@@ -93,56 +62,7 @@ function Editor({
     <section className={styles.card}>
       <h3 className={styles.panelTitle}>Есепті өзгерту</h3>
 
-      <div className={styles.items}>
-        <div className={`${styles.itemRow} ${styles.itemHead}`}>
-          <span>Жұмыс атауы</span>
-          <span>Бірлік</span>
-          <span>Көлемі</span>
-          <span>Бағасы, ₸</span>
-          <span />
-        </div>
-        {lines.map((line, index) => (
-          <div key={index} className={`${styles.itemRow} ${styles.field}`}>
-            <input aria-label="Жұмыс атауы" value={line.name} onChange={(event) => setLine(index, { name: event.target.value })} />
-            <input aria-label="Бірлік" value={line.unit} onChange={(event) => setLine(index, { unit: event.target.value })} />
-            <input
-              aria-label="Көлемі"
-              inputMode="decimal"
-              value={line.quantity}
-              onChange={(event) => setLine(index, { quantity: event.target.value })}
-            />
-            <input
-              aria-label="Бағасы"
-              inputMode="decimal"
-              placeholder="0"
-              value={line.price}
-              onChange={(event) => setLine(index, { price: event.target.value })}
-            />
-            <button
-              type="button"
-              className={styles.remove}
-              aria-label="Жолды өшіру"
-              onClick={() => setLines((current) => current.filter((_, at) => at !== index))}
-            >
-              <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={2} />
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          className={styles.add}
-          onClick={() => setLines((current) => [...current, { name: '', unit: 'м²', quantity: '1', price: '' }])}
-        >
-          <HugeiconsIcon icon={Add01Icon} size={14} strokeWidth={2} /> Жол қосу
-        </button>
-      </div>
-
-      <div className={styles.totals}>
-        <span>
-          Барлығы {money(subtotal)} ₸ · ҚҚС {report.vat_rate}% {money(vat)} ₸
-        </span>
-        <b>Жиыны {money(subtotal + vat)} ₸</b>
-      </div>
+      <WorkItems lines={lines} vatRate={report.vat_rate} onChange={setLines} />
 
       <div className={styles.form}>
         <label className={`${styles.field} ${styles.wide}`}>

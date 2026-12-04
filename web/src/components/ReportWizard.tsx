@@ -7,6 +7,7 @@ import type { IssueDetail, OrganizationProfile, RepairReport } from '../api/type
 import { compressImage } from '../lib/image'
 import { DateField, SelectField } from './Fields'
 import ReportPreview from './ReportPreview'
+import WorkItems, { itemsOf, type Line, linesOf, withLines } from './WorkItems'
 import { formatDay, money } from './ReportDocument'
 import styles from './ReportFlow.module.css'
 
@@ -147,7 +148,14 @@ function WorkStep({
   const [error, setError] = useState('')
   const [rejected, setRejected] = useState('')
   const [dirty, setDirty] = useState(false)
+  const [lines, setLines] = useState<Line[]>(() => (report ? linesOf(report) : []))
+  const [linesDirty, setLinesDirty] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    setLines(report ? linesOf(report) : [])
+    setLinesDirty(false)
+  }, [report])
 
   useEffect(() => {
     if (!photo) return
@@ -163,6 +171,25 @@ function WorkStep({
   const update = (patch: Partial<WorkForm>) => {
     setForm((current) => ({ ...current, ...patch }))
     setDirty(true)
+  }
+
+  const next = async () => {
+    if (!report || !linesDirty) return onNext()
+    const items = itemsOf(lines)
+    if (!items.length) {
+      setError('Кемінде бір жұмыс түрін жазыңыз')
+      return
+    }
+    setBusy(true)
+    setError('')
+    try {
+      onPrepared(await api.updateReport(slug, issue.id, { items }))
+      onNext()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Сақтау мүмкін болмады')
+    } finally {
+      setBusy(false)
+    }
   }
 
   const prepare = async () => {
@@ -209,7 +236,7 @@ function WorkStep({
     <div className={styles.workGrid}>
       <section className={styles.previewCol}>
         {report && !dirty ? (
-          <ReportPreview report={report} />
+          <ReportPreview report={withLines(report, lines)} />
         ) : (
           <div className={styles.previewEmpty}>
             {busy ? (
@@ -332,6 +359,20 @@ function WorkStep({
           </label>
         </div>
 
+        {report && !dirty && (
+          <div className={styles.worksBlock}>
+            <h3 className={styles.panelTitle}>Орындалған жұмыстар</h3>
+            <WorkItems
+              lines={lines}
+              vatRate={report.vat_rate}
+              onChange={(changed) => {
+                setLines(changed)
+                setLinesDirty(true)
+              }}
+            />
+          </div>
+        )}
+
         {rejected && (
           <p className={styles.rejected}>
             <b>ЖИ қабылдамады:</b> {rejected}
@@ -341,8 +382,8 @@ function WorkStep({
 
         <div className={`${styles.actions} ${styles.actionsEnd}`}>
           {report && !dirty ? (
-            <button type="button" className={styles.primary} onClick={onNext}>
-              Келесі
+            <button type="button" className={styles.primary} disabled={busy} onClick={next}>
+              {busy ? 'Сақталуда…' : 'Келесі'}
             </button>
           ) : (
             <button type="button" className={styles.primary} disabled={busy} onClick={prepare}>

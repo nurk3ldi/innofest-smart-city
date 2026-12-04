@@ -34,6 +34,17 @@ function useHeight<T extends HTMLElement>() {
   return [ref, height] as const
 }
 
+function printReport(report: RepairReport) {
+  const title = document.title
+  document.title = `Жөндеу есебі ${report.number}`
+  const restore = () => {
+    document.title = title
+    window.removeEventListener('afterprint', restore)
+  }
+  window.addEventListener('afterprint', restore)
+  window.print()
+}
+
 export function ReportViewer({ report, onClose }: { report: RepairReport; onClose: () => void }) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [paper, paperHeight] = useHeight<HTMLDivElement>()
@@ -56,7 +67,7 @@ export function ReportViewer({ report, onClose }: { report: RepairReport; onClos
     <div className={`${styles.overlay} report-print-root`} role="dialog" aria-label={`Есеп ${report.number}`}>
       <div className={styles.toolbar}>
         <span className={styles.toolbarTitle}>№ {report.number}</span>
-        <button type="button" className={styles.download} onClick={() => window.print()}>
+        <button type="button" className={styles.download} onClick={() => printReport(report)}>
           <HugeiconsIcon icon={Download04Icon} size={18} strokeWidth={1.8} />
           PDF жүктеу
         </button>
