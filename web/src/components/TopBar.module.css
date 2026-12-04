@@ -80,6 +80,11 @@
   border-radius: 50%;
 }
 
+.bell,
+.bell:hover {
+  background: none;
+}
+
 .dot {
   position: absolute;
   top: 8px;
@@ -88,7 +93,7 @@
   height: 9px;
   border-radius: 50%;
   background: #ff6b1a;
-  box-shadow: 0 0 0 2px #f0efed;
+  box-shadow: 0 0 0 2px #fff;
 }
 
 .menu {
