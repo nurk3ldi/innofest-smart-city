@@ -503,22 +503,77 @@ function ListHead({
     if (searching) input.current?.focus()
   }, [searching])
 
+  const popover = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!filtering) return
+    const onPointer = (event: PointerEvent) => {
+      if (!popover.current?.contains(event.target as Node)) setFiltering(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFiltering(false)
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [filtering])
+
   return (
     <div className={styles.listHead}>
       <div className={styles.headRow}>
         <h1 className={styles.title}>{title}</h1>
         {total !== undefined && !filtered && !query.trim() && <span className={styles.total}><span className="num">{total}</span></span>}
         <div className={styles.tools}>
-          <button
-            type="button"
-            className={`${styles.tool} ${filtering || filtered ? styles.toolActive : ''}`}
-            aria-label="Сүзгі"
-            aria-expanded={filtering}
-            onClick={() => setFiltering((value) => !value)}
-          >
-            <HugeiconsIcon icon={FilterHorizontalIcon} size={20} strokeWidth={1.8} />
-            {filtered && <i className={styles.toolDot} />}
-          </button>
+          <div className={styles.filterAnchor} ref={popover}>
+            <button
+              type="button"
+              className={`${styles.tool} ${filtering || filtered ? styles.toolActive : ''}`}
+              aria-label="Сүзгі"
+              aria-expanded={filtering}
+              onClick={() => setFiltering((value) => !value)}
+            >
+              <HugeiconsIcon icon={FilterHorizontalIcon} size={20} strokeWidth={1.8} />
+              {filtered && <i className={styles.toolDot} />}
+            </button>
+            {filtering && (
+              <div className={styles.filters} role="dialog" aria-label="Сүзгі">
+                <div className={styles.filterGroup}>
+                  <span className={styles.filterLabel}>Қауіптілігі</span>
+                  <div className={styles.filterChips}>
+                    {[{ code: '', name: 'Барлығы' }, ...[...(meta?.severities ?? [])].reverse()].map((item) => (
+                      <button
+                        key={item.code || 'all'}
+                        type="button"
+                        className={`${styles.reason} ${severity === item.code ? styles.reasonActive : ''}`}
+                        onClick={() => onSeverity(item.code)}
+                      >
+                        {item.code && <i className={styles.chipDot} style={{ background: SEVERITY_COLOR[item.code] }} />}
+                        {item.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className={styles.filterGroup}>
+                  <span className={styles.filterLabel}>Санаты</span>
+                  <div className={styles.filterChips}>
+                    {[{ code: '', name: 'Барлығы' }, ...(meta?.categories ?? [])].map((item) => (
+                      <button
+                        key={item.code || 'all'}
+                        type="button"
+                        className={`${styles.reason} ${category === item.code ? styles.reasonActive : ''}`}
+                        onClick={() => onCategory(item.code)}
+                      >
+                        {item.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
           <button
             type="button"
             className={`${styles.tool} ${searching ? styles.toolActive : ''}`}
@@ -554,41 +609,6 @@ function ListHead({
         </div>
       )}
 
-      {filtering && (
-        <div className={styles.filters}>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>Қауіптілігі</span>
-            <div className={styles.filterChips}>
-              {[{ code: '', name: 'Барлығы' }, ...[...(meta?.severities ?? [])].reverse()].map((item) => (
-                <button
-                  key={item.code || 'all'}
-                  type="button"
-                  className={`${styles.reason} ${severity === item.code ? styles.reasonActive : ''}`}
-                  onClick={() => onSeverity(item.code)}
-                >
-                  {item.code && <i className={styles.chipDot} style={{ background: SEVERITY_COLOR[item.code] }} />}
-                  {item.name}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>Санаты</span>
-            <div className={styles.filterChips}>
-              {[{ code: '', name: 'Барлығы' }, ...(meta?.categories ?? [])].map((item) => (
-                <button
-                  key={item.code || 'all'}
-                  type="button"
-                  className={`${styles.reason} ${category === item.code ? styles.reasonActive : ''}`}
-                  onClick={() => onCategory(item.code)}
-                >
-                  {item.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
