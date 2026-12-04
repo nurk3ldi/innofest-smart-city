@@ -114,3 +114,20 @@ export interface CityBrief {
   avg_resolution_hours: number | null
   generated_at: string | null
 }
+
+export type StaffRole = 'moderator' | 'organization' | 'admin'
+
+export interface Me {
+  id: number
+  email: string
+  full_name: string
+  role: StaffRole
+  organization: Organization | null
+  is_demo: boolean
+}
+
+export interface DemoAccount {
+  role: 'moderator' | 'organization'
+  label: string
+  organization: Organization | null
+}

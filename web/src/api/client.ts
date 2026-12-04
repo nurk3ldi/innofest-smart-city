@@ -1,4 +1,4 @@
-import type { AppNotification, CityBrief, Issue, IssueDetail, SubmitResult } from './types'
+import type { AppNotification, CityBrief, DemoAccount, Issue, IssueDetail, Me, SubmitResult } from './types'
 
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
@@ -14,7 +14,7 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`${API_URL}${path}`, init)
+    response = await fetch(`${API_URL}${path}`, { credentials: 'include', ...init })
   } catch {
     throw new ApiError(0, 'Интернет байланысы жоқ')
   }
@@ -42,6 +42,21 @@ export interface SubmitIssueInput {
 }
 
 export const api = {
+  me: () => request<Me>('/api/v1/auth/me'),
+  demoAccounts: () => request<DemoAccount[]>('/api/v1/auth/demo-accounts'),
+  login: (email: string, password: string) =>
+    request<Me>('/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    }),
+  demoLogin: (role: DemoAccount['role'], organizationSlug?: string) =>
+    request<Me>('/api/v1/auth/demo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role, organization_slug: organizationSlug ?? null }),
+    }),
+  logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
   health: () => request<{ status: string }>('/api/health'),
   listIssues: (includeResolved = false) =>
     request<Issue[]>(`/api/v1/issues${includeResolved ? '?include_resolved=true' : ''}`),
