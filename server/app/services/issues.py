@@ -45,6 +45,7 @@ def issue_out(issue: Issue) -> IssueOut:
         summary=issue.summary,
         lat=issue.lat,
         lng=issue.lng,
+        address=issue.address_hint,
         photo_url=media_url(issue.photo_id),
         after_photo_url=media_url(issue.after_photo_id),
         organization=organization_out(issue.organization),
@@ -174,7 +175,9 @@ async def submit(
     lng: float,
     photo: UploadFile | None,
     video: UploadFile | None,
+    address: str = "",
 ) -> tuple[Issue, bool, bool]:
+    address = address.strip()
     validate_coordinates(lat, lng)
     if photo is None and video is None and not text.strip():
         raise HTTPException(status_code=422, detail="Сурет, видео немесе мәтін қажет")
@@ -182,11 +185,11 @@ async def submit(
     photo_media = await save_photo(session, photo) if photo is not None else None
     video_media = await save_video(session, video) if video is not None else None
 
-    analysis = await ai.analyze_issue(photo_media.data if photo_media else None, text, lat, lng)
+    analysis = await ai.analyze_issue(photo_media.data if photo_media else None, text, lat, lng, address)
     category = analysis.category if analysis else "other"
 
     duplicate = None
-    if analysis is None or analysis.is_valid_problem:
+    if not address and (analysis is None or analysis.is_valid_problem):
         duplicate = await find_duplicate(session, category, lat, lng)
 
     if duplicate is not None:
@@ -221,6 +224,7 @@ async def submit(
         formal_text=analysis.formal_text if analysis else text.strip(),
         lat=lat,
         lng=lng,
+        address_hint=address,
         suggested_organization_id=suggested.id,
         photo_id=photo_media.id if photo_media else None,
         video_id=video_media.id if video_media else None,

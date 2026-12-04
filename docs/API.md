@@ -22,7 +22,7 @@ Labels for all of them come from `GET /meta`; every issue also carries `status_l
 **IssueOut** (lists, map)
 ```
 id, status, status_label, category, category_label, severity, severity_label,
-title, summary, lat, lng, photo_url, after_photo_url, organization: Organization|null,
+title, summary, lat, lng, address, photo_url, after_photo_url, organization: Organization|null,
 reports_count, confirmations_count, priority, ai_flagged,
 created_at, updated_at, resolved_at
 ```
@@ -53,7 +53,7 @@ reports: [{id, text, photo_url, video_url, lat, lng, created_at}]
   Query: `include_resolved=true` adds `resolved`; `category=road`; `status=...` (repeatable, overrides the default).
 - `GET /issues/{id}` → `IssueDetail`
 - `POST /issues` — **multipart/form-data** → `201 {issue: IssueDetail, merged: bool, ai_available: bool}`
-  Fields: `reporter_id` (8–64 chars, required), `lat`, `lng` (required), `text` (≤2000), `photo` (image, ≤10 MB), `video` (mp4/mov/webm/3gp, ≤20 MB). At least one of photo / video / text.
+  Fields: `reporter_id` (8–64 chars, required), `lat`, `lng` (required), `text` (≤2000), `address` (≤300, optional: typed by the citizen when GPS is unavailable; send the city center as lat/lng then — such submissions are not merged as duplicates), `photo` (image, ≤10 MB), `video` (mp4/mov/webm/3gp, ≤20 MB). At least one of photo / video / text.
   The AI analyses the photo + text synchronously (**can take ~5–20 s** — show a loading state). If a matching open issue of the same category exists within 60 m, the submission is merged into it: `merged=true`, `issue` is the existing issue. `ai_available=false` means AI was unavailable and the issue went to the moderator unclassified.
 - `POST /issues/{id}/confirm` `{reporter_id}` → `IssueDetail` — "I saw it too". 409 if closed or already confirmed/reported by this reporter.
 - `POST /issues/{id}/feedback` `{reporter_id, fixed: bool, comment?}` → `IssueDetail` — only for `resolved`, only by a reporter of the issue. `fixed=false` reopens it (status → `assigned`).

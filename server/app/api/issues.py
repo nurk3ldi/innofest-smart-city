@@ -33,10 +33,11 @@ async def submit_issue(
     lat: Annotated[float, Form()],
     lng: Annotated[float, Form()],
     text: Annotated[str, Form(max_length=2000)] = "",
+    address: Annotated[str, Form(max_length=300)] = "",
     photo: Annotated[UploadFile | None, File()] = None,
     video: Annotated[UploadFile | None, File()] = None,
 ) -> SubmitResult:
-    issue, merged, ai_available = await service.submit(session, reporter_id, text, lat, lng, photo, video)
+    issue, merged, ai_available = await service.submit(session, reporter_id, text, lat, lng, photo, video, address)
     return SubmitResult(issue=service.issue_detail(issue), merged=merged, ai_available=ai_available)
 
 

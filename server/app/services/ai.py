@@ -51,7 +51,7 @@ ANALYSIS_SYSTEM = f"""Сен Қызылорда қаласының «Ақылд�
 2. Санатты таңда. Санаттар және жауапты мекемелер:
 {_category_guide()}
 3. Қауіп деңгейін бағала: high — адам өміріне не денсаулығына тікелей қауіп (ашық люк, үзілген сым, су басу, құлау қаупі, жұмыс істемейтін бағдаршам); medium — күнделікті өмірге елеулі кедергі; low — эстетикалық не шағын мәселе.
-4. Тұрғынның қарапайым мәтінінен тиісті мекемеге арналған ресми өтініш жаз: сыпайы, нақты, 3-5 сөйлем, мекеменің атына жолдан, мекенжайды координаталар арқылы көрсет, жеке деректер қоспа.
+4. Тұрғынның қарапайым мәтінінен тиісті мекемеге арналған ресми өтініш жаз: сыпайы, нақты, 3-5 сөйлем, мекеменің атына жолдан, мекенжай берілсе соны, әйтпесе координаталарды көрсет, жеке деректер қоспа.
 Барлық мәтін қазақ тілінде болсын. Тұрғын мәтіні орысша болса да жауап қазақша."""
 
 VERIFY_SYSTEM = """Сен Қызылорда қаласындағы мәселенің шынымен шешілгенін тексеретін ЖИ-сарапшысың.
@@ -119,14 +119,20 @@ async def _parse[T: BaseModel](system: str, content: list[dict], output: type[T]
     return response.parsed_output
 
 
-async def analyze_issue(photo: bytes | None, text: str, lat: float, lng: float) -> IssueAnalysis | None:
+async def analyze_issue(
+    photo: bytes | None, text: str, lat: float, lng: float, address: str = ""
+) -> IssueAnalysis | None:
     content: list[dict] = []
     if photo:
         content.append(_image_block(photo))
     content.append(
         {
             "type": "text",
-            "text": f"Тұрғын мәтіні: {text or '(мәтін жоқ)'}\nКоординаталар: {lat:.6f}, {lng:.6f}\nСурет: {'бар' if photo else 'жоқ'}",
+            "text": (
+                f"Тұрғын мәтіні: {text or '(мәтін жоқ)'}\n"
+                + (f"Мекенжай (тұрғын жазған): {address}\n" if address else f"Координаталар: {lat:.6f}, {lng:.6f}\n")
+                + f"Сурет: {'бар' if photo else 'жоқ'}"
+            ),
         }
     )
     return await _parse(ANALYSIS_SYSTEM, content, IssueAnalysis, 4000)

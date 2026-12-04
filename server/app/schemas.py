@@ -59,6 +59,7 @@ class IssueOut(BaseModel):
     summary: str
     lat: float
     lng: float
+    address: str
     photo_url: str | None
     after_photo_url: str | None
     organization: OrganizationOut | None
