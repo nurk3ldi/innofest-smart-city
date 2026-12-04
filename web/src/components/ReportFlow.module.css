@@ -445,58 +445,6 @@
   color: rgb(255 255 255 / 0.38);
 }
 
-.control {
-  position: relative;
-  display: block;
-}
-
-.controlIcon {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: rgb(255 255 255 / 0.7);
-  pointer-events: none;
-}
-
-.control input {
-  padding-right: 48px;
-}
-
-.controlButton {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: rgb(255 255 255 / 0.7);
-  cursor: pointer;
-}
-
-.controlButton:hover {
-  background: rgb(255 255 255 / 0.1);
-  color: #fff;
-}
-
-.picker {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 1px !important;
-  min-height: 0 !important;
-  height: 1px;
-  padding: 0 !important;
-  opacity: 0;
-  pointer-events: none;
-}
-
 .field input:disabled {
   opacity: 0.7;
 }

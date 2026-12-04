@@ -1,0 +1,240 @@
+.root {
+  position: relative;
+}
+
+.trigger,
+.root .input {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.root .input {
+  padding-right: 50px;
+  cursor: text;
+}
+
+.root .input::placeholder {
+  color: rgb(255 255 255 / 0.38);
+}
+
+.trigger:hover,
+.root .input:hover {
+  background: rgb(255 255 255 / 0.11);
+}
+
+.trigger:focus-visible,
+.root .input:focus,
+.open {
+  outline: none;
+  background: rgb(255 255 255 / 0.11);
+  border-color: rgb(255 255 255 / 0.45);
+}
+
+.root .input.invalid {
+  border-color: #ff5c5c;
+}
+
+.chevron {
+  flex: none;
+  color: rgb(255 255 255 / 0.7);
+  transition: transform 0.2s ease;
+}
+
+.open .chevron {
+  transform: rotate(180deg);
+}
+
+.menu,
+.calendar {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 20px;
+  background: #3a3739;
+  box-shadow: 0 24px 50px rgb(0 0 0 / 0.4);
+  animation: drop 0.16s ease-out;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.menu {
+  left: 0;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+
+.option {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.focused {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.option[aria-selected='true'] {
+  font-weight: 600;
+}
+
+.iconButton {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgb(255 255 255 / 0.7);
+  cursor: pointer;
+}
+
+.iconButton:hover,
+.iconActive {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+
+.calendar {
+  left: 0;
+  min-width: 280px;
+  padding: 14px;
+}
+
+.calendarHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+
+.nav {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  cursor: pointer;
+}
+
+.nav:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.weekday {
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.5);
+}
+
+.day {
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.day:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.outside {
+  color: rgb(255 255 255 / 0.3);
+}
+
+.today {
+  border-color: rgb(255 255 255 / 0.35);
+}
+
+.selected,
+.selected:hover {
+  background: #fff;
+  color: #141315;
+  font-weight: 700;
+}
+
+.calendarFoot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.calendarFoot button {
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendarFoot button:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
