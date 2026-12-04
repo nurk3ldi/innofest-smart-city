@@ -7,7 +7,7 @@
 .hero {
   display: block;
   width: 100%;
-  height: calc(100svh - 121px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height: calc(100svh - 105px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   min-height: 360px;
   object-fit: cover;
   border-radius: var(--radius-card);
@@ -21,6 +21,6 @@
   }
 
   .hero {
-    height: calc(100svh - 106px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    height: calc(100svh - 89px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
 }

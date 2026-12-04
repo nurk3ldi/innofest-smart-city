@@ -2,7 +2,7 @@
   width: 100%;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
-  padding: calc(14px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 14px
+  padding: calc(10px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 10px
     max(24px, env(safe-area-inset-left));
   display: flex;
   align-items: center;
@@ -13,7 +13,7 @@
 .brand {
   color: var(--ink);
   text-decoration: none;
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -21,9 +21,10 @@
 .action {
   display: inline-flex;
   align-items: center;
-  height: 44px;
-  padding: 0 20px;
-  border-radius: var(--radius-block);
+  height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
+  border-radius: 12px;
   background: var(--accent);
   color: var(--on-accent);
   text-decoration: none;
