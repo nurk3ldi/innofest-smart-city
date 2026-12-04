@@ -111,6 +111,7 @@ project_2/
 
 ## 7. Deployment and demo
 
+- GitHub (private): https://github.com/nurk3ldi/innofest-smart-city — remote `origin`, branch `main`.
 - Once hosting is chosen, fill in: web URL, API URL, mobile (APK link or Expo Go QR).
 - The web version is the main demo, because judges can open it from any device. For mobile, prepare an APK or Expo Go link and a video.
 - Before submitting, test the core feature in incognito mode and from another device (a phone).
