@@ -227,6 +227,8 @@ async def analyze_issue(
 
 
 async def verify_fix(before: bytes | None, after: bytes, title: str, note: str = "") -> FixVerification | None:
+    if not settings.ai_fix_check:
+        return None
     content: list[dict] = []
     if before:
         content.append({"type": "text", "text": "«Бұрын» суреті:"})

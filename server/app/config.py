@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     session_days: int = 7
     demo_password: str = ""
     demo_login: bool = True
+    ai_fix_check: bool = True
 
     @field_validator("database_url")
     @classmethod
