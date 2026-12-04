@@ -3,6 +3,7 @@ import {
   Alert02Icon,
   Camera01Icon,
   Cancel01Icon,
+  FullScreenIcon,
   ImageUpload01Icon,
   CheckmarkCircle02Icon,
   Location01Icon,
@@ -14,6 +15,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import type { SubmitResult } from '../api/types'
+import MediaViewer from '../components/MediaViewer'
 import TopBar from '../components/TopBar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
 import { CITY_CENTER, useGeolocation } from '../hooks/useGeolocation'
@@ -44,6 +46,7 @@ export default function ReportPage() {
   const [items, setItems] = useState<Picked[]>([])
   const [active, setActive] = useState(0)
   const [addMenu, setAddMenu] = useState(false)
+  const [viewer, setViewer] = useState(false)
   const [text, setText] = useState('')
   const [address, setAddress] = useState('')
   const [editingAddress, setEditingAddress] = useState(false)
@@ -106,6 +109,14 @@ export default function ReportPage() {
     setItems((current) => current.filter((item) => item.id !== id))
     setActive((value) => Math.max(0, value >= index ? value - 1 : value))
     setError('')
+  }
+
+  const makeCover = (id: string) => {
+    setItems((current) => {
+      const item = current.find((entry) => entry.id === id)
+      return item ? [item, ...current.filter((entry) => entry.id !== id)] : current
+    })
+    setActive(0)
   }
 
   const clearFiles = () => {
@@ -237,15 +248,39 @@ export default function ReportPage() {
               <i />
             </span>
           )}
-          {picked && !busy && !result && (
-            <button
-              className={styles.remove}
-              type="button"
-              aria-label="Осы файлды алып тастау"
-              onClick={() => removeItem(picked.id)}
-            >
-              <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2} />
-            </button>
+          {picked && !busy && (
+            <div className={styles.tools}>
+              <button className={styles.tool} type="button" aria-label="Толық экранда ашу" onClick={() => setViewer(true)}>
+                <HugeiconsIcon icon={FullScreenIcon} size={18} strokeWidth={1.8} />
+              </button>
+              {!result && (
+                <button className={styles.tool} type="button" aria-label="Осы файлды алып тастау" onClick={() => removeItem(picked.id)}>
+                  <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2} />
+                </button>
+              )}
+            </div>
+          )}
+          {picked && !busy && items.length > 1 && (
+            items[0].id === picked.id ? (
+              <span className={styles.coverChip}>Мұқаба</span>
+            ) : (
+              !result && (
+                <button className={styles.coverButton} type="button" onClick={() => makeCover(picked.id)}>
+                  Мұқаба ету
+                </button>
+              )
+            )
+          )}
+          {viewer && items.length > 0 && (
+            <MediaViewer
+              items={items.map((item, index) => ({
+                url: item.url,
+                kind: item.isVideo ? 'video' : 'photo',
+                label: index === 0 && items.length > 1 ? 'Мұқаба' : undefined,
+              }))}
+              startIndex={Math.max(0, items.findIndex((item) => item.id === picked?.id))}
+              onClose={() => setViewer(false)}
+            />
           )}
           {items.length > 0 && !busy && (
             <div className={styles.strip}>
