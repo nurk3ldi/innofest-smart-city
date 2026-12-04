@@ -2,6 +2,7 @@ import {
   Alert02Icon,
   Camera01Icon,
   Cancel01Icon,
+  ImageUpload01Icon,
   CheckmarkCircle02Icon,
   Location01Icon,
   Refresh01Icon,
@@ -42,6 +43,8 @@ export default function ReportPage() {
   const [error, setError] = useState('')
   const [result, setResult] = useState<SubmitResult | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
+  const cameraInput = useRef<HTMLInputElement>(null)
+  const [dragging, setDragging] = useState(false)
   const doneHeading = useRef<HTMLHeadingElement>(null)
 
   useEffect(
@@ -72,6 +75,7 @@ export default function ReportPage() {
   const clearFile = () => {
     setPicked(null)
     if (fileInput.current) fileInput.current.value = ''
+    if (cameraInput.current) cameraInput.current.value = ''
   }
 
   const onSubmit = async (event: FormEvent) => {
@@ -116,37 +120,70 @@ export default function ReportPage() {
     <div className={styles.page}>
       <TopBar />
       <main className={styles.layout}>
-        <section className={`${styles.card} ${styles.mediaCard}`}>
-          <label className={`${styles.drop} ${picked ? styles.filled : ''} ${result ? styles.locked : ''}`}>
-            <input
-              ref={fileInput}
-              type="file"
-              accept="image/*,video/*"
-              capture="environment"
-              disabled={busy || Boolean(result)}
-              onChange={(event) => onFile(event.target.files?.[0])}
-            />
-            {picked ? (
-              picked.isVideo ? (
-                <video className={styles.preview} src={picked.url} muted playsInline autoPlay loop />
-              ) : (
-                <img className={styles.preview} src={picked.url} alt="" />
-              )
+        <section
+          className={`${styles.card} ${styles.mediaCard} ${picked ? styles.filled : ''} ${dragging ? styles.dragging : ''}`}
+          onDragOver={(event) => {
+            if (picked || busy || result) return
+            event.preventDefault()
+            setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault()
+            setDragging(false)
+            if (picked || busy || result) return
+            onFile(event.dataTransfer.files?.[0])
+          }}
+        >
+          <input
+            ref={cameraInput}
+            className={styles.hiddenInput}
+            type="file"
+            accept="image/*,video/*"
+            capture="environment"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(event) => onFile(event.target.files?.[0])}
+          />
+          <input
+            ref={fileInput}
+            className={styles.hiddenInput}
+            type="file"
+            accept="image/*,video/*"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(event) => onFile(event.target.files?.[0])}
+          />
+          {picked ? (
+            picked.isVideo ? (
+              <video className={styles.preview} src={picked.url} muted playsInline autoPlay loop />
             ) : (
-              <span className={styles.empty}>
-                <span className={styles.emptyIcon}>
-                  <HugeiconsIcon icon={Camera01Icon} size={28} strokeWidth={1.8} />
-                </span>
-                <span className={styles.emptyTitle}>Фото немесе видео қосу</span>
-                <span className={styles.emptyHint}>Мәселені суретке түсіріңіз</span>
+              <img className={styles.preview} src={picked.url} alt="" />
+            )
+          ) : (
+            <div className={styles.empty}>
+              <span className={styles.emptyIcon}>
+                <HugeiconsIcon icon={Camera01Icon} size={28} strokeWidth={1.8} />
               </span>
-            )}
-            {busy && (
-              <span className={styles.scan} aria-hidden="true">
-                <i />
-              </span>
-            )}
-          </label>
+              <span className={styles.emptyTitle}>Фото немесе видео</span>
+              <div className={styles.pickers}>
+                <button className={`${styles.picker} ${styles.pickerCamera}`} type="button" onClick={() => cameraInput.current?.click()}>
+                  <HugeiconsIcon icon={Camera01Icon} size={20} strokeWidth={1.8} />
+                  Суретке түсіру
+                </button>
+                <button className={styles.picker} type="button" onClick={() => fileInput.current?.click()}>
+                  <HugeiconsIcon icon={ImageUpload01Icon} size={20} strokeWidth={1.8} />
+                  <span className={styles.touchOnly}>Галереядан жүктеу</span>
+                  <span className={styles.fineOnly}>Файл таңдау</span>
+                </button>
+              </div>
+            </div>
+          )}
+          {busy && (
+            <span className={styles.scan} aria-hidden="true">
+              <i />
+            </span>
+          )}
           {picked && !busy && !result && (
             <button className={styles.remove} type="button" aria-label="Фотоны алып тастау" onClick={clearFile}>
               <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2} />

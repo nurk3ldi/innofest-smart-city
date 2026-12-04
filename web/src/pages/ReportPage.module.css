@@ -27,48 +27,28 @@
 }
 
 .mediaCard {
-  padding: 12px;
-  min-height: max(560px, calc(100svh - 112px));
-  display: grid;
-}
-
-.drop {
-  position: relative;
   display: grid;
   place-items: center;
-  border-radius: 22px;
-  border: 1.5px dashed rgb(255 255 255 / 0.22);
-  background: rgb(255 255 255 / 0.05);
+  min-height: max(560px, calc(100svh - 112px));
   overflow: hidden;
-  cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.drop:hover {
-  background: rgb(255 255 255 / 0.09);
-  border-color: rgb(255 255 255 / 0.34);
-}
-
-.drop:focus-within {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
+.dragging {
+  background: rgb(255 255 255 / 0.16);
+  border-color: rgb(255 255 255 / 0.5);
 }
 
 .filled {
-  border-style: solid;
-  border-color: transparent;
   background: #2a292b;
 }
 
-.locked {
-  cursor: default;
-}
-
-.drop input {
+.hiddenInput {
   position: absolute;
   width: 1px;
   height: 1px;
   opacity: 0;
+  pointer-events: none;
 }
 
 .preview {
@@ -104,15 +84,79 @@
   font-weight: 600;
 }
 
-.emptyHint {
-  font-size: 14px;
-  color: rgb(255 255 255 / 0.6);
+.pickers {
+  display: grid;
+  grid-auto-rows: 48px;
+  width: min(250px, 100%);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.picker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.picker:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.pickerCamera {
+  background: #fff;
+  color: #141315;
+}
+
+.pickerCamera:hover {
+  background: #fff;
+  opacity: 0.92;
+}
+
+.picker:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.fineOnly {
+  display: none;
+}
+
+@media (pointer: fine) {
+  .pickerCamera,
+  .touchOnly {
+    display: none;
+  }
+
+  .fineOnly {
+    display: inline;
+  }
+
+  .picker {
+    background: #fff;
+    color: #141315;
+  }
+
+  .picker:hover {
+    background: #fff;
+    opacity: 0.92;
+  }
 }
 
 .remove {
   position: absolute;
-  top: 24px;
-  right: 24px;
+  top: 16px;
+  right: 16px;
   display: grid;
   place-items: center;
   width: 44px;
@@ -470,10 +514,6 @@
 
   .mediaCard {
     min-height: 0;
-    padding: 10px;
-  }
-
-  .drop {
     aspect-ratio: 4 / 3;
   }
 
@@ -486,8 +526,8 @@
   }
 
   .remove {
-    top: 20px;
-    right: 20px;
+    top: 12px;
+    right: 12px;
   }
 }
 
