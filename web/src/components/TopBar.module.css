@@ -3,7 +3,7 @@
   top: calc(16px + env(safe-area-inset-top));
   z-index: 1000;
   height: 68px;
-  width: min(1040px, calc(100% - 40px));
+  width: calc(100% - 40px);
   margin: calc(16px + env(safe-area-inset-top)) auto 0;
   padding: 0 13px 0 26px;
   display: grid;
