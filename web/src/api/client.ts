@@ -28,6 +28,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
     throw new ApiError(response.status, message)
   }
+  if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
 
@@ -66,6 +67,12 @@ export const api = {
     request<Issue[]>(`/api/v1/my/issues?reporter_id=${encodeURIComponent(reporterId)}`),
   notifications: (reporterId: string) =>
     request<AppNotification[]>(`/api/v1/notifications?reporter_id=${encodeURIComponent(reporterId)}`),
+  readNotifications: (reporterId: string) =>
+    request<void>('/api/v1/notifications/read', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reporter_id: reporterId }),
+    }),
   submitIssue: (input: SubmitIssueInput) => {
     const form = new FormData()
     form.append('reporter_id', input.reporterId)
