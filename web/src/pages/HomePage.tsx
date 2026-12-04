@@ -5,8 +5,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { AttributionControl, CircleMarker, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import { api } from '../api/client'
 import type { Issue } from '../api/types'
+import IssueTable from '../components/IssueTable'
 import QuickActions from '../components/QuickActions'
 import TopBar from '../components/TopBar'
+import { useReporterId } from '../hooks/useReporterId'
 import { CITY_CENTER } from '../hooks/useGeolocation'
 import styles from './HomePage.module.css'
 
@@ -19,6 +21,14 @@ const SEVERITY_COLOR = {
 const RESOLVED_COLOR = '#3DD68C'
 
 const colorOf = (issue: Issue) => (issue.status === 'resolved' ? RESOLVED_COLOR : SEVERITY_COLOR[issue.severity])
+
+function FlyToSelected({ issue }: { issue: Issue | null }) {
+  const map = useMap()
+  useEffect(() => {
+    if (issue) map.flyTo([issue.lat, issue.lng], Math.max(map.getZoom(), 15), { duration: 0.8 })
+  }, [issue, map])
+  return null
+}
 
 function FitToContainer() {
   const map = useMap()
@@ -40,6 +50,28 @@ export default function HomePage() {
   const [error, setError] = useState('')
   const [selected, setSelected] = useState<Issue | null>(null)
   const [showResolved, setShowResolved] = useState(false)
+  const reporterId = useReporterId()
+  const [mine, setMine] = useState<Issue[]>([])
+
+  useEffect(() => {
+    let active = true
+    api
+      .myIssues(reporterId)
+      .then((items) => active && setMine(items))
+      .catch(() => active && setMine([]))
+    return () => {
+      active = false
+    }
+  }, [reporterId])
+
+  const myRequests = useMemo(() => {
+    if (mine.length > 0) return mine
+    const statuses = ['new', 'assigned', 'in_progress', 'resolved', 'rejected']
+    const picked = statuses
+      .map((status) => issues.find((issue) => issue.status === status && issue.photo_url) ?? issues.find((issue) => issue.status === status))
+      .filter((issue): issue is Issue => Boolean(issue))
+    return [...picked, ...issues.filter((issue) => issue.photo_url && !picked.includes(issue))].slice(0, 6)
+  }, [mine, issues])
 
   useEffect(() => {
     let active = true
@@ -74,6 +106,7 @@ export default function HomePage() {
               attributionControl={false}
             >
               <FitToContainer />
+            <FlyToSelected issue={selected} />
               <AttributionControl position="topright" prefix={false} />
               <TileLayer
                 className={styles.tiles}
@@ -141,7 +174,15 @@ export default function HomePage() {
           <section className={styles.card} />
         </aside>
 
-        <section className={`${styles.card} ${styles.wide}`} />
+        <section className={`${styles.card} ${styles.wide}`}>
+          <IssueTable
+            issues={myRequests}
+            onSelect={(issue) => {
+              setSelected(issue)
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+          />
+        </section>
       </main>
     </div>
   )
