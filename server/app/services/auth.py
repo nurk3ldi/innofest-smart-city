@@ -143,9 +143,11 @@ async def require_akimat(user: CurrentUser) -> User:
     return user
 
 
-async def require_admin(user: CurrentUser) -> User:
+async def require_admin(user: CurrentUser, request: Request) -> User:
     if user.role != "admin":
         raise HTTPException(status_code=403, detail="Бұл бет тек әкімшіге арналған")
+    if user.is_demo and request.method not in ("GET", "HEAD", "OPTIONS"):
+        raise HTTPException(status_code=403, detail="Демо әкімші тек көре алады: өзгерту үшін нақты әкімші аккаунтымен кіріңіз")
     return user
 
 

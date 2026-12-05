@@ -1,3 +1,4 @@
+from html import escape as html_escape
 import logging
 
 import httpx
@@ -65,6 +66,7 @@ async def send(to: str, subject: str, html: str, text: str) -> bool:
 def reset_message(name: str, code: str, minutes: int) -> tuple[str, str, str]:
     subject = f"Snappo: құпиясөзді қалпына келтіру коды {code}"
     greeting = f"Сәлеметсіз бе{', ' + name if name else ''}!"
+    safe_greeting = html_escape(greeting)
     text = (
         f"{greeting}\n\nҚұпиясөзді қалпына келтіру коды: {code}\n"
         f"Код {minutes} минут жарамды.\n\nБұл сұрауды сіз жібермесеңіз, хатты елемеңіз."
@@ -73,7 +75,7 @@ def reset_message(name: str, code: str, minutes: int) -> tuple[str, str, str]:
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:440px;background:#ffffff;border-radius:24px;padding:32px" cellpadding="0" cellspacing="0">
 <tr><td style="font-size:22px;font-weight:700;padding-bottom:20px">Snappo</td></tr>
-<tr><td style="font-size:15px;line-height:1.5;padding-bottom:16px">{greeting}<br>Құпиясөзді қалпына келтіру коды:</td></tr>
+<tr><td style="font-size:15px;line-height:1.5;padding-bottom:16px">{safe_greeting}<br>Құпиясөзді қалпына келтіру коды:</td></tr>
 <tr><td style="font-size:34px;font-weight:700;letter-spacing:8px;padding:16px 0;text-align:center;background:#f3f3ef;border-radius:16px">{code}</td></tr>
 <tr><td style="font-size:13px;line-height:1.5;color:#66665f;padding-top:16px">Код {minutes} минут жарамды. Бұл сұрауды сіз жібермесеңіз, хатты елемеңіз.</td></tr>
 </table></td></tr></table></body></html>"""
