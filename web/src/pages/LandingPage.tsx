@@ -5,6 +5,7 @@ import {
   Camera01Icon,
   ComputerIcon,
   Download04Icon,
+  TelegramIcon,
   CheckmarkCircle02Icon,
   Analytics01Icon,
   MapsLocation01Icon,
@@ -34,6 +35,8 @@ const DOWNLOADS = [
   { label: 'Windows', note: 'ZIP · 64-bit', href: `${RELEASES}/Snappo-1.0.0-win.zip` },
   { label: 'Linux', note: 'AppImage · 64-bit', href: `${RELEASES}/Snappo-1.0.0.AppImage` },
 ]
+
+const TELEGRAM_BOT = 'https://t.me/snappoappbot'
 
 const STEPS = [
   {
@@ -466,6 +469,33 @@ export default function LandingPage() {
             </div>
             <div className={styles.mapShot}>
               <img src="/images/landing/akimat-map.jpg" alt="Шағымдар картасы, Қызылорда" width={2160} height={1350} loading="lazy" decoding="async" />
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section} id="telegram">
+          <div className={styles.mapBlock} data-reveal>
+            <div className={styles.mapText}>
+              <span className={styles.kicker}>
+                <HugeiconsIcon icon={TelegramIcon} size={16} strokeWidth={1.8} /> Telegram бот
+              </span>
+              <h2>Шағымды Telegram-нан да жіберуге болады</h2>
+              <p>
+                @snappoappbot-қа 1–5 фото мен орынды жіберіңіз, қаласаңыз қысқа мәтін қосыңыз. ЖИ мәселені анықтап, жауапты
+                мекемеге бағыттайды. Бот шағым күйі өзгерген сайын хабарлайды, жөндеуді растауға немесе дау айтуға мүмкіндік береді.
+              </p>
+              <div className={styles.downloads}>
+                <a href={TELEGRAM_BOT} className={styles.download} target="_blank" rel="noreferrer">
+                  <HugeiconsIcon icon={TelegramIcon} size={20} strokeWidth={1.8} />
+                  <span>
+                    <strong>Telegram-да ашу</strong>
+                    <small>@snappoappbot</small>
+                  </span>
+                </a>
+              </div>
+            </div>
+            <div className={styles.mapShot}>
+              <img src="/images/landing/telegram.jpg" alt="Snappo Telegram боты" width={640} height={360} loading="lazy" decoding="async" />
             </div>
           </div>
         </section>
