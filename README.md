@@ -360,7 +360,7 @@ cp .env.example .env    # BOT_TOKEN — @BotFather-ден
 | `EMAIL_WEBHOOK_URL` | Apps Script web app URL (`apps_script` үшін) | — |
 | `EMAIL_DEV_LOG` | Кодты хатқа емес, сервер логына жазу (тек жергілікті тексеру) | `false` |
 
-**web/** `VITE_API_URL` (бір URL-де жұмыс істегенде бос қалады) · **mobile/** `EXPO_PUBLIC_API_URL` · **desktop/** `SNAPPO_URL` · **bot/** `BOT_TOKEN`, `API_URL`, `DB_PATH`, `NOTIFY_INTERVAL`.
+**web/** `VITE_API_URL` (бір URL-де жұмыс істегенде бос қалады) · **mobile/** `EXPO_PUBLIC_API_URL` · **desktop/** `SNAPPO_URL` · **bot/** `BOT_TOKEN`, `REPORTER_SECRET`, `API_URL`, `DB_PATH`, `NOTIFY_INTERVAL`.
 
 ## Deploy
 
@@ -370,7 +370,7 @@ cp .env.example .env    # BOT_TOKEN — @BotFather-ден
 2. **Snappo сервисі:** GitHub репозиторийінен түбірдегі `Dockerfile` және `railway.json` арқылы. Healthcheck: `/api/health`.
    - Variables: `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `ANTHROPIC_API_KEY`, `DEMO_PASSWORD`, `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_WEBHOOK_URL` (немесе `EMAIL_FROM`).
    - **Settings → Networking → Generate Domain** арқылы HTTPS домен алыңыз.
-3. **Бот (міндетті емес):** бөлек сервис, root `bot/`. Variables: `BOT_TOKEN`, `API_URL=<домен>`, `DB_PATH=/data/bot.sqlite3`. `/data` жолына Volume қосыңыз.
+3. **Бот (міндетті емес):** бөлек сервис, root `bot/`. Variables: `BOT_TOKEN`, `REPORTER_SECRET` (ұзын кездейсоқ мән, кейін өзгертпеңіз), `API_URL=<домен>`, `DB_PATH=/data/bot.sqlite3`. `/data` жолына Volume қосыңыз.
 4. **Клиенттер:** `mobile/.env` ішінде `EXPO_PUBLIC_API_URL=<домен>`, `desktop/package.json` ішінде `snappo.url=<домен>`, сосын desktop орнатқышын қайта жинаңыз.
 
 **Пошта.** Railway-дің Free, Trial және Hobby тарифтерінде SMTP жабық. Сондықтан хат HTTPS API арқылы жіберіледі. Тегін нұсқа — Google Apps Script: [docs/email-apps-script.gs](docs/email-apps-script.gs) файлын script.google.com-да Web app ретінде deploy жасап (Execute as: Me, Access: Anyone), URL-ін `EMAIL_WEBHOOK_URL`-ге, скрипттегі құпия кілтті `EMAIL_API_KEY`-ге жазасыз.
@@ -381,6 +381,10 @@ cp .env.example .env    # BOT_TOKEN — @BotFather-ден
 - Сессия: web мен desktop үшін HttpOnly, SameSite=Lax cookie (HTTPS-те Secure), mobile үшін Bearer token, ол SecureStore-да сақталады. Серверде тек токеннің хэші сақталады.
 - Рөлдер серверде тексеріледі: `/moderation/*`, `/organizations/{slug}/*`, `/akimat/*`, `/admin/*`. Тұрғын аккаунты қызметкерлер кіру бетінен кіре алмайды.
 - Кіру әрекеттері шектелген: 5 минут ішінде 5 сәтсіз әрекет. Құпиясөзді қалпына келтіру коды 15 минут жарамды, 5 рет енгізуге болады, бір-ақ рет қолданылады, қолданылған соң барлық сессия жабылады. Жүйе email тіркелген-тіркелмегенін айтпайды.
+- Демо әкімші тек оқу режимінде: көре алады, бірақ ештеңе өзгерте алмайды, демо деректерді де өшіре алмайды.
+- Жауаптарда қауіпсіздік хедерлері бар: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors` CSP, HTTPS-те HSTS.
+- Тұрғын мәтіні ЖИ-ге тегке оралған дерек ретінде беріледі, ЖИ оның ішіндегі нұсқауларды орындамайды (prompt injection қорғанысы).
+- Telegram ботындағы тұрғын id-і құпия кілтпен (HMAC) жасалады, сондықтан Telegram ID арқылы оны болжау мүмкін емес.
 - Әр өзгеріс жүйе журналына жазылады.
 - ЖИ және пошта кілттері тек серверде тұрады.
 - Жүктелетін файлдардың өлшемі мен саны шектелген. Фотолар серверде қайта кодталады.
