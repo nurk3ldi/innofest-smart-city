@@ -286,26 +286,44 @@ export default function LandingPage() {
 
       <main>
         <section className={styles.hero}>
-          <h1 className={`${styles.title} ${styles.in2}`}>
-            Суретке түсір.{' '}
-            <br />
-            Қалғанын <em>ЖИ</em> шешеді.
-          </h1>
-          <p className={`${styles.lead} ${styles.in3}`}>
-            Тұрғын мәселені суретке түсіреді, ЖИ оның түрін, қауіптілігін және жауапты мекемені анықтайды. Жөндеуден кейін
-            Snappo жұмысты тексереді: кепілдік мерзімінде сол жер қайта бұзылса, мердігер өз есебінен түзетеді.
-          </p>
-          <div className={`${styles.ctas} ${styles.in4}`}>
-            <Link to="/report" className={styles.primary}>
+          <div className={`${styles.stage} ${styles.in1}`}>
+            <div className={styles.grid} aria-hidden="true" />
+            <div className={styles.core} aria-hidden="true" />
+            <svg className={styles.curveTop} viewBox="0 0 240 140" aria-hidden="true">
+              <path d="M8 22 L196 92" />
+              <path d="M196 92 C214 60 226 30 232 4" />
+              <rect x="3" y="17" width="10" height="10" />
+              <rect x="191" y="87" width="10" height="10" />
+            </svg>
+            <svg className={styles.curveBottom} viewBox="0 0 300 260" aria-hidden="true">
+              <path d="M54 8 L282 196" />
+              <circle cx="16" cy="196" r="128" />
+              <rect x="49" y="3" width="10" height="10" />
+              <rect x="277" y="191" width="10" height="10" />
+            </svg>
+
+            <h1 className={`${styles.title} ${styles.in2}`}>
+              <span className={styles.l1}>Суретке түсір.</span>
+              <span className={styles.l2}>Қалғанын ЖИ</span>
+              <span className={styles.l3}>шешеді.</span>
+            </h1>
+
+            <Link to="/report" className={`${styles.chip} ${styles.chipTop} ${styles.in3}`}>
               Шағым жіберу
-              <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} />
             </Link>
-            <Link to="/home" className={styles.ghost}>
+            <Link to="/home" className={`${styles.chip} ${styles.chipLeft} ${styles.chipGreen} ${styles.in3}`}>
               <HugeiconsIcon icon={MapsLocation01Icon} size={18} strokeWidth={1.8} />
               Қала картасы
             </Link>
+            <Link to="/login" className={`${styles.chip} ${styles.chipRight} ${styles.chipMint} ${styles.in4}`}>
+              Қызметкерлерге кіру
+            </Link>
+
+            <p className={`${styles.lead} ${styles.in4}`}>
+              Тұрғын мәселені суретке түсіреді — ЖИ оның түрін, қауіптілігін және жауапты мекемені анықтайды, ал жөндеуден кейін
+              жұмыстың сапасын тексереді.
+            </p>
           </div>
-          <div className={styles.glow} aria-hidden="true" />
           <figure className={`${styles.heroShot} ${styles.in5}`}>
             <img
               src="/images/landing/moderator.jpg"
