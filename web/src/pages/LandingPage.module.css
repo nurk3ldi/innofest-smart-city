@@ -1,10 +1,6 @@
 .page {
-  --accent: #3cf2a0;
-  --mint: 60 242 160;
-  --page-bg:
-    radial-gradient(60% 40% at 50% 0%, rgb(var(--mint) / 0.1), transparent 70%),
-    radial-gradient(40% 30% at 50% 100%, rgb(var(--mint) / 0.06), transparent 70%),
-    #0c100f;
+  --accent: #ff8a3d;
+  --mint: 255 138 61;
   --line: rgb(255 255 255 / 0.1);
   --glass: rgb(255 255 255 / 0.06);
   --muted: rgb(255 255 255 / 0.62);
@@ -30,7 +26,7 @@
 }
 
 .navScrolled {
-  background: rgb(12 16 15 / 0.82);
+  background: rgb(24 23 25 / 0.82);
   box-shadow: 0 1px 0 var(--line);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
@@ -173,7 +169,7 @@
   padding: 96px 40px 72px;
   border-radius: 36px;
   border: 1px solid rgb(var(--mint) / 0.12);
-  background: linear-gradient(180deg, #121715, #0f1311);
+  background: linear-gradient(180deg, rgb(58 55 57 / 0.72), rgb(36 34 36 / 0.82));
   box-shadow:
     0 0 0 10px rgb(var(--mint) / 0.025),
     0 -40px 90px -50px rgb(var(--mint) / 0.75),
@@ -221,7 +217,7 @@
 
 .curveTop rect,
 .curveBottom rect {
-  fill: #1a201e;
+  fill: #3a3739;
   stroke: rgb(255 255 255 / 0.28);
 }
 
@@ -635,7 +631,7 @@
   padding: 4px 10px;
   border-radius: 9px;
   background: rgb(var(--mint) / 0.18);
-  color: #8ff7c8;
+  color: #ffb27d;
   font-size: 12px;
   font-weight: 700;
 }
