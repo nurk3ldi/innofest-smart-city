@@ -136,11 +136,15 @@ export default function ReportDocument({ report }: { report: RepairReport }) {
       <h2 className={styles.section}>2. Фото-тіркеу</h2>
       <div className={styles.photos}>
         <figure>
-          <div className={styles.shot} style={report.before_photo_url ? { backgroundImage: `url(${report.before_photo_url})` } : undefined} />
+          <div className={styles.shot} style={report.before_photo_url ? { backgroundImage: `url(${report.before_photo_url})` } : undefined}>
+            {!report.before_photo_url && <span className={styles.noShot}>Сурет тіркелмеген</span>}
+          </div>
           <figcaption>Жұмысқа дейін · {formatDay(report.reported_at)}</figcaption>
         </figure>
         <figure>
-          <div className={styles.shot} style={report.after_photo_url ? { backgroundImage: `url(${report.after_photo_url})` } : undefined} />
+          <div className={styles.shot} style={report.after_photo_url ? { backgroundImage: `url(${report.after_photo_url})` } : undefined}>
+            {!report.after_photo_url && <span className={styles.noShot}>Сурет тіркелмеген</span>}
+          </div>
           <figcaption>Жұмыстан кейін · {formatDay(report.resolved_at ?? report.period_to)}</figcaption>
         </figure>
       </div>
