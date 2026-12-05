@@ -172,7 +172,7 @@ project_2/
 ## 7. Deployment and demo
 
 - GitHub (private): https://github.com/nurk3ldi/innofest-smart-city — remote `origin`, branch `main`.
-- Once hosting is chosen, fill in: web URL, API URL, mobile (APK link or Expo Go QR).
+- Production (Railway, project «snappo»): web + API https://snappo-production.up.railway.app (health: https://snappo-production.up.railway.app/api/health). Mobile (Expo Go): EXPO_PUBLIC_API_URL=https://snappo-production.up.railway.app.
 - The web PWA is the main demo: judges open it from any device, nothing to install. If the React Native app gets built later, add an APK or Expo Go link and a video.
 - Before submitting, test the core feature in incognito mode and from another device (a phone).
 - Record a 1–2 minute backup video of the core scenario.
@@ -215,6 +215,7 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 - 2026-12-05 06:20 — desktop — Electron staff app `desktop/` (moderator, organization, akimat, admin): loads the web staff panels from the server (`SNAPPO_URL` / config.json / package.json `snappo.url`), citizen pages blocked, external links in the browser, Kazakh menu (print = PDF), offline screen, kept session + window bounds, single instance. `npm run dist:linux` builds an AppImage (tested), win/mac configs ready. Set the production URL before building.
 - 2026-12-05 06:55 — server + web + mobile + desktop — **Password reset by email**: 6-digit code (15 min, 5 attempts, single use, ends all sessions, demo accounts excluded). Railway Hobby blocks SMTP, so mail goes over an HTTPS API: `EMAIL_PROVIDER=brevo|resend`, `EMAIL_API_KEY`, `EMAIL_FROM` (verified sender); `EMAIL_DEV_LOG=1` logs the code locally. Web `/reset` (links on /login and /account), mobile `reset` screen, desktop allows /reset.
 - 2026-12-05 07:20 — security — OWASP API Top 10 test (local): role checks, BOLA, mass assignment, brute force, uploads, SQLi, CORS, deps, secrets pass. Fixed: bot reporter id = HMAC(REPORTER_SECRET), demo admin read-only, security headers (nosniff, DENY, CSP frame-ancestors, HSTS on HTTPS), escaped name in reset email, citizen text tagged as data in AI prompts.
+- 2026-12-05 07:50 — deploy — Railway: project «snappo» (Postgres + service from GitHub main, Dockerfile), domain https://snappo-production.up.railway.app. Checked on prod: 37 pages, demo logins, HSTS/secure cookie, demo admin read-only, AI city brief live. VPS option in deploy/vps (not used).
 
 ## 10. Contribution log (for the "About the project" page)
 

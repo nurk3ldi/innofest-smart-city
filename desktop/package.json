@@ -9,7 +9,7 @@
   "private": true,
   "license": "MIT",
   "snappo": {
-    "url": "http://localhost:8010"
+    "url": "https://snappo-production.up.railway.app"
   },
   "scripts": {
     "start": "electron .",
