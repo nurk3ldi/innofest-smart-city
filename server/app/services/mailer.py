@@ -8,13 +8,26 @@ log = logging.getLogger(__name__)
 
 
 def configured() -> bool:
+    if settings.email_provider == "apps_script":
+        return bool(settings.email_api_key and settings.email_webhook_url)
     return bool(settings.email_api_key and settings.email_from)
 
 
 async def send(to: str, subject: str, html: str, text: str) -> bool:
     if not configured():
         return False
-    if settings.email_provider == "resend":
+    if settings.email_provider == "apps_script":
+        url = settings.email_webhook_url
+        headers = {}
+        body = {
+            "secret": settings.email_api_key,
+            "to": to,
+            "subject": subject,
+            "html": html,
+            "text": text,
+            "name": settings.email_from_name,
+        }
+    elif settings.email_provider == "resend":
         url = "https://api.resend.com/emails"
         headers = {"Authorization": f"Bearer {settings.email_api_key}"}
         body = {
@@ -35,13 +48,16 @@ async def send(to: str, subject: str, html: str, text: str) -> bool:
             "textContent": text,
         }
     try:
-        async with httpx.AsyncClient(timeout=15) as client:
+        async with httpx.AsyncClient(timeout=20, follow_redirects=True) as client:
             response = await client.post(url, json=body, headers=headers)
     except httpx.HTTPError as error:
         log.warning("Email send failed: %s", type(error).__name__)
         return False
     if response.status_code >= 400:
         log.warning("Email provider %s returned %s", settings.email_provider, response.status_code)
+        return False
+    if settings.email_provider == "apps_script" and '"ok":true' not in response.text.replace(" ", ""):
+        log.warning("Apps Script mailer refused the request")
         return False
     return True
 

@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     email_api_key: str = ""
     email_from: str = ""
     email_from_name: str = "Snappo"
+    email_webhook_url: str = ""
     reset_code_minutes: int = 15
     email_dev_log: bool = False
 

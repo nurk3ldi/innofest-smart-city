@@ -75,7 +75,7 @@ Email with a 6-digit code (HTTPS email API: Brevo or Resend; Railway Hobby block
 
 - `POST /auth/password/forgot` `{email}` → 202 `{detail}` — same answer whether the email exists or not. 503 when email is not configured.
 - `POST /auth/password/reset` `{email, code: "123456", password (8+)}` → 204; ends every session of that user. 400 «Код қате немесе мерзімі өтіп кеткен» (15 min, 5 attempts).
-- Server env: `EMAIL_PROVIDER` (`brevo` | `resend`), `EMAIL_API_KEY`, `EMAIL_FROM` (verified sender), `EMAIL_FROM_NAME`. Local testing without a provider: `EMAIL_DEV_LOG=1` writes the code to the server log.
+- Server env: `EMAIL_PROVIDER` (`brevo` | `resend` | `apps_script`), `EMAIL_API_KEY`, `EMAIL_FROM` (verified sender), `EMAIL_FROM_NAME`. `apps_script` = free, sends from your own Gmail through a Google Apps Script web app (`docs/email-apps-script.gs`): `EMAIL_WEBHOOK_URL` = the web app URL, `EMAIL_API_KEY` = the shared secret written in the script. Local testing without a provider: `EMAIL_DEV_LOG=1` writes the code to the server log.
 
 `/moderation/*` → 401 without a session, 403 unless `moderator`/`admin`. `/akimat/*` → 403 unless `akimat`/`admin`. `/admin/*` → 403 unless `admin`. `/organizations/{slug}/*` → 401 / 403 unless the user belongs to that organization (`admin` passes). Everything else stays public. On 401 the web app sends the user to the login page.
 
