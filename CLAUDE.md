@@ -212,6 +212,7 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 - 2026-12-05 04:35 — web — Motion pass (Apple / Emil Kowalski rules, `web/src/styles/motion.css`): ease + duration tokens, scale press feedback on every button, popovers pop from their trigger, iOS drawer curve, staggered page/section entrances, view-transition crossfade for theme switch and citizen nav, reduced-motion fallbacks, no iOS input zoom / tap flash.
 - 2026-12-05 05:10 — web — New landing `/` (Vercel-style in our glass design): hero + app screenshot, live /stats numbers, 3 steps, AI 2 pillars bento, repair audit + contractor rating, role tabs, map, FAQ, CTA, footer; scroll reveals, reduced-motion fallback. Screenshots in `web/public/images/landing/` (our UI, demo data). Old `components/Header` removed.
 - 2026-12-05 05:50 — server + web + mobile — **Citizen accounts** (replaces «citizens stay anonymous», asked by the user): role `citizen`, `users.reporter_id`, `POST /auth/citizen/register|login` (cookie + bearer token); the device's anonymous reports/confirmations/notifications move to the account. Web PWA: optional, `/account` + profile menu block. Mobile (Expo Router): sign-up required; welcome, auth, home (map, «Қала бүгін», nearby), report (camera/gallery ≤5, GPS or address → AI result), my issues, issue detail (confirm/dispute fix, timeline), notifications, profile. Checked: tsc, expo-doctor, android export; not yet run on a real phone.
+- 2026-12-05 06:20 — desktop — Electron staff app `desktop/` (moderator, organization, akimat, admin): loads the web staff panels from the server (`SNAPPO_URL` / config.json / package.json `snappo.url`), citizen pages blocked, external links in the browser, Kazakh menu (print = PDF), offline screen, kept session + window bounds, single instance. `npm run dist:linux` builds an AppImage (tested), win/mac configs ready. Set the production URL before building.
 
 ## 10. Contribution log (for the "About the project" page)
 
@@ -235,3 +236,4 @@ _When you add a ready-made library, model or template, note it here._
 - **Ready-made (bot):** aiogram 3 (Telegram Bot API framework), httpx, python-dotenv, SQLite.
 - **Ready-made (mobile):** Expo (blank-typescript template, MIT), React Native, AsyncStorage, expo-crypto.
 - **Ready-made (mobile screens):** Expo Router, react-native-maps (Google/Apple maps), expo-image-picker, expo-image-manipulator, expo-location, expo-secure-store, Hugeicons (react-native), Montserrat (@expo-google-fonts).
+- **Ready-made (desktop):** Electron, electron-builder.

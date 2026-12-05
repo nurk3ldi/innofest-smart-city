@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Snappo</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid; place-items: center; color: #fff;
+    font-family: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(60% 50% at 70% 25%, rgb(255 120 40 / 0.35), transparent 70%),
+      radial-gradient(50% 50% at 15% 90%, rgb(140 110 170 / 0.25), transparent 70%),
+      linear-gradient(160deg, #5e5a5c, #3e3b3d 60%, #2e2c2e);
+  }
+  main {
+    width: min(420px, calc(100% - 48px)); padding: 40px 32px 32px; text-align: center;
+    border-radius: 28px; background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.35);
+  }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  h1 { margin: 28px 0 8px; font-size: 20px; }
+  p { margin: 0; line-height: 1.5; color: rgb(255 255 255 / 0.7); font-size: 15px; }
+  code { color: rgb(255 255 255 / 0.85); font-size: 13px; word-break: break-all; }
+  button {
+    margin-top: 24px; width: 100%; height: 52px; border: 0; border-radius: 14px;
+    background: #fff; color: #141315; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+    transition: scale 0.12s ease-out;
+  }
+  button:active { scale: 0.97; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <svg width="40" height="22" viewBox="6 26 88 48" aria-hidden="true"><path d="M14 58 C30 34 42 34 50 50 S70 66 86 42" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/></svg>
+    Snappo
+  </div>
+  <h1>Серверге қосылу мүмкін болмады</h1>
+  <p>Интернет байланысын тексеріңіз.<br><code id="url"></code></p>
+  <button id="retry" type="button">Қайталау</button>
+</main>
+<script>
+  const url = new URLSearchParams(location.search).get('url') || ''
+  document.getElementById('url').textContent = url
+  document.getElementById('retry').addEventListener('click', () => { location.href = url + '/moderator' })
+</script>
+</body>
+</html>
