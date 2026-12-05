@@ -23,7 +23,7 @@
     "productName": "Snappo",
     "directories": {
       "output": "release",
-      "buildResources": "build"
+      "buildResources": "resources"
     },
     "files": [
       "src/**/*",
@@ -32,16 +32,16 @@
     "linux": {
       "target": "AppImage",
       "category": "Office",
-      "icon": "build/icon.png",
+      "icon": "src/icon.png",
       "syncDesktopName": true
     },
     "win": {
       "target": "nsis",
-      "icon": "build/icon.png"
+      "icon": "src/icon.png"
     },
     "mac": {
       "target": "dmg",
-      "icon": "build/icon.png",
+      "icon": "src/icon.png",
       "category": "public.app-category.productivity"
     },
     "nsis": {
