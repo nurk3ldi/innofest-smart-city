@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system'
 import { API_URL } from '../config'
 import type { AppNotification, CitizenAuth, CitizenMe, CityBrief, Issue, IssueDetail, Meta, SubmitResult } from './types'
 
@@ -103,9 +104,7 @@ export const api = {
     form.append('lng', String(input.lng))
     form.append('text', input.text)
     if (input.address) form.append('address', input.address)
-    for (const file of input.files) {
-      form.append('files', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob)
-    }
+    for (const file of input.files) form.append('files', new File(file.uri), file.name)
     return request<SubmitResult>('/api/v1/issues', { method: 'POST', body: form })
   },
 }
