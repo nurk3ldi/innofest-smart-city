@@ -17,6 +17,7 @@ import StaffSidebar, { type SidebarItem } from '../components/StaffSidebar'
 import { useDarkRoot } from '../hooks/useDarkRoot'
 import { useStaff } from '../hooks/useStaff'
 import styles from './ModeratorPage.module.css'
+import adminStyles from '../components/Admin.module.css'
 
 type Section = 'users' | 'organizations' | 'audit' | 'demo' | 'profile'
 
@@ -78,6 +79,11 @@ export default function AdminPage() {
             />
           }
         />
+        {me.is_demo && section !== 'profile' && (
+          <p className={adminStyles.demoNote} role="status">
+            Демо әкімші: барлығын көруге болады, бірақ өзгерту тек нақты әкімші аккаунтымен мүмкін.
+          </p>
+        )}
         {section === 'users' && <AdminUsers meId={me.id} />}
         {section === 'organizations' && <AdminOrganizations />}
         {section === 'audit' && <AdminAudit />}

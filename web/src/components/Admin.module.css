@@ -562,3 +562,14 @@
     margin-left: 0;
   }
 }
+
+.demoNote {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid rgb(255 138 61 / 0.35);
+  border-radius: 14px;
+  background: rgb(255 138 61 / 0.12);
+  color: #ffd2b3;
+  font-size: 14px;
+  line-height: 1.5;
+}
