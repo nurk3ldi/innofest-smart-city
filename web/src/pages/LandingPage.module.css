@@ -894,6 +894,75 @@
   border-radius: 22px;
 }
 
+.desktopBlock {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+}
+
+.kicker svg {
+  vertical-align: -3px;
+}
+
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 20px 10px 16px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.06);
+  text-decoration: none;
+  transition: background 0.2s ease, scale var(--dur-press) var(--ease-out);
+}
+
+.download:first-child {
+  border-color: transparent;
+  background: #fff;
+  color: #141315 !important;
+}
+
+.download:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.download:first-child:hover {
+  background: #ececea;
+}
+
+.download:active {
+  scale: 0.97;
+}
+
+.download:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.download span {
+  display: grid;
+  line-height: 1.25;
+}
+
+.download strong {
+  font-size: 15px;
+}
+
+.download small {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.downloadNote {
+  font-size: 13px !important;
+  color: var(--muted);
+}
+
 .faq {
   display: grid;
   gap: 10px;
@@ -1078,7 +1147,8 @@
   .how,
   .audit,
   .rolePanel,
-  .mapBlock {
+  .mapBlock,
+  .desktopBlock {
     grid-template-columns: minmax(0, 1fr);
   }
 

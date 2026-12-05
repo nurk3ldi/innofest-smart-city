@@ -3,6 +3,8 @@ import {
   ArrowRight01Icon,
   Building03Icon,
   Camera01Icon,
+  ComputerIcon,
+  Download04Icon,
   CheckmarkCircle02Icon,
   Analytics01Icon,
   MapsLocation01Icon,
@@ -22,7 +24,15 @@ const NAV = [
   { href: '#how', label: 'Қалай жұмыс істейді' },
   { href: '#audit', label: 'Жөндеу аудиті' },
   { href: '#roles', label: 'Кімге арналған' },
+  { href: '#desktop', label: 'Desktop' },
   { href: '#faq', label: 'Сұрақтар' },
+]
+
+const RELEASES = 'https://github.com/nurk3ldi/innofest-smart-city/releases/latest/download'
+
+const DOWNLOADS = [
+  { label: 'Windows', note: 'ZIP · 64-bit', href: `${RELEASES}/Snappo-1.0.0-win.zip` },
+  { label: 'Linux', note: 'AppImage · 64-bit', href: `${RELEASES}/Snappo-1.0.0.AppImage` },
 ]
 
 const STEPS = [
@@ -456,6 +466,39 @@ export default function LandingPage() {
             </div>
             <div className={styles.mapShot}>
               <img src="/images/landing/akimat-map.jpg" alt="Шағымдар картасы, Қызылорда" width={2160} height={1350} loading="lazy" decoding="async" />
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section} id="desktop">
+          <div className={`${styles.mapBlock} ${styles.desktopBlock}`} data-reveal>
+            <div className={styles.mapShot}>
+              <img src="/images/landing/desktop.jpg" alt="Snappo desktop қолданбасы: бақылаушы панелі" width={1440} height={900} loading="lazy" decoding="async" />
+            </div>
+            <div className={styles.mapText}>
+              <span className={styles.kicker}>
+                <HugeiconsIcon icon={ComputerIcon} size={16} strokeWidth={1.8} /> Desktop қолданба
+              </span>
+              <h2>Қызметкерлерге арналған бөлек қолданба</h2>
+              <p>
+                Бақылаушы, мекеме, әкімдік және әкімші Snappo-ны браузерсіз, өз терезесінде ашады. Сессия сақталады, есептерді
+                Ctrl+P арқылы бірден PDF-ке басып шығаруға болады, байланыс үзілсе қолданба оны көрсетеді.
+              </p>
+              <div className={styles.downloads}>
+                {DOWNLOADS.map((item) => (
+                  <a key={item.label} href={item.href} className={styles.download} download>
+                    <HugeiconsIcon icon={Download04Icon} size={20} strokeWidth={1.8} />
+                    <span>
+                      <strong>{item.label}</strong>
+                      <small>{item.note}</small>
+                    </span>
+                  </a>
+                ))}
+              </div>
+              <p className={styles.downloadNote}>
+                Windows: архивті ашып, Snappo.exe іске қосыңыз. Linux: файлға орындау рұқсатын беріп (chmod +x), ашыңыз. Кіру — сол
+                «Демо ретінде кіру» батырмалары.
+              </p>
             </div>
           </div>
         </section>
