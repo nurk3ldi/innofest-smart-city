@@ -21,10 +21,12 @@
     <div class="float f1 r" style="--d:900"><img src="img/m_home.jpg" alt=""></div>
     <div class="float f2 r" style="--d:1050"><img src="img/org_warranty.jpg" alt=""></div>
     <div class="center">
-      <svg class="synaps r" style="--d:0" viewBox="300 220 660 820" aria-label="Synaps">
+      <div class="brandcard r" style="--d:0">
+      <svg class="synaps" style="--d:0" viewBox="300 220 660 820" aria-label="Synaps">
         <path pathLength="1" d="M852 332 L600 412 C470 452 430 500 435 535 C440 575 500 600 600 628 L742 676 C800 696 828 722 826 752 C824 784 790 810 730 830 L405 930" />
       </svg>
       <h1 class="word" aria-label="Synaps"><span style="--i:0">S</span><span style="--i:1">y</span><span style="--i:2">n</span><span style="--i:3">a</span><span style="--i:4">p</span><span style="--i:5">s</span></h1>
+      </div>
       <p class="lead r" style="--d:900"><b>Snappo</b> — қала жөндеуінің <span class="orange">азаматтық аудиті</span></p>
       <div class="chips">
         <span class="chip r" style="--d:1150">nurk3ldi</span>
@@ -41,20 +43,20 @@
       <div>
         <div class="kicker r" style="--d:0">Мәселе</div>
         <h2 class="r" style="--d:80">Қала бір шұңқырды <span class="orange">үш рет</span> жамайды.</h2>
-        <p class="sub r" style="--d:200">Мекеме шағымды «орындалды» деп жабады. Кепілдік мерзімі ішінде бұзылған жерді мердігер қайтадан бюджет ақшасына жамайды.</p>
+        <p class="sub r" style="--d:200">Мекеме шағымды «орындалды» деп жабады. Кепілдік мерзімі ішінде бұзылған жерді жөндеу компаниясы қайтадан бюджет ақшасына жамайды.</p>
       </div>
       <div class="idea r" style="--d:350">
         <div class="kicker">Басты идея</div>
-        <div class="idea-t">Snappo оны <span class="orange">бірінші рет</span> көрсетеді.</div>
+        <div class="idea-t">Кепілдікте бұзылса — жөндеу компаниясы <span class="orange">өз есебінен</span> жөндейді.</div>
         <div class="idea-s">Шағымды бағыттау — тек негіз. Басты ерекшелік: жөндеудің азаматтық аудиті.</div>
       </div>
     </div>
     <div class="bento">
       <figure class="tile t-phone r" style="--d:420"><video src="media/phone.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Суретке түсір — ЖИ бәрін анықтайды</b><span>Түрі, қауіптілігі, жауапты мекеме және ресми хат бір талдауда</span></figcaption></figure>
       <figure class="tile r" style="--d:500"><video src="media/moderator.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Бақылаушы бір басумен жібереді</b><span>ЖИ ұсынысы және сенімділік деңгейі</span></figcaption></figure>
-      <figure class="tile hot r" style="--d:580"><video src="media/warranty.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Кепілдік жағдайы</b><span>Шарттағы мерзімде қайта бұзылса — мердігер өз есебінен жөндейді</span></figcaption></figure>
+      <figure class="tile hot r" style="--d:580"><video src="media/warranty.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Кепілдік жағдайы</b><span>Шарттағы мерзімде қайта бұзылса — жөндеу компаниясы өз есебінен жөндейді</span></figcaption></figure>
       <figure class="tile r" style="--d:660"><video src="media/report.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Жөндеу есебі өзі жасалады · PDF</b><span>ЖИ «бұрын/кейінді» салыстырып, жалған жабуды бұғаттайды</span></figcaption></figure>
-      <figure class="tile r" style="--d:740"><video src="media/akimat.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Мердігерлер рейтингі</b><span>Кім қайта-қайта бұзады — әкімдік көреді</span></figcaption></figure>
+      <figure class="tile r" style="--d:740"><video src="media/akimat.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Жөндеу компанияларының рейтингі</b><span>Кім қайта-қайта бұзады — әкімдік көреді</span></figcaption></figure>
       <figure class="tile wide r" style="--d:820"><video src="media/devices.mp4" muted loop playsinline preload="auto"></video><figcaption><b>Дизайн және барлық құрылғы</b><span>Шыны интерфейс, жарық/қараңғы тақырып · Веб, PWA, Desktop, Telegram</span></figcaption></figure>
     </div>
   </div>
@@ -62,7 +64,6 @@
 
 <section class="slide s3" id="demo">
   <div class="stage">
-    <div class="kicker r" style="--d:0">Демо · 60 секунд</div>
     <div class="player r" style="--d:150">
       <video id="demoVideo" src="media/demo.mp4" controls playsinline preload="auto" poster="img/demo-poster.jpg"></video>
       <button class="play" id="playBtn" type="button" aria-label="Ойнату"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
@@ -109,22 +110,26 @@
     <h2 class="r" style="--d:80">Кімге сатамыз және <span class="orange">қанша табамыз</span></h2>
     <div class="market">
       <div class="segs">
-        <div class="seg r" style="--d:200"><div class="seg-n">~20</div><div class="seg-b"><b>Қала әкімдіктері</b><span>Облыс орталықтары, Астана, Алматы, Шымкент</span></div><div class="price">1.5–3 млн ₸<small>/ай</small></div></div>
-        <div class="seg r" style="--d:280"><div class="seg-n">~200</div><div class="seg-b"><b>Аудан әкімдіктері, шағын қалалар</b><span>Аудандық бақылау және есеп</span></div><div class="price">300–600 мың ₸<small>/ай</small></div></div>
-        <div class="seg r" style="--d:360"><div class="seg-n">1000+</div><div class="seg-b"><b>Мекемелер мен мердігерлер</b><span>Су арнасы, жылу, жол, жарық · бір кабинет</span></div><div class="price">80–150 мың ₸<small>/ай</small></div></div>
-        <div class="seg r" style="--d:440"><div class="seg-n">ОСИ</div><div class="seg-b"><b>Пәтер иелері бірлестіктері, БК</b><span>Көппәтерлі үйлер мен аулалар</span></div><div class="price">15–30 мың ₸<small>/ай</small></div></div>
+        <div class="seg r" style="--d:200"><div class="seg-b"><b>Қала әкімдіктері</b><span>Облыс орталықтары, Астана, Алматы, Шымкент</span></div><div class="price">150–300 мың ₸<small>/ай</small></div></div>
+        <div class="seg r" style="--d:260"><div class="seg-b"><b>Аудан әкімдіктері, шағын қалалар</b><span>Аудандық бақылау және есеп</span></div><div class="price">50–100 мың ₸<small>/ай</small></div></div>
+        <div class="seg r" style="--d:320"><div class="seg-b"><b>Коммуналдық мекемелер</b><span>Су арнасы, жылу, жол, жарық · бір кабинет</span></div><div class="price">15–30 мың ₸<small>/ай</small></div></div>
+        <div class="seg r" style="--d:380"><div class="seg-b"><b>Пәтер иелері бірлестіктері (ОСИ)</b><span>Көппәтерлі үйлер мен аулалар</span></div><div class="price">3–5 мың ₸<small>/ай</small></div></div>
+        <div class="why r" style="--d:460">
+          <div><div class="kicker">Неге төлейді</div><p>Кепілдіктегі қайта жөндеуді жөндеу компаниясы өз есебінен жасайды — бюджет үнемделеді. Есеп пен шағымды бағыттау өзі жүреді — қызметкер уақыты босайды.</p></div>
+          <div><div class="kicker">Қалай сатамыз</div><p>Қызылордада 3 айлық тегін пилот → үнемделген қаражатты көрсетеміз → жылдық жазылым мемлекеттік сатып алу арқылы.</p></div>
+        </div>
       </div>
       <div class="proj r" style="--d:520">
         <div class="kicker">Табыс сценарийі · жылына</div>
         <div class="bars">
-          <div class="bar" style="--h:22px;--bd:700"><b>120 млн ₸</b><i></i><span>1-жыл<small>Қызылорда + 4 қала</small></span></div>
-          <div class="bar" style="--h:96px;--bd:850"><b>≈ 580 млн ₸</b><i></i><span>2-жыл<small>10 қала, 40 аудан, 100 кабинет</small></span></div>
-          <div class="bar hot" style="--h:300px;--bd:1000"><b>≈ 1.85 млрд ₸</b><i></i><span>3-жыл<small>20 қала, 120 аудан, 400 кабинет, 1000 ОСИ</small></span></div>
+          <div class="bar" style="--h:14px;--bd:700"><b>≈ 7 млн ₸</b><i></i><span>1-жыл<small>Қызылорда + 2 қала</small></span></div>
+          <div class="bar" style="--h:85px;--bd:850"><b>≈ 48 млн ₸</b><i></i><span>2-жыл<small>8 қала, 20 аудан, 50 мекеме</small></span></div>
+          <div class="bar hot" style="--h:300px;--bd:1000"><b>≈ 170 млн ₸</b><i></i><span>3-жыл<small>20 қала, 60 аудан, 200 мекеме, 500 ОСИ</small></span></div>
         </div>
         <div class="unit">
           <div><b>≈ 25 ₸</b><span>ЖИ шығыны бір шағымға</span></div>
-          <div><b>90%+</b><span>жалпы маржа</span></div>
-          <div><b>1 жөндеу</b><span>кепілдікпен қайтарылса — лицензия өзін ақтайды</span></div>
+          <div><b>SaaS</b><span>ай сайынғы жазылым</span></div>
+          <div><b>1 жөндеу</b><span>кепілдікпен қайтарылса — жылдық жазылым өзін ақтайды</span></div>
         </div>
       </div>
     </div>
@@ -139,8 +144,8 @@
     <div class="road">
       <div class="line"><i></i></div>
       <div class="step r" style="--d:250"><div class="dot"></div><b>Мекемелермен API интеграция</b><span>REST API және webhook: тапсырма су арнасы, жылу желілері, жол қызметінің жүйесіне өзі түседі</span></div>
-      <div class="step r" style="--d:400"><div class="dot"></div><b>Есеп модулін дамыту</b><span>Мердігер бойынша кезеңдік есеп, акт, ЭЦҚ-мен қол қою</span></div>
-      <div class="step r" style="--d:550"><div class="dot"></div><b>Мемлекеттік сатып алу шарттары</b><span>Мердігер мен кепілдік мерзімін шарттан автоматты алу</span></div>
+      <div class="step r" style="--d:400"><div class="dot"></div><b>Есеп модулін дамыту</b><span>Әр жөндеу компаниясы бойынша кезеңдік есеп, акт, ЭЦҚ-мен қол қою</span></div>
+      <div class="step r" style="--d:550"><div class="dot"></div><b>Мемлекеттік сатып алу шарттары</b><span>Жөндеу компаниясы мен кепілдік мерзімін шарттан автоматты алу</span></div>
       <div class="step r" style="--d:700"><div class="dot"></div><b>eOtinish және 109 біріктіру</b><span>Барлық шағым бір арнада, қайталанбайды</span></div>
       <div class="step r" style="--d:850"><div class="dot"></div><b>Болжамды ЖИ</b><span>Ақау қай жерде қайталанатынын алдын ала көрсету</span></div>
       <div class="step r" style="--d:1000"><div class="dot"></div><b>Дауыс, видео, push</b><span>Дауыспен шағым, видеоны талдау, web push хабарламалар</span></div>
