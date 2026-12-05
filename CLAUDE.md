@@ -242,4 +242,4 @@ _When you add a ready-made library, model or template, note it here._
 - **Ready-made (mobile screens):** Expo Router, react-native-maps (Google/Apple maps), expo-image-picker, expo-image-manipulator, expo-location, expo-secure-store, Hugeicons (react-native), Montserrat (@expo-google-fonts).
 - **Ready-made (desktop):** Electron, electron-builder.
 - **Ready-made (email):** Brevo / Resend transactional email HTTPS API (password reset codes).
-- **Photos:** live demo after photo `server/app/demo_media/pothole_patched.jpg` — synthetic: our edit of `pothole_before.jpg` (CC0) with the pothole covered by a drawn asphalt patch, so the AI fix check sees the same spot.
+- **Photos:** live demo before photo `server/app/demo_media/pothole_live_before.jpg` — synthetic: our composite of the hole from `pothole_before.jpg` (CC0) onto `pothole_after.jpg` (CC BY-SA 4.0); the live demo after photo is the unedited `pothole_after.jpg`.

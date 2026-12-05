@@ -1045,7 +1045,7 @@ async def seed_live_demo(organizations: dict[str, Organization]) -> None:
     async with SessionLocal() as session:
         if await session.scalar(select(Report.id).where(Report.reporter_id == LIVE_DEMO_REPORTER).limit(1)):
             return
-        data = (DEMO_MEDIA / "pothole_before.jpg").read_bytes()
+        data = (DEMO_MEDIA / "pothole_live_before.jpg").read_bytes()
         before = Media(kind="photo", content_type="image/jpeg", size=len(data), data=data)
         session.add(before)
         await session.flush()
