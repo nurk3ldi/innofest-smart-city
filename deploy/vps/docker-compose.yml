@@ -1,0 +1,55 @@
+name: snappo
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: snappo
+      POSTGRES_USER: snappo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U snappo -d snappo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://snappo:${POSTGRES_PASSWORD}@db:5432/snappo
+      PORT: "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  bot:
+    build:
+      context: ../../bot
+    restart: unless-stopped
+    profiles: ["bot"]
+    env_file: .env.bot
+    environment:
+      API_URL: http://app:8000
+      DB_PATH: /data/bot.sqlite3
+    depends_on:
+      - app
+    volumes:
+      - botdata:/data
+
+volumes:
+  pgdata:
+  botdata:

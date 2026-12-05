@@ -274,7 +274,7 @@ flowchart LR
 
 **Telegram-бот (`bot/requirements.txt`):** aiogram 3.34 (MIT), httpx 0.29 (BSD), python-dotenv 1.2 (BSD), SQLite (встроен в Python).
 
-**Инфраструктура и инструменты:** PostgreSQL 16, Docker, Docker Compose, uv (менеджер пакетов Python), Node.js 22, Railway (хостинг).
+**Инфраструктура и инструменты:** PostgreSQL 16, Docker, Docker Compose, uv (менеджер пакетов Python), Node.js 22, Railway (хостинг), nginx + Let's Encrypt (certbot) для варианта на VPS ([deploy/vps](deploy/vps/README.md)).
 
 ### Внешние API и сервисы
 
@@ -854,6 +854,10 @@ npx expo start                              # QR для Expo Go
    - HTTPS-домен: **Settings → Networking → Generate Domain**.
 3. **Бот:** отдельный сервис, root `bot/`. Variables: `BOT_TOKEN`, `REPORTER_SECRET` (потом не менять), `API_URL=<домен>`, `DB_PATH=/data/bot.sqlite3`. Подключите Volume к `/data`.
 4. **Клиенты:** в `mobile/.env` задайте `EXPO_PUBLIC_API_URL=<домен>`, в `desktop/package.json` — `snappo.url=<домен>`. Затем пересоберите установщик desktop.
+
+### VPS (альтернатива)
+
+Готовая конфигурация для собственного сервера: [deploy/vps](deploy/vps/README.md). Она включает nginx (TLS Let's Encrypt, HTTP/2, rate limit, кэш статики, таймауты для запросов с ИИ), Docker Compose (PostgreSQL + приложение + бот), скрипты установки, обновления и бэкапа.
 
 **Почта.** На тарифах Railway Free, Trial и Hobby SMTP закрыт, поэтому письма отправляются через HTTPS API. Бесплатный вариант — Google Apps Script:
 1. Разверните [docs/email-apps-script.gs](docs/email-apps-script.gs) как Web app (Execute as: Me, Access: Anyone).
