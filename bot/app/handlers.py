@@ -1,5 +1,8 @@
 import asyncio
+import functools
 import hashlib
+import hmac
+import os
 import logging
 from typing import Any, Awaitable, Callable
 
@@ -52,8 +55,16 @@ router.message.outer_middleware(LangMiddleware())
 router.callback_query.outer_middleware(LangMiddleware())
 
 
+@functools.cache
+def _reporter_key() -> bytes:
+    secret = os.getenv("REPORTER_SECRET", "").strip() or os.getenv("BOT_TOKEN", "").strip()
+    if not secret:
+        raise SystemExit("REPORTER_SECRET or BOT_TOKEN must be set")
+    return secret.encode()
+
+
 def reporter_id_for(user_id: int) -> str:
-    return "tg-" + hashlib.sha256(str(user_id).encode()).hexdigest()[:24]
+    return "tg-" + hmac.new(_reporter_key(), str(user_id).encode(), hashlib.sha256).hexdigest()[:40]
 
 
 async def remember(message: Message, db: Storage) -> str | None:

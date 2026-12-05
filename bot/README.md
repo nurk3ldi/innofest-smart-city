@@ -8,7 +8,7 @@ A simplified citizen-only Telegram bot. It talks to the same Snappo API as the w
 - Status notifications: every 60 s the bot polls `GET /api/v1/notifications` for each user and pushes unread items
 - `/help`, `/cancel`
 
-The citizen stays anonymous: `reporter_id = "tg-" + sha256(telegram_user_id)[:24]`. The bot stores only `chat_id` + `reporter_id` (SQLite, `DB_PATH`).
+The citizen stays anonymous: `reporter_id = "tg-" + HMAC-SHA256(REPORTER_SECRET, telegram_user_id)[:40]` (Telegram ids are public, so the secret keeps the id unguessable; without `REPORTER_SECRET` the bot token is the key, and changing either one starts new reporter ids). The bot stores only `chat_id` + `reporter_id` (SQLite, `DB_PATH`).
 
 ## 1. Create the bot
 
@@ -36,7 +36,7 @@ and set `API_URL=http://localhost:8020`.
 ## 3. Deploy on Railway
 
 1. In the same Railway project: **New → GitHub Repo** → this repo, **Root Directory** = `bot`. Railway builds `bot/Dockerfile`.
-2. Variables: `BOT_TOKEN`, `API_URL` = the public web/API URL (e.g. `https://<app>.up.railway.app`).
+2. Variables: `BOT_TOKEN`, `REPORTER_SECRET` (long random value), `API_URL` = the public web/API URL (e.g. `https://<app>.up.railway.app`).
 3. Optional: attach a Volume at `/data` and set `DB_PATH=/data/bot.sqlite3`, otherwise the user list (for notifications) is reset on every redeploy.
 4. Run only **one** instance: Telegram polling allows a single consumer per token (stop the local bot when the Railway one runs).
 
@@ -46,5 +46,6 @@ and set `API_URL=http://localhost:8020`.
 |---|---|---|
 | `BOT_TOKEN` | — | from @BotFather, required |
 | `API_URL` | `http://localhost:8000` | server root |
+| `REPORTER_SECRET` | `BOT_TOKEN` | secret key for reporter ids; set a long random value once and never change it |
 | `DB_PATH` | `data/bot.sqlite3` | SQLite file |
 | `NOTIFY_INTERVAL` | `60` | seconds between notification polls |
