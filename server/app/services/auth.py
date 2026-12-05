@@ -1,4 +1,5 @@
 import hashlib
+import logging
 import hmac
 import re
 import secrets
@@ -212,3 +213,77 @@ async def citizen_login(session: AsyncSession, email: str, password: str) -> Use
     if not user.reporter_id:
         user.reporter_id = str(uuid.uuid4())
     return user
+
+
+RESET_ATTEMPTS = 5
+RESET_COOLDOWN = 60.0
+_reset_sent: dict[str, list[float]] = {}
+
+
+def code_hash(user_id: int, code: str) -> str:
+    return hashlib.sha256(f"{user_id}:{code}".encode()).hexdigest()
+
+
+def reset_throttle(key: str) -> bool:
+    now = time.monotonic()
+    recent = [moment for moment in _reset_sent.get(key, []) if now - moment < 3600]
+    _reset_sent[key] = recent
+    if recent and now - recent[-1] < RESET_COOLDOWN or len(recent) >= 5:
+        return False
+    recent.append(now)
+    return True
+
+
+async def request_reset(session: AsyncSession, email: str) -> None:
+    from app.models import PasswordReset
+    from app.services import mailer
+
+    key = email.strip().lower()
+    if not mailer.configured() and not log_codes():
+        raise HTTPException(status_code=503, detail="Пошта қызметі әлі қосылмаған. Әкімшіге хабарласыңыз")
+    user = await session.scalar(select(User).where(User.email == key))
+    if user is None or not user.is_active or user.is_demo or not reset_throttle(key):
+        return
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    await session.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+    session.add(
+        PasswordReset(
+            user_id=user.id,
+            code_hash=code_hash(user.id, code),
+            expires_at=datetime.now(timezone.utc) + timedelta(minutes=settings.reset_code_minutes),
+        )
+    )
+    await session.commit()
+    if mailer.configured():
+        subject, html, text = mailer.reset_message(user.full_name, code, settings.reset_code_minutes)
+        await mailer.send(user.email, subject, html, text)
+    else:
+        logging.getLogger(__name__).warning("EMAIL_DEV_LOG reset code for user %s: %s", user.id, code)
+
+
+def log_codes() -> bool:
+    return settings.email_dev_log
+
+
+async def reset_password(session: AsyncSession, email: str, code: str, password: str) -> None:
+    from app.models import PasswordReset
+
+    key = email.strip().lower()
+    wrong = HTTPException(status_code=400, detail="Код қате немесе мерзімі өтіп кеткен")
+    user = await session.scalar(select(User).where(User.email == key))
+    if user is None or not user.is_active or user.is_demo:
+        raise wrong
+    row = await session.scalar(
+        select(PasswordReset).where(PasswordReset.user_id == user.id).order_by(PasswordReset.id.desc()).limit(1)
+    )
+    if row is None or row.expires_at < datetime.now(timezone.utc) or row.attempts >= RESET_ATTEMPTS:
+        raise wrong
+    if not hmac.compare_digest(row.code_hash, code_hash(user.id, code)):
+        row.attempts += 1
+        await session.commit()
+        raise wrong
+    user.password_hash = hash_password(password)
+    await session.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+    await session.execute(delete(UserSession).where(UserSession.user_id == user.id))
+    _fails.pop(key, None)
+    await session.commit()

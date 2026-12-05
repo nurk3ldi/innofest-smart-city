@@ -15,6 +15,8 @@ from app.schemas import (
     DemoLoginIn,
     LoginIn,
     MeOut,
+    PasswordForgotIn,
+    PasswordResetIn,
     StaffNotificationOut,
     StaffNotificationsOut,
 )
@@ -51,6 +53,19 @@ async def login(body: LoginIn, request: Request, response: Response, session: Se
     await auth.start_session(session, user, request, response)
     await audit.record(user, "Жүйеге кірді")
     return me_out(user)
+
+
+@router.post("/password/forgot", status_code=202)
+async def password_forgot(body: PasswordForgotIn, session: Session) -> dict:
+    await auth.request_reset(session, body.email)
+    return {"detail": "Бұл email тіркелген болса, оған 6 таңбалы код жіберілді"}
+
+
+@router.post("/password/reset", status_code=204)
+async def password_reset(body: PasswordResetIn, session: Session) -> Response:
+    await auth.reset_password(session, body.email, body.code, body.password)
+    await audit.record(None, "Құпиясөз пошта арқылы қалпына келтірілді", detail=body.email.strip().lower()[:254], role="guest")
+    return Response(status_code=204)
 
 
 @router.post("/citizen/register", response_model=CitizenAuthOut, status_code=201)

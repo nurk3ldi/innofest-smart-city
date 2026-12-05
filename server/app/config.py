@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     demo_password: str = ""
     demo_login: bool = True
     ai_fix_check: bool = True
+    email_provider: str = "brevo"
+    email_api_key: str = ""
+    email_from: str = ""
+    email_from_name: str = "Snappo"
+    reset_code_minutes: int = 15
+    email_dev_log: bool = False
 
     @field_validator("database_url")
     @classmethod

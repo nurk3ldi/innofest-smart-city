@@ -69,6 +69,14 @@ Optional on the web PWA, required in the mobile app. A citizen account owns one 
 - `POST /auth/citizen/login` `{email, password, reporter_id?}` → `{token, user: Me, merged}` + cookie. Reports, confirmations and notifications of the anonymous device `reporter_id` move to the account (`merged` = moved reports). 401 wrong password, 403 staff account.
 - On sign-out the client must start a new random device `reporter_id`.
 
+## Password reset (staff and citizens)
+
+Email with a 6-digit code (HTTPS email API: Brevo or Resend; Railway Hobby blocks SMTP). Demo accounts can't be reset.
+
+- `POST /auth/password/forgot` `{email}` → 202 `{detail}` — same answer whether the email exists or not. 503 when email is not configured.
+- `POST /auth/password/reset` `{email, code: "123456", password (8+)}` → 204; ends every session of that user. 400 «Код қате немесе мерзімі өтіп кеткен» (15 min, 5 attempts).
+- Server env: `EMAIL_PROVIDER` (`brevo` | `resend`), `EMAIL_API_KEY`, `EMAIL_FROM` (verified sender), `EMAIL_FROM_NAME`. Local testing without a provider: `EMAIL_DEV_LOG=1` writes the code to the server log.
+
 `/moderation/*` → 401 without a session, 403 unless `moderator`/`admin`. `/akimat/*` → 403 unless `akimat`/`admin`. `/admin/*` → 403 unless `admin`. `/organizations/{slug}/*` → 401 / 403 unless the user belongs to that organization (`admin` passes). Everything else stays public. On 401 the web app sends the user to the login page.
 
 ## Health

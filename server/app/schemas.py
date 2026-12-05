@@ -410,6 +410,16 @@ class CitizenLoginIn(BaseModel):
     reporter_id: str | None = Field(default=None, min_length=8, max_length=64)
 
 
+class PasswordForgotIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+
+
+class PasswordResetIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    code: str = Field(pattern=r"^\d{6}$")
+    password: str = Field(min_length=8, max_length=200)
+
+
 class CitizenAuthOut(BaseModel):
     token: str
     user: MeOut
