@@ -29,6 +29,7 @@ DEMO_MEDIA = Path(__file__).parent / "demo_media"
 PHOTO_DEMO_REPORTER = "demo-photo-pothole"
 DEMO_CITIZEN = "demo-citizen"
 WARRANTY_DEMO_REPORTER = "demo-warranty"
+LIVE_DEMO_REPORTER = "demo-live-pothole"
 
 CONTRACTORS = {
     "road": "«Демо Жол Сервис» ЖШС",
@@ -1040,6 +1041,56 @@ async def seed_remarks() -> None:
         await session.commit()
 
 
+async def seed_live_demo(organizations: dict[str, Organization]) -> None:
+    async with SessionLocal() as session:
+        if await session.scalar(select(Report.id).where(Report.reporter_id == LIVE_DEMO_REPORTER).limit(1)):
+            return
+        data = (DEMO_MEDIA / "pothole_before.jpg").read_bytes()
+        before = Media(kind="photo", content_type="image/jpeg", size=len(data), data=data)
+        session.add(before)
+        await session.flush()
+        organization = organizations[CATEGORIES["road"]["organization"]]
+        created = datetime.now(timezone.utc) - timedelta(hours=30)
+        lat, lng = 44.8391, 65.5268
+        summary = "Жолдың көлік жүретін бөлігінде терең шұңқыр пайда болған, ішінде су мен асфальт сынықтары жатыр."
+        issue = Issue(
+            status="in_progress",
+            category="road",
+            severity="high",
+            title="Жолдағы терең шұңқыр",
+            summary=summary,
+            formal_text=formal_letter(organization, summary, lat, lng),
+            lat=lat,
+            lng=lng,
+            photo_id=before.id,
+            suggested_organization_id=organization.id,
+            organization_id=organization.id,
+            ai_status="done",
+            ai_confidence=0.95,
+            reports_count=1,
+            confirmations_count=4,
+            created_at=created,
+            updated_at=created,
+        )
+        session.add(issue)
+        await session.flush()
+        session.add(
+            Report(issue_id=issue.id, reporter_id=LIVE_DEMO_REPORTER, text="Жолда үлкен шұңқыр бар, көліктер айналып өтеді", photo_id=before.id, lat=lat, lng=lng, created_at=created)
+        )
+        for n in range(4):
+            session.add(Confirmation(issue_id=issue.id, reporter_id=f"{LIVE_DEMO_REPORTER}-c{n}"))
+        events = [
+            ("new", "citizen", "Шағым қабылданды", 0),
+            ("new", "ai", f"ЖИ: {CATEGORIES['road']['name']}, ұсынылған мекеме — {organization.name}", 0.01),
+            ("assigned", "moderator", f"{organization.name} мекемесіне жіберілді", 1),
+            ("in_progress", "organization", "Жұмыс басталды", 6),
+        ]
+        for status, actor, note, hours in events:
+            session.add(StatusEvent(issue_id=issue.id, status=status, actor=actor, note=note, created_at=created + timedelta(hours=hours)))
+        issue.updated_at = created + timedelta(hours=6)
+        await session.commit()
+
+
 async def seed_all(with_demo_issues: bool) -> None:
     organizations = await seed_organizations()
     await seed_users(organizations)
@@ -1054,6 +1105,7 @@ async def seed_all(with_demo_issues: bool) -> None:
         await seed_moderation_demo(organizations)
         await seed_staff_notifications()
         await seed_remarks()
+        await seed_live_demo(organizations)
 
 
 async def reset_and_seed() -> None:
