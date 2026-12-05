@@ -1,5 +1,5 @@
 import { API_URL } from '../config'
-import type { AppNotification, CityBrief, Issue, IssueDetail, Meta, SubmitResult } from './types'
+import type { AppNotification, CitizenAuth, CitizenMe, CityBrief, Issue, IssueDetail, Meta, SubmitResult } from './types'
 
 export class ApiError extends Error {
   status: number
@@ -12,12 +12,20 @@ export class ApiError extends Error {
 
 const TIMEOUT_MS = 90_000
 
+let authToken: string | null = null
+
+export function setAuthToken(token: string | null) {
+  authToken = token
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
   let response: Response
   try {
-    response = await fetch(`${API_URL}${path}`, { ...init, signal: controller.signal })
+    const headers = new Headers(init?.headers)
+    if (authToken) headers.set('Authorization', `Bearer ${authToken}`)
+    response = await fetch(`${API_URL}${path}`, { ...init, headers, signal: controller.signal })
   } catch {
     throw new ApiError(0, 'Интернет байланысы жоқ')
   } finally {
@@ -62,6 +70,12 @@ export interface SubmitIssueInput {
 }
 
 export const api = {
+  register: (input: { full_name: string; email: string; password: string; reporter_id: string }) =>
+    request<CitizenAuth>('/api/v1/auth/citizen/register', json(input)),
+  login: (input: { email: string; password: string; reporter_id: string }) =>
+    request<CitizenAuth>('/api/v1/auth/citizen/login', json(input)),
+  me: () => request<CitizenMe>('/api/v1/auth/me'),
+  logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
   health: () => request<{ status: string }>('/api/health'),
   meta: () => request<Meta>('/api/v1/meta'),
   listIssues: (includeResolved = false) =>

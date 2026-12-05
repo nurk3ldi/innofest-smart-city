@@ -132,3 +132,19 @@ export interface Meta {
   statuses: MetaLabel[]
   organizations: Organization[]
 }
+
+export interface CitizenMe {
+  id: number
+  email: string
+  full_name: string
+  role: string
+  is_demo: boolean
+  avatar_url: string | null
+  reporter_id: string | null
+}
+
+export interface CitizenAuth {
+  token: string
+  user: CitizenMe
+  merged: number
+}

@@ -1,16 +1,23 @@
 # Snappo mobile (Expo)
 
-Citizen app (React Native + Expo + TypeScript). Same API as the web app (`docs/API.md`), anonymous `reporter_id` (random UUID in AsyncStorage).
+Citizen app (React Native + Expo + TypeScript), the same citizen flow as the web PWA. **Sign-up is required**: the account owns a `reporter_id`; reports made on the device before sign-in move to the account (`POST /auth/citizen/register|login`, bearer token in SecureStore).
 
 ## Structure
 
 ```
-App.tsx              entry screen
-src/config.ts        API_URL (EXPO_PUBLIC_API_URL), city center
-src/api/client.ts    all API calls (citizen endpoints), mediaUrl()
-src/api/types.ts     types from docs/API.md
-src/reporter.ts      getReporterId()
-src/theme.ts         palette (same as web/src/styles/tokens.css)
+src/app/                  Expo Router screens
+  index.tsx               redirect: signed in → /home, else /welcome
+  welcome.tsx, auth.tsx   intro, login / register
+  (tabs)/home.tsx         map, «Қала бүгін», nearby issues
+  (tabs)/report.tsx       photos (camera/gallery, ≤5, 1600 px JPEG), GPS or typed address, text → AI result
+  (tabs)/my.tsx           my issues: search, status filter
+  issue/[id].tsx          detail: photos, status, organization, before/after, confirm / dispute fix, timeline
+  notifications.tsx       status notifications (polled every 60 s)
+  profile.tsx             account, sign out
+src/session.tsx           auth state (token, user, reporter_id)
+src/api/                  API client + types (docs/API.md)
+src/components/           UI kit: glass panels, buttons, fields, chips, header, map
+src/theme.ts              palette (web dark glass), Montserrat
 ```
 
 ## Run on a phone (Expo Go)

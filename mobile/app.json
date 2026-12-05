@@ -5,9 +5,15 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "kz.snappo.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Мәселені суретке түсіру үшін камера керек",
+        "NSPhotoLibraryUsageDescription": "Галереядан фото таңдау үшін",
+        "NSLocationWhenInUseUsageDescription": "Мәселенің орнын картаға белгілеу үшін"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,11 +22,40 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "kz.snappo.app",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "snappo"
+    "scheme": "snappo",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Мәселенің орнын картаға белгілеу үшін"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Мәселені суретке түсіру үшін камера керек",
+          "photosPermission": "Галереядан фото таңдау үшін"
+        }
+      ]
+    ],
+    "backgroundColor": "#2e2c2e",
+    "experiments": {
+      "typedRoutes": false
+    }
   }
 }

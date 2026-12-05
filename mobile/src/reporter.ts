@@ -12,8 +12,16 @@ export async function getReporterId(): Promise<string> {
     cached = stored
     return stored
   }
+  return resetReporterId()
+}
+
+export async function setReporterId(id: string): Promise<void> {
+  cached = id
+  await AsyncStorage.setItem(KEY, id)
+}
+
+export async function resetReporterId(): Promise<string> {
   const created = randomUUID()
-  await AsyncStorage.setItem(KEY, created)
-  cached = created
+  await setReporterId(created)
   return created
 }
