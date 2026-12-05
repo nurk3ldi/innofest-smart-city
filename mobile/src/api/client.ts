@@ -76,6 +76,9 @@ export const api = {
   login: (input: { email: string; password: string; reporter_id: string }) =>
     request<CitizenAuth>('/api/v1/auth/citizen/login', json(input)),
   me: () => request<CitizenMe>('/api/v1/auth/me'),
+  passwordForgot: (email: string) => request<{ detail: string }>('/api/v1/auth/password/forgot', json({ email })),
+  passwordReset: (email: string, code: string, password: string) =>
+    request<void>('/api/v1/auth/password/reset', json({ email, code, password })),
   logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
   health: () => request<{ status: string }>('/api/health'),
   meta: () => request<Meta>('/api/v1/meta'),

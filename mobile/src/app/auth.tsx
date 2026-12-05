@@ -162,6 +162,18 @@ export default function Auth() {
                 </View>
               ) : null}
               <Button label={mode === 'register' ? 'Тіркелу' : 'Кіру'} onPress={submit} loading={busy} style={styles.submit} />
+              {mode === 'login' && (
+                <Txt
+                  size={14}
+                  weight="semibold"
+                  center
+                  color={colors.muted}
+                  style={styles.forgot}
+                  onPress={() => router.push(`/reset?email=${encodeURIComponent(email.trim())}`)}
+                >
+                  Құпиясөзді ұмыттыңыз ба?
+                </Txt>
+              )}
             </View>
           </Glass>
         </ScrollView>
@@ -193,4 +205,5 @@ const styles = StyleSheet.create({
   form: { gap: 12 },
   error: { padding: 12, borderRadius: radius.control, backgroundColor: colors.dangerSoft },
   submit: { marginTop: 4 },
+  forgot: { paddingVertical: 8 },
 })
