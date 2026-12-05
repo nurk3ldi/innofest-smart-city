@@ -216,6 +216,7 @@ _Line format: `time — area — what was done / what is in progress`. Append ne
 - 2026-12-05 06:55 — server + web + mobile + desktop — **Password reset by email**: 6-digit code (15 min, 5 attempts, single use, ends all sessions, demo accounts excluded). Railway Hobby blocks SMTP, so mail goes over an HTTPS API: `EMAIL_PROVIDER=brevo|resend`, `EMAIL_API_KEY`, `EMAIL_FROM` (verified sender); `EMAIL_DEV_LOG=1` logs the code locally. Web `/reset` (links on /login and /account), mobile `reset` screen, desktop allows /reset.
 - 2026-12-05 07:20 — security — OWASP API Top 10 test (local): role checks, BOLA, mass assignment, brute force, uploads, SQLi, CORS, deps, secrets pass. Fixed: bot reporter id = HMAC(REPORTER_SECRET), demo admin read-only, security headers (nosniff, DENY, CSP frame-ancestors, HSTS on HTTPS), escaped name in reset email, citizen text tagged as data in AI prompts.
 - 2026-12-05 07:50 — deploy — Railway: project «snappo» (Postgres + service from GitHub main, Dockerfile), domain https://snappo-production.up.railway.app. Checked on prod: 37 pages, demo logins, HSTS/secure cookie, demo admin read-only, AI city brief live. VPS option in deploy/vps (not used).
+- 2026-12-05 08:00 — deploy — Telegram bot on Railway (service «bot», volume /data, uploaded from a copy of bot/ because the repo root Dockerfile is the server's); local bot stopped. Desktop 1.0.0 (Windows zip, Linux AppImage, prod URL) in GitHub Release v1.0.0, download buttons on the landing (#desktop).
 
 ## 10. Contribution log (for the "About the project" page)
 
