@@ -9,6 +9,7 @@ import LoginPage from './pages/LoginPage'
 import ModeratorPage from './pages/ModeratorPage'
 import OrganizationPage from './pages/OrganizationPage'
 import ReportPage from './pages/ReportPage'
+import ResetPage from './pages/ResetPage'
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/my/:id" element={<MyIssuesPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/reset" element={<ResetPage />} />
         <Route path="/moderator" element={<ModeratorPage />} />
         <Route path="/organization" element={<OrganizationPage />} />
         <Route path="/akimat" element={<AkimatPage />} />

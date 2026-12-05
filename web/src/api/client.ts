@@ -262,6 +262,18 @@ export const api = {
     })
   },
   logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
+  passwordForgot: (email: string) =>
+    request<{ detail: string }>('/api/v1/auth/password/forgot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    }),
+  passwordReset: (email: string, code: string, password: string) =>
+    request<void>('/api/v1/auth/password/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, code, password }),
+    }),
   citizenMe: () => request<Me | CitizenMe>('/api/v1/auth/me'),
   citizenRegister: (input: { full_name: string; email: string; password: string; reporter_id: string }) =>
     request<CitizenAuth>('/api/v1/auth/citizen/register', {

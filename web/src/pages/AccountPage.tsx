@@ -174,6 +174,11 @@ export default function AccountPage() {
           <button className={styles.primary} type="submit" disabled={busy}>
             {mode === 'register' ? 'Тіркелу' : 'Кіру'}
           </button>
+          {mode === 'login' && (
+            <Link to={`/reset?from=account&email=${encodeURIComponent(email.trim())}`} className={own.forgot}>
+              Құпиясөзді ұмыттыңыз ба?
+            </Link>
+          )}
         </form>
       </main>
     </div>

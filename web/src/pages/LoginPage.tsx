@@ -8,6 +8,7 @@ import Logo from '../components/Logo'
 import { useDarkRoot } from '../hooks/useDarkRoot'
 import { staffHome } from '../hooks/useStaff'
 import styles from './LoginPage.module.css'
+import own from './AccountPage.module.css'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -144,6 +145,9 @@ export default function LoginPage() {
           <button className={styles.primary} type="submit" disabled={busy}>
             Кіру
           </button>
+          <Link to={`/reset?email=${encodeURIComponent(email.trim())}`} className={own.forgot}>
+            Құпиясөзді ұмыттыңыз ба?
+          </Link>
         </form>
 
         {(moderator || organization || akimat || admin) && (

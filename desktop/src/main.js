@@ -5,7 +5,7 @@ import { loadBounds, saveBounds, serverUrl } from './config.js'
 const BASE = serverUrl()
 const ORIGIN = new URL(BASE).origin
 const START = `${BASE}/moderator`
-const STAFF_PATHS = ['/login', '/moderator', '/organization', '/akimat', '/admin', '/reports', '/api/']
+const STAFF_PATHS = ['/login', '/reset', '/moderator', '/organization', '/akimat', '/admin', '/reports', '/api/']
 const OFFLINE = fileURLToPath(new URL('./offline.html', import.meta.url))
 const ICON = fileURLToPath(new URL('./icon.png', import.meta.url))
 

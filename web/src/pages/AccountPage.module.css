@@ -43,3 +43,44 @@
   text-align: center;
   color: rgb(255 255 255 / 0.7);
 }
+
+.forgot,
+.textButton {
+  justify-self: center;
+  margin-top: 4px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgb(255 255 255 / 0.75);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.forgot:hover,
+.textButton:hover {
+  color: #fff;
+}
+
+.forgot:focus-visible,
+.textButton:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.code {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+}
+
+.linkButton {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
